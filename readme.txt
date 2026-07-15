@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, localization
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.7.7
+Stable tag: 0.7.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,9 +31,13 @@ You translate however you like:
 * Translated slugs (e.g. `/it/chi-siamo/`) and `hreflang` tags for SEO.
 * Per-page visibility: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
 * Language switcher as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for sites with many languages — with original SVG flags that render everywhere (including Windows).
-* Import your existing translations from TranslatePress or Polylang.
+* Import your existing translations from TranslatePress, Polylang or WPML — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
 * Built for scale: searchable, sortable page list for sites with hundreds of pages.
 * You stay in charge — every machine translation can be reviewed and edited by hand. Translations live in your own database.
+
+= Languages =
+
+Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is available in English, Italian, Spanish, French, German and Brazilian Portuguese.
 
 = Need a hand? =
 
@@ -78,9 +82,9 @@ Yes. Translations are stored in your own WordPress database. Text is only sent t
 
 Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store each language separately and automatically.
 
-= Can I move from TranslatePress or Polylang? =
+= Can I move from TranslatePress, Polylang or WPML? =
 
-Yes — use **TranslateRocket → Import** to bring over your existing translations.
+Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated.
 
 = What if a page shouldn't exist in another language? =
 
@@ -96,6 +100,10 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 6. On-page visual editor: click any text to translate it in a draggable popup.
 
 == Changelog ==
+
+= 0.7.8 =
+* The WPML importer is now properly documented (it has been in the plugin all along): bring over WPML's string translations and post-based translations (titles, slugs, matching body text) from TranslateRocket → Import. It reads straight from WPML's tables, so it works even with WPML already deactivated.
+* Shipped es/fr/de/pt-BR translation catalogs and a refreshed .pot.
 
 = 0.7.7 =
 * Fixed a 0.7.6 regression: the content-link localization also rewrote the language switcher's own default-language link (which is unprefixed by design), so visitors couldn't switch back to the source language. The plugin's own UI and `translate="no"` regions are now excluded from link localization.

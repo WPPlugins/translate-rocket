@@ -65,8 +65,10 @@ per-page editor, where missing strings are highlighted in red.
 
 ## 🔁 Migrating from another plugin?
 
-Import your existing translations from **TranslatePress** or **Polylang** in one
-screen (`TranslateRocket → Import`).
+Import your existing translations from **TranslatePress**, **Polylang** or **WPML**
+in one screen (`TranslateRocket → Import`). The WPML import reads straight from
+its tables — string translations *and* post-based translations — so it works even
+after WPML has been deactivated.
 
 ## 🚀 Installation
 
