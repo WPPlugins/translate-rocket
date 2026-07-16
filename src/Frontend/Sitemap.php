@@ -48,6 +48,9 @@ class Sitemap {
 	 * @param string $xml The index XML so far.
 	 */
 	public function index_entry( $xml ) {
+		if ( Preview::hidden() ) {
+			return $xml; // Language URLs aren't public while previewing.
+		}
 		return $xml
 			. "\t<sitemap>\n"
 			. "\t\t<loc>" . esc_url( home_url( '/translaterocket-sitemap.xml' ) ) . "</loc>\n"
@@ -74,6 +77,9 @@ class Sitemap {
 	 * @param string $output robots.txt body.
 	 */
 	public function robots( $output ) {
+		if ( Preview::hidden() ) {
+			return $output;
+		}
 		return $output . "\nSitemap: " . home_url( '/translaterocket-sitemap.xml' ) . "\n";
 	}
 
@@ -86,6 +92,14 @@ class Sitemap {
 		$is_path = ( false !== strpos( (string) strtok( $req, '?' ), 'translaterocket-sitemap.xml' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( '' === (string) get_query_var( self::QV ) && empty( $_GET[ self::QV ] ) && ! $is_path ) {
+			return;
+		}
+		if ( Preview::hidden() ) {
+			// The multilingual sitemap doesn't exist for the public yet.
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 404 );
+			nocache_headers();
 			return;
 		}
 		$this->render();

@@ -58,6 +58,10 @@ class Switcher {
 	 * Enqueue the front-end stylesheet + the user's custom colours.
 	 */
 	public function assets(): void {
+		// No switcher for this viewer while previewing -> no assets either.
+		if ( Preview::hidden() ) {
+			return;
+		}
 		wp_enqueue_style(
 			'trrocket-frontend',
 			TRROCKET_URL . 'assets/css/frontend.css',
@@ -349,6 +353,11 @@ class Switcher {
 	 * @param array|string $atts Shortcode attributes.
 	 */
 	public function render( $atts = array() ): string {
+		// In admin-only preview the switcher would only lead visitors to
+		// redirects — hide it from viewers who can't see the translations.
+		if ( Preview::hidden() ) {
+			return '';
+		}
 		$atts = is_array( $atts ) ? $atts : array();
 		$id   = isset( $atts['id'] ) ? sanitize_key( $atts['id'] ) : 'default';
 		$s    = self::profile_settings( $id );
@@ -403,6 +412,9 @@ class Switcher {
 	 * Floating switcher in a fixed corner (enabled from settings).
 	 */
 	public function floating(): void {
+		if ( Preview::hidden() ) {
+			return;
+		}
 		$s = self::settings();
 		if ( empty( $s['floating'] ) ) {
 			return;

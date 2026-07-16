@@ -101,6 +101,9 @@ final class Plugin {
 			( new \TranslateRocket\Admin\EditorButton() )->register();
 			( new \TranslateRocket\Admin\Growth() )->register();
 		} else {
+			// Preview mode: if translations are for administrators only, bounce
+			// other visitors off language URLs before anything else runs.
+			( new \TranslateRocket\Frontend\Preview() )->boot();
 			// Front end: enforce per-page language visibility before anything else.
 			( new \TranslateRocket\Frontend\Visibility() )->boot();
 			// Serve an independent page copy (if one is active) in place of runtime

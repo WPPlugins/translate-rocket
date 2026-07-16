@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, localization
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.7.8
+Stable tag: 0.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,7 @@ You translate however you like:
 * Per-page visibility: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
 * Language switcher as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for sites with many languages — with original SVG flags that render everywhere (including Windows).
 * Import your existing translations from TranslatePress, Polylang or WPML — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
+* Preview mode: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
 * Built for scale: searchable, sortable page list for sites with hundreds of pages.
 * You stay in charge — every machine translation can be reviewed and edited by hand. Translations live in your own database.
 
@@ -86,6 +87,8 @@ Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store e
 
 Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated.
 
+To review the result safely, turn on **Preview mode** ("Who sees the translations" in Settings): you browse the fully translated site while visitors keep seeing the default language, and one click publishes it when you are happy.
+
 = What if a page shouldn't exist in another language? =
 
 Open the page and use the "Language visibility" box to redirect it, show a custom message, or return a 404 — per language.
@@ -93,13 +96,18 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 == Screenshots ==
 
 1. Settings: choose source and target languages.
-2. Per-page translation editor with missing strings highlighted.
-3. AI providers — bring your own key.
-4. Import from another translation plugin.
-5. The language switcher with SVG flags.
-6. On-page visual editor: click any text to translate it in a draggable popup.
+2. Every language at a glance: per-language translation progress.
+3. Per-page translation editor with missing strings highlighted.
+4. AI providers — bring your own key.
+5. Import from another translation plugin — TranslatePress, Polylang and WPML detected.
+6. The language switcher with SVG flags and a live-preview customizer.
+7. On-page visual editor: click any text to translate it in a draggable popup.
+8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.7.9 =
+* New: Preview mode ("Who sees the translations" in Settings). Keep the translated site visible to administrators only while you review it — visitors keep seeing the default language: language URLs redirect to their default-language page, the switcher is hidden and no hreflang/sitemap signals are sent. Perfect for checking an import from TranslatePress, Polylang or WPML on the real rendered pages before going live. A standing admin notice reminds you while it is on, and the `trrocket_preview_capability` filter lets you open the preview to other roles.
 
 = 0.7.8 =
 * The WPML importer is now properly documented (it has been in the plugin all along): bring over WPML's string translations and post-based translations (titles, slugs, matching body text) from TranslateRocket → Import. It reads straight from WPML's tables, so it works even with WPML already deactivated.

@@ -51,6 +51,7 @@ class Settings {
 					'api_key' => '',
 				),
 			),
+			'serve_mode'               => 'everyone',
 			'translate_meta'           => true,
 			'translate_interface'      => true,
 			'translate_slugs'          => false,

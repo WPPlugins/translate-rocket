@@ -355,6 +355,11 @@ class Router {
 	 * Output hreflang alternate links in <head> for SEO.
 	 */
 	public function hreflang_tags(): void {
+		// While translations are in admin-only preview, don't advertise the
+		// language URLs to crawlers — they redirect to the default language.
+		if ( \TranslateRocket\Frontend\Preview::hidden() ) {
+			return;
+		}
 		$langs = $this->active_languages();
 		if ( count( $langs ) < 2 ) {
 			return;
@@ -401,6 +406,9 @@ class Router {
 	 * unless a major SEO plugin already outputs them.
 	 */
 	public function og_locale_tags(): void {
+		if ( \TranslateRocket\Frontend\Preview::hidden() ) {
+			return;
+		}
 		$langs = $this->active_languages();
 		if ( count( $langs ) < 2 ) {
 			return;

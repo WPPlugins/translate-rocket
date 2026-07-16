@@ -39,6 +39,9 @@ class Redirect {
 		if ( empty( Settings::get()['auto_redirect'] ) ) {
 			return;
 		}
+		if ( Preview::hidden() ) {
+			return; // Translations aren't public yet — don't send visitors there.
+		}
 		if ( wp_doing_ajax() || is_feed() || is_robots() || is_preview() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}

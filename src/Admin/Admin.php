@@ -53,6 +53,25 @@ class Admin {
 		// Editing a page's content can change what the engine sees -> drop the cache.
 		add_action( 'save_post', array( 'TranslateRocket\\Cache', 'flush' ) );
 		add_action( 'deleted_post', array( 'TranslateRocket\\Cache', 'flush' ) );
+		// Standing reminder while translations are in admin-only preview mode.
+		add_action( 'admin_notices', array( $this, 'preview_mode_notice' ) );
+	}
+
+	/**
+	 * Site-wide admin reminder that preview mode is on — without it, a site
+	 * could silently stay "translated for admins only" forever.
+	 */
+	public function preview_mode_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! \TranslateRocket\Frontend\Preview::enabled() ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
+			esc_html__( 'TranslateRocket preview mode is on.', 'translate-rocket' ),
+			esc_html__( 'Only administrators can see the translations — visitors get the default language. When you are happy with the result, switch visibility back to "Everyone" to publish.', 'translate-rocket' ),
+			esc_url( admin_url( 'admin.php?page=translate-rocket' ) ),
+			esc_html__( 'Open settings', 'translate-rocket' )
+		);
 	}
 
 	/**
@@ -484,6 +503,7 @@ class Admin {
 		}
 
 		$settings['target_languages'] = array_values( array_unique( $targets ) );
+		$settings['serve_mode']          = ( isset( $_POST['serve_mode'] ) && 'admins' === sanitize_text_field( wp_unslash( $_POST['serve_mode'] ) ) ) ? 'admins' : 'everyone';
 		$settings['translate_meta']      = ! empty( $_POST['translate_meta'] );
 		$settings['translate_interface'] = ! empty( $_POST['translate_interface'] );
 		$settings['auto_redirect']       = ! empty( $_POST['auto_redirect'] );
@@ -3363,6 +3383,19 @@ JS;
 					</div>
 
 					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Who sees the translations', 'translate-rocket' ); ?> <?php $this->info( __( 'Preview mode: keep the translated site visible to administrators only, e.g. to review an import from another plugin on the real pages before going live. Visitors keep seeing the default language (language URLs redirect, the switcher is hidden and no hreflang/sitemap signals are sent). Switch back to "Everyone" to publish instantly.', 'translate-rocket' ) ); ?></th>
+							<td>
+								<label style="display:block;margin-bottom:6px;">
+									<input type="radio" name="serve_mode" value="everyone" <?php checked( 'admins' !== ( $settings['serve_mode'] ?? 'everyone' ) ); ?> />
+									<?php esc_html_e( 'Everyone — translations are live', 'translate-rocket' ); ?>
+								</label>
+								<label style="display:block;">
+									<input type="radio" name="serve_mode" value="admins" <?php checked( 'admins' === ( $settings['serve_mode'] ?? 'everyone' ) ); ?> />
+									<?php esc_html_e( 'Administrators only — preview mode, visitors keep seeing the default language', 'translate-rocket' ); ?>
+								</label>
+							</td>
+						</tr>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'SEO meta', 'translate-rocket' ); ?> <?php $this->info( __( 'Also translate the SEO title and meta description — the text shown in Google results and the browser tab.', 'translate-rocket' ) ); ?></th>
 							<td>
