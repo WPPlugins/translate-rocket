@@ -778,6 +778,21 @@ class Strings {
 			return false;
 		}
 
+		// Imported strings come from files/tables the site owner did not author
+		// by hand (a Weglot export, another plugin's tables). The engine only
+		// ever re-injects them as text nodes and attribute values, but the
+		// gettext layer substitutes them raw into __() output, so an untrusted
+		// "<script>…" translation would be stored XSS. Strip disallowed markup
+		// with the plugin's own ruleset — legitimate translations keep their
+		// inline formatting; scripts and event handlers are removed. Site
+		// administrators with the unfiltered_html capability keep full freedom.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			$translation = trim( Kses::translation( $translation ) );
+			if ( '' === $translation ) {
+				return false;
+			}
+		}
+
 		global $wpdb;
 		$strings = Database::strings_table();
 		$hash    = self::hash( $original, $type, $context );

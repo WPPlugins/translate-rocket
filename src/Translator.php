@@ -237,6 +237,13 @@ class Translator {
 			$error = $result->error;
 			if ( self::is_permanent( $result->error ) ) {
 				$dead[ $provider->id() ] = $result->error;
+				// Surface the outage in wp-admin: a quota that runs out mid-run is
+				// otherwise invisible (the fallback silently takes over). Skip if
+				// the admin already dismissed this provider's notice, so Dismiss
+				// stays dismissed instead of returning on the next run.
+				if ( ! get_transient( 'trrocket_provider_down_ack_' . $provider->id() ) ) {
+					set_transient( 'trrocket_provider_down_' . $provider->id(), $result->error, 12 * HOUR_IN_SECONDS );
+				}
 				Logger::warning(
 					'ai',
 					/* translators: 1: provider name, 2: error. */

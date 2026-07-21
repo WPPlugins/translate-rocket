@@ -678,7 +678,7 @@ msgid "List (vertical)"
 msgstr "Elenco (verticale)"
 
 msgid "Live preview"
-msgstr "Anteprima dal vivo"
+msgstr "Anteprima live"
 
 msgid "Load available models"
 msgstr "Carica modelli disponibili"

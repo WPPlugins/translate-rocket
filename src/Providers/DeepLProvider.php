@@ -52,6 +52,12 @@ class DeepLProvider extends AbstractProvider {
 			$query
 		);
 		if ( isset( $result['error'] ) ) {
+			// 456 is DeepL's dedicated "quota exceeded" status: surface it as a
+			// human sentence instead of a raw HTTP dump. The word "quota" also
+			// tells the Translator to retire the provider for this run.
+			if ( false !== strpos( $result['error'], 'HTTP 456' ) ) {
+				return TranslationResult::fail( __( 'DeepL: monthly character quota exhausted — it resets at the start of your DeepL billing cycle.', 'translate-rocket' ) );
+			}
 			return TranslationResult::fail( 'DeepL: ' . $result['error'] );
 		}
 
@@ -68,6 +74,57 @@ class DeepLProvider extends AbstractProvider {
 			return TranslationResult::fail( 'DeepL: item count mismatch.' );
 		}
 		return TranslationResult::ok( $out );
+	}
+
+	/**
+	 * Character usage for the given key from DeepL's /v2/usage endpoint,
+	 * cached for 15 minutes. Returns null when the key is empty or the call
+	 * fails (the settings page simply omits the meter in that case).
+	 *
+	 * @return array{count:int,limit:int}|null
+	 */
+	public static function usage( string $key ): ?array {
+		$key = trim( $key );
+		if ( '' === $key ) {
+			return null;
+		}
+		$cache_key = 'trrocket_deepl_usage_' . md5( $key );
+		$cached    = get_transient( $cache_key );
+		if ( 'fail' === $cached ) {
+			// A recent lookup failed; don't hammer a slow/unreachable endpoint
+			// on every admin page load — the caller hides the meter on null.
+			return null;
+		}
+		if ( is_array( $cached ) && isset( $cached['count'], $cached['limit'] ) ) {
+			return $cached;
+		}
+
+		$fail = static function () use ( $cache_key ) {
+			set_transient( $cache_key, 'fail', 5 * MINUTE_IN_SECONDS );
+			return null;
+		};
+
+		$host     = ( ':fx' === substr( $key, -3 ) ) ? 'https://api-free.deepl.com' : 'https://api.deepl.com';
+		$response = wp_remote_get(
+			$host . '/v2/usage',
+			array(
+				'timeout' => 3,
+				'headers' => array( 'Authorization' => 'DeepL-Auth-Key ' . $key ),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return $fail();
+		}
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( ! is_array( $data ) || ! isset( $data['character_count'], $data['character_limit'] ) ) {
+			return $fail();
+		}
+		$usage = array(
+			'count' => (int) $data['character_count'],
+			'limit' => (int) $data['character_limit'],
+		);
+		set_transient( $cache_key, $usage, 15 * MINUTE_IN_SECONDS );
+		return $usage;
 	}
 
 	/**

@@ -5,11 +5,11 @@ Tags: translate, translation, multilingual, language, localization
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.7.9
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate your whole WordPress site — content, menus, theme & plugin text, image alt, titles and SEO meta — by hand, free, or with your own AI keys.
+Free multilingual plugin: translate your whole WordPress site — content, menus, theme text, SEO — by hand, with Google, or your own AI keys.
 
 == Description ==
 
@@ -17,24 +17,24 @@ TranslateRocket makes your site multilingual. It detects translatable text as yo
 
 You translate however you like:
 
-* **On the live page** — switch on the visual editor and click any text to translate it in a small, draggable popup, with Previous/Next, a progress bar and a "skip already-translated" mode.
-* **Free with Google Translate (no key)** — every field has a link that opens Google Translate prefilled, so you translate for free on Google's own site and paste the result back.
-* **By hand**, in a clear per-page editor (also inside the post/page screen) with red highlighting for what's still missing — plus a copy & paste box for bulk Google translation.
-* **With AI** — bring your own key for DeepL, OpenAI, Google Gemini, Anthropic (Claude) or Google Cloud Translate. Text is sent only to the provider you choose, only when you ask.
+* 🖱️ **On the live page** — switch on the visual editor and click any text to translate it in a small, draggable popup, with Previous/Next, a progress bar and a "skip already-translated" mode.
+* 🆓 **Free with Google Translate (no key)** — every field has a link that opens Google Translate prefilled, so you translate for free on Google's own site and paste the result back.
+* ✍️ **By hand**, in a clear per-page editor (also inside the post/page screen) with red highlighting for what's still missing — plus a copy & paste box for bulk Google translation.
+* 🤖 **With AI** — bring your own key for DeepL, OpenAI, Google Gemini, Anthropic (Claude) or Google Cloud Translate. Text is sent only to the provider you choose, only when you ask.
 
 = Highlights =
 
-* Unlimited languages (36 built in), 100% free. Donations welcome, never required.
-* **Built for huge sites**: past ~20,000 strings the engine switches by itself to indexed per-page lookups — flat memory and the same render time at 500 or 500,000 strings (load-tested), where map-loading translation plugins hit the PHP memory limit.
-* On-page visual editor: click text to translate it in a draggable popup — no admin round-trips.
-* Translates theme & plugin interface strings too, not just page content.
-* Translated slugs (e.g. `/it/chi-siamo/`) and `hreflang` tags for SEO.
-* Per-page visibility: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
-* Language switcher as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for sites with many languages — with original SVG flags that render everywhere (including Windows).
-* Import your existing translations from TranslatePress, Polylang or WPML — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
-* Preview mode: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
-* Built for scale: searchable, sortable page list for sites with hundreds of pages.
-* You stay in charge — every machine translation can be reviewed and edited by hand. Translations live in your own database.
+* 🌍 **Unlimited languages** (36 built in), 100% free. Donations welcome, never required.
+* ⚡ **Built for huge sites**: past ~20,000 strings the engine switches by itself to indexed per-page lookups — flat memory and the same render time at 500 or 500,000 strings (load-tested), where map-loading translation plugins hit the PHP memory limit.
+* 🖱️ **On-page visual editor**: click text to translate it in a draggable popup — no admin round-trips.
+* 🧩 **Interface too**: translates theme & plugin interface strings, not just page content.
+* 🔗 **SEO-ready URLs**: translated slugs (e.g. `/it/chi-siamo/`) and `hreflang` tags.
+* 🚦 **Per-page visibility**: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
+* 🎌 **Flexible language switcher** as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for many languages — with original SVG flags that render everywhere (including Windows). Show a switcher on desktop only, on mobile only, or both, to style a different menu for each.
+* 📥 **One-click import** of your existing translations from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
+* 👀 **Preview mode**: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
+* 📂 **Built for scale**: searchable, sortable page list for sites with hundreds of pages.
+* ✅ **You stay in charge** — every machine translation can be reviewed and edited by hand. Translations live in your own database.
 
 = Languages =
 
@@ -83,9 +83,9 @@ Yes. Translations are stored in your own WordPress database. Text is only sent t
 
 Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store each language separately and automatically.
 
-= Can I move from TranslatePress, Polylang or WPML? =
+= Can I move from TranslatePress, Polylang, WPML or Weglot? =
 
-Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated.
+Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated. Coming from Weglot (a hosted service)? Export your translations from the Weglot dashboard as a CSV and upload the file on the same Import screen — the columns are detected automatically and mapped to your target languages.
 
 To review the result safely, turn on **Preview mode** ("Who sees the translations" in Settings): you browse the fully translated site while visitors keep seeing the default language, and one click publishes it when you are happy.
 
@@ -105,6 +105,13 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.0 =
+* New: Weglot importer. Export your translations from the Weglot dashboard (Translations → Export, CSV) and upload the file in TranslateRocket → Import: word_from/word_to columns are detected automatically, language columns are mapped to your configured target languages, and rows for unconfigured languages are skipped and reported.
+* New: DeepL quota meter. When a DeepL key is set, the AI page shows the character usage for the current cycle (with a warning as it approaches the limit) straight from DeepL's usage API.
+* New: provider outage notice. When a provider runs out of quota or its key is refused mid-run, wp-admin now shows a dismissible warning explaining that the fallback chain took over — previously the switch was silent.
+* Improved: DeepL's "HTTP 456" error now reads as a clear "monthly character quota exhausted" message in the visual editor and logs.
+* Fixed: Italian translation of "Live preview" in the bundled catalogue.
 
 = 0.7.9 =
 * New: Preview mode ("Who sees the translations" in Settings). Keep the translated site visible to administrators only while you review it — visitors keep seeing the default language: language URLs redirect to their default-language page, the switcher is hidden and no hreflang/sitemap signals are sent. Perfect for checking an import from TranslatePress, Polylang or WPML on the real rendered pages before going live. A standing admin notice reminds you while it is on, and the `trrocket_preview_capability` filter lets you open the preview to other roles.

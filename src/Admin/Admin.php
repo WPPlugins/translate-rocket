@@ -37,6 +37,7 @@ class Admin {
 		add_action( 'admin_init', array( $this, 'maybe_import_external' ) );
 		add_action( 'admin_init', array( $this, 'maybe_export_csv' ) );
 		add_action( 'admin_init', array( $this, 'maybe_import_csv' ) );
+		add_action( 'admin_init', array( $this, 'maybe_import_weglot' ) );
 		add_action( 'admin_init', array( $this, 'maybe_export_tmx' ) );
 		add_action( 'admin_init', array( $this, 'maybe_import_tmx' ) );
 		add_action( 'admin_init', array( $this, 'maybe_save_switcher' ) );
@@ -55,6 +56,8 @@ class Admin {
 		add_action( 'deleted_post', array( 'TranslateRocket\\Cache', 'flush' ) );
 		// Standing reminder while translations are in admin-only preview mode.
 		add_action( 'admin_notices', array( $this, 'preview_mode_notice' ) );
+		add_action( 'admin_notices', array( $this, 'provider_down_notice' ) );
+		add_action( 'admin_init', array( $this, 'maybe_dismiss_provider_notice' ) );
 	}
 
 	/**
@@ -72,6 +75,55 @@ class Admin {
 			esc_url( admin_url( 'admin.php?page=translate-rocket' ) ),
 			esc_html__( 'Open settings', 'translate-rocket' )
 		);
+	}
+
+	/**
+	 * Warn when an AI provider was retired mid-run (exhausted quota, refused
+	 * key): the fallback chain keeps translating silently, so without this
+	 * notice nobody would notice the switch. Set in Translator::first_ok().
+	 */
+	public function provider_down_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		foreach ( Registry::all() as $provider ) {
+			$reason = get_transient( 'trrocket_provider_down_' . $provider->id() );
+			if ( ! is_string( $reason ) || '' === $reason ) {
+				continue;
+			}
+			$dismiss = wp_nonce_url(
+				add_query_arg( 'trrocket_dismiss_provider', $provider->id() ),
+				'trrocket_dismiss_provider_' . $provider->id()
+			);
+			printf(
+				'<div class="notice notice-warning"><p><strong>%s</strong> %s<br><em>%s</em> <a href="%s">%s</a></p></div>',
+				/* translators: %s: provider name (e.g. DeepL). */
+				esc_html( sprintf( __( '%s is unavailable.', 'translate-rocket' ), $provider->label() ) ),
+				esc_html__( 'Automatic translation is falling back to the next provider in your chain (or stopping if there is none).', 'translate-rocket' ),
+				esc_html( $reason ),
+				esc_url( $dismiss ),
+				esc_html__( 'Dismiss', 'translate-rocket' )
+			);
+		}
+	}
+
+	/**
+	 * Clear a provider-down notice when its Dismiss link is clicked.
+	 */
+	public function maybe_dismiss_provider_notice(): void {
+		if ( ! isset( $_GET['trrocket_dismiss_provider'], $_GET['_wpnonce'] ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$pid = sanitize_key( wp_unslash( $_GET['trrocket_dismiss_provider'] ) );
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'trrocket_dismiss_provider_' . $pid ) ) {
+			return;
+		}
+		delete_transient( 'trrocket_provider_down_' . $pid );
+		// Remember the dismissal for 12h so an in-progress job that keeps hitting
+		// the dead provider doesn't re-raise the notice on its next run.
+		set_transient( 'trrocket_provider_down_ack_' . $pid, 1, 12 * HOUR_IN_SECONDS );
+		wp_safe_redirect( remove_query_arg( array( 'trrocket_dismiss_provider', '_wpnonce' ) ) );
+		exit;
 	}
 
 	/**
@@ -946,16 +998,71 @@ class Admin {
 
 		$out = fopen( 'php://output', 'w' );
 		echo "\xEF\xBB\xBF"; // UTF-8 BOM so Excel shows accents correctly.
-		fputcsv( $out, array_merge( array( 'original', 'type', 'context' ), $langs ) );
+		// Explicit enclosure + empty escape: RFC 4180 round-trip (quotes doubled,
+		// never backslash-escaped) and no PHP 8.4 implicit-$escape deprecation.
+		fputcsv( $out, array_merge( array( 'original', 'type', 'context' ), $langs ), ',', '"', '' );
 		foreach ( $rows as $r ) {
 			$line = array( $guard( $r['o'] ), $guard( $r['type'] ), $guard( $r['ctx'] ) );
 			foreach ( $langs as $l ) {
 				$line[] = isset( $r['tr'][ $l ] ) ? $guard( $r['tr'][ $l ] ) : '';
 			}
-			fputcsv( $out, $line );
+			fputcsv( $out, $line, ',', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closing the php://output stream of this CSV download; WP_Filesystem has no equivalent.
 		exit;
+	}
+
+	/**
+	 * Import translations from an uploaded Weglot CSV export.
+	 */
+	public function maybe_import_weglot(): void {
+		if ( ! isset( $_POST['trrocket_weglot_nonce'] ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['trrocket_weglot_nonce'] ) ), 'trrocket_import_weglot' ) ) {
+			return;
+		}
+
+		$redirect = function ( $args ) {
+			wp_safe_redirect( add_query_arg( array_merge( array( 'page' => 'translate-rocket-import' ), $args ), admin_url( 'admin.php' ) ) );
+			exit;
+		};
+
+		if ( empty( $_FILES['trrocket_weglot_csv']['tmp_name'] ) || ! is_uploaded_file( $_FILES['trrocket_weglot_csv']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is a server-generated path, guarded by is_uploaded_file().
+			$redirect( array( 'weglot_error' => 'nofile' ) );
+		}
+		if ( (int) ( $_FILES['trrocket_weglot_csv']['size'] ?? 0 ) > 10 * 1024 * 1024 ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- integer-cast file size, not string input.
+			$redirect( array( 'weglot_error' => 'toobig' ) );
+		}
+
+		// A near-limit file can be tens of thousands of rows; give it room on
+		// hosts with a tight default execution time (the import is idempotent).
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- set_time_limit is disabled on some hosts; failing silently is fine.
+		}
+
+		$fallback = isset( $_POST['trrocket_weglot_lang'] ) ? sanitize_key( wp_unslash( $_POST['trrocket_weglot_lang'] ) ) : '';
+		$result   = \TranslateRocket\Importers\WeglotCsv::import(
+			(string) $_FILES['trrocket_weglot_csv']['tmp_name'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- server-generated temp path, is_uploaded_file-checked above.
+			$fallback
+		);
+
+		if ( '' !== $result['error'] ) {
+			// WeglotCsv::import() returns a stable machine code ('columns' | 'open');
+			// the notice renderer owns the localized wording.
+			$redirect( array( 'weglot_error' => $result['error'] ) );
+		}
+
+		\TranslateRocket\Cache::flush();
+		$redirect(
+			array(
+				'weglot_imported' => (int) $result['count'],
+				'weglot_skipped'  => (int) $result['skipped_lang'],
+			)
+		);
 	}
 
 	/**
@@ -986,7 +1093,7 @@ class Admin {
 			$redirect( array( 'csv_error' => 'open' ) );
 		}
 
-		$header = fgetcsv( $fh );
+		$header = fgetcsv( $fh, 0, ',', '"', '' );
 		if ( ! $header ) {
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the fopen() stream above.
 			$redirect( array( 'csv_error' => 'empty' ) );
@@ -1011,7 +1118,7 @@ class Admin {
 		};
 
 		$count = 0;
-		while ( ( $row = fgetcsv( $fh ) ) !== false ) {
+		while ( ( $row = fgetcsv( $fh, 0, ',', '"', '' ) ) !== false ) {
 			$original = isset( $row[0] ) ? $unguard( (string) $row[0] ) : '';
 			$type     = isset( $row[1] ) && '' !== $row[1] ? $unguard( (string) $row[1] ) : 'text';
 			$context  = isset( $row[2] ) && '' !== $row[2] ? $unguard( (string) $row[2] ) : null;
@@ -1073,6 +1180,33 @@ class Admin {
 			<?php if ( isset( $_GET['tmx_error'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 				<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Could not read the TMX file. Please upload a valid .tmx (without a DTD).', 'translate-rocket' ); ?></p></div>
 			<?php endif; ?>
+			<?php if ( isset( $_GET['weglot_imported'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+				<div class="notice notice-success is-dismissible"><p>
+					<?php
+					/* translators: %d: number of translations imported from the Weglot export. */
+					printf( esc_html__( 'Imported %d translations from your Weglot export.', 'translate-rocket' ), (int) $_GET['weglot_imported'] ); // phpcs:ignore WordPress.Security.NonceVerification
+					if ( ! empty( $_GET['weglot_skipped'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+						echo ' ';
+						/* translators: %d: number of rows skipped because their language is not configured. */
+						printf( esc_html__( '%d rows were skipped because their language is not configured as a target here.', 'translate-rocket' ), (int) $_GET['weglot_skipped'] ); // phpcs:ignore WordPress.Security.NonceVerification
+					}
+					?>
+				</p></div>
+			<?php endif; ?>
+			<?php if ( isset( $_GET['weglot_error'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+				<div class="notice notice-error is-dismissible"><p>
+					<?php
+					$weglot_error = sanitize_key( wp_unslash( $_GET['weglot_error'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+					if ( 'columns' === $weglot_error ) {
+						esc_html_e( 'This does not look like a Weglot export: the header has no word_from / word_to columns.', 'translate-rocket' );
+					} elseif ( 'toobig' === $weglot_error ) {
+						esc_html_e( 'The file is too large (10 MB maximum). Export from Weglot in smaller batches, e.g. one language at a time.', 'translate-rocket' );
+					} else {
+						esc_html_e( 'Could not read the file. Please upload the .csv exported from your Weglot dashboard.', 'translate-rocket' );
+					}
+					?>
+				</p></div>
+			<?php endif; ?>
 
 			<p class="trrocket-tagline"><?php esc_html_e( 'Bring your translations over from another plugin — no need to start from scratch.', 'translate-rocket' ); ?></p>
 
@@ -1110,6 +1244,36 @@ class Admin {
 						<p class="description"><?php esc_html_e( 'Not detected (the plugin is not installed or configured).', 'translate-rocket' ); ?></p>
 					<?php endif; ?>
 				<?php endforeach; ?>
+
+				<h3>Weglot</h3>
+				<p class="description"><?php esc_html_e( 'Weglot keeps translations in its cloud, so there is nothing to detect locally. Export them from your Weglot dashboard (Translations → Export, CSV format) and upload the file here.', 'translate-rocket' ); ?></p>
+				<?php if ( empty( Settings::get()['target_languages'] ) ) : ?>
+					<p class="description">
+						<?php
+						printf(
+							/* translators: %s: link to the plugin settings. */
+							esc_html__( 'Add your target languages in %s first, then upload the export.', 'translate-rocket' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=translate-rocket' ) ) . '">' . esc_html__( 'Settings', 'translate-rocket' ) . '</a>'
+						);
+						?>
+					</p>
+				<?php else : ?>
+				<form method="post" action="" enctype="multipart/form-data">
+					<?php wp_nonce_field( 'trrocket_import_weglot', 'trrocket_weglot_nonce' ); ?>
+					<p>
+						<input type="file" name="trrocket_weglot_csv" accept=".csv,text/csv" required />
+					</p>
+					<p>
+						<label for="trrocket-weglot-lang"><?php esc_html_e( 'Language of the file (used only when the export has no language column):', 'translate-rocket' ); ?></label>
+						<select name="trrocket_weglot_lang" id="trrocket-weglot-lang">
+							<?php foreach ( (array) ( Settings::get()['target_languages'] ?? array() ) as $weglot_target ) : ?>
+								<option value="<?php echo esc_attr( (string) $weglot_target ); ?>"><?php echo esc_html( Languages::label( (string) $weglot_target ) ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<?php submit_button( __( 'Import from Weglot', 'translate-rocket' ), 'primary', 'submit', false ); ?>
+				</form>
+				<?php endif; ?>
 
 				<hr>
 				<p class="description"><?php esc_html_e( 'Note: Polylang and WPML store translations as separate posts, so their import brings over string translations, titles, slugs and matching body text (best effort).', 'translate-rocket' ); ?></p>
@@ -2398,6 +2562,37 @@ JS
 									<?php if ( '' !== $def['help'] ) : ?>
 										<p class="description"><?php echo esc_html( $def['help'] ); ?></p>
 									<?php endif; ?>
+									<?php
+									// DeepL exposes its character quota: show a live meter under the key.
+									if ( 'deepl' === $pid && $has_key ) :
+										$deepl_usage = \TranslateRocket\Providers\DeepLProvider::usage( (string) ( $providers['deepl']['api_key'] ?? '' ) );
+										if ( null !== $deepl_usage && $deepl_usage['limit'] > 0 ) :
+											$deepl_pct = min( 100, (int) round( $deepl_usage['count'] / $deepl_usage['limit'] * 100 ) );
+											?>
+											<p class="description" style="margin-top:8px">
+												<?php
+												/* translators: 1: characters used, 2: character limit, 3: percentage. */
+												$deepl_meter = esc_html__( 'Quota this cycle: %1$s of %2$s characters (%3$d%%).', 'translate-rocket' );
+												printf(
+													$deepl_meter, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- format string escaped above; args escaped below.
+													esc_html( number_format_i18n( $deepl_usage['count'] ) ),
+													esc_html( number_format_i18n( $deepl_usage['limit'] ) ),
+													(int) $deepl_pct
+												);
+												if ( $deepl_pct >= 100 ) {
+													echo ' <strong style="color:#b32d2e">' . esc_html__( 'Exhausted — translations fall back to the next provider in your chain.', 'translate-rocket' ) . '</strong>';
+												} elseif ( $deepl_pct >= 90 ) {
+													echo ' <strong style="color:#996800">' . esc_html__( 'Almost used up.', 'translate-rocket' ) . '</strong>';
+												}
+												?>
+											</p>
+											<div style="max-width:340px;height:6px;border-radius:3px;background:#e2e4ee;overflow:hidden">
+												<div style="height:100%;width:<?php echo (int) max( 2, $deepl_pct ); ?>%;background:<?php echo esc_attr( $deepl_pct >= 100 ? '#b32d2e' : ( $deepl_pct >= 90 ? '#dba617' : '#4f8dff' ) ); ?>"></div>
+											</div>
+											<?php
+										endif;
+									endif;
+									?>
 									<?php if ( ! empty( $def['signup'] ) ) : ?>
 										<p>
 											<a class="button button-small" href="<?php echo esc_url( $def['signup'] ); ?>" target="_blank" rel="noopener">

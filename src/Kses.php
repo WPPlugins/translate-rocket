@@ -145,6 +145,54 @@ class Kses {
 	}
 
 	/**
+	 * Sanitize an imported translation string. Imported values (a Weglot CSV,
+	 * another plugin's tables) are not authored by hand and are later fed to
+	 * the gettext layer raw, so they must never carry executable markup. Only
+	 * the inline formatting a real translation needs is kept — scripts, form
+	 * controls, SVG, iframes, the style attribute and event handlers are all
+	 * removed (wp_kses always strips on* handlers and javascript: URLs too).
+	 *
+	 * @param string $translation Untrusted translation text.
+	 * @return string
+	 */
+	public static function translation( $translation ) {
+		return wp_kses( (string) $translation, self::translation_rules() );
+	}
+
+	/**
+	 * The inline-only allowlist for imported translation content.
+	 *
+	 * @return array<string,array<string,bool>>
+	 */
+	public static function translation_rules() {
+		$attrs = array(
+			'class'     => true,
+			'dir'       => true,
+			'translate' => true,
+			'lang'      => true,
+			'title'     => true,
+		);
+		return array(
+			'a'      => $attrs + array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'span'   => $attrs,
+			'strong' => $attrs,
+			'b'      => $attrs,
+			'em'     => $attrs,
+			'i'      => $attrs,
+			'u'      => $attrs,
+			'small'  => $attrs,
+			'sub'    => $attrs,
+			'sup'    => $attrs,
+			'code'   => $attrs,
+			'br'     => array(),
+		);
+	}
+
+	/**
 	 * Escape the <head> hreflang <link> and og:locale <meta> output.
 	 *
 	 * @param string $markup Assembled <link>/<meta> markup.
