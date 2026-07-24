@@ -5,11 +5,11 @@ Tags: translate, translation, multilingual, language, localization
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free multilingual plugin: translate your whole WordPress site — content, menus, theme text, SEO — by hand, with Google, or your own AI keys.
+Translate your whole WordPress site — content, menus, theme & plugin text, image alt, titles and SEO meta — by hand, free, or with your own AI keys.
 
 == Description ==
 
@@ -105,6 +105,11 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.1 =
+* New: per-switcher device visibility. Each switcher profile has a "Show on" option — Desktop and mobile, Desktop only, or Mobile only — so you can design one language menu for desktop and a different one for mobile, each hidden on the other (breakpoint 783px).
+* Fix: importing from WPML/Polylang/TranslatePress on a large site could hit the host's execution-time limit and silently do nothing. The migration importer now raises the time limit (as the CSV/Weglot importers already did) and clears caches when finished, so imported translations show up right away.
+* Fix: the multilingual sitemap is now served with a 200 status. Some setups returned a 404 for it, which made search engines skip the sitemap.
 
 = 0.8.0 =
 * New: Weglot importer. Export your translations from the Weglot dashboard (Translations → Export, CSV) and upload the file in TranslateRocket → Import: word_from/word_to columns are detected automatically, language columns are mapped to your configured target languages, and rows for unconfigured languages are skipped and reported.

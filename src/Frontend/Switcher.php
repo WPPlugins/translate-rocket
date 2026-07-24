@@ -302,6 +302,20 @@ class Switcher {
 			$out .= $scope . ' .trrocket-dd-menu{border-radius:0 0 ' . $rv . ' ' . $rv . ';}';
 		}
 
+		// Per-profile device visibility: hide this switcher entirely on one
+		// viewport so a site can run a desktop-only profile and a mobile-only
+		// profile side by side. The wrapper carries the scope class in every
+		// layout (inline, block, floating), so hiding $scope hides all of it.
+		$device = (string) ( $s['device'] ?? 'both' );
+		// The two ranges meet exactly at 783px with no gap: a desktop-only and a
+		// mobile-only profile are never both visible (nor both hidden) at any
+		// width, including fractional widths during a browser zoom.
+		if ( 'desktop' === $device ) {
+			$out .= '@media(max-width:782.98px){' . $scope . '{display:none !important;}}';
+		} elseif ( 'mobile' === $device ) {
+			$out .= '@media(min-width:783px){' . $scope . '{display:none !important;}}';
+		}
+
 		$mobile = (string) ( $s['mobile'] ?? 'same' );
 		if ( 'flags' === $mobile ) {
 			$out .= '@media(max-width:782px){' . $scope . ' .trrocket-name{display:none;}}';

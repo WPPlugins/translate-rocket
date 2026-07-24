@@ -791,8 +791,20 @@ class Admin {
 		$importer = Importers::get( $id );
 		$count    = 0;
 		if ( $importer && $importer->is_available() ) {
+			// A WPML/Polylang site can hold hundreds of translated posts, each split
+			// into many body chunks — thousands of writes in one request. Give it room
+			// on hosts with a tight default execution time (30s on much shared hosting),
+			// or the request is killed mid-import and the redirect below never runs, so
+			// the user just sees "nothing happens". The import is idempotent, so a retry
+			// after a timeout is safe anyway.
+			if ( function_exists( 'set_time_limit' ) ) {
+				@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- disabled on some hosts; failing silently is fine.
+			}
 			$result = $importer->import();
 			$count  = (int) ( $result['count'] ?? 0 );
+			// Imported strings won't show on the front end until caches are cleared —
+			// the CSV/TMX/Weglot paths already flush; the migration path must too.
+			\TranslateRocket\Cache::flush();
 		}
 
 		wp_safe_redirect(
@@ -1384,6 +1396,9 @@ class Admin {
 		$sw['float_y']       = isset( $_POST['sw_float_y'] ) ? sanitize_text_field( wp_unslash( $_POST['sw_float_y'] ) ) : '';
 		$sw['english_names'] = ! empty( $_POST['sw_english'] );
 
+		$device       = isset( $_POST['sw_device'] ) ? sanitize_key( $_POST['sw_device'] ) : 'both';
+		$sw['device'] = in_array( $device, array( 'both', 'desktop', 'mobile' ), true ) ? $device : 'both';
+
 		$mobile       = isset( $_POST['sw_mobile'] ) ? sanitize_key( $_POST['sw_mobile'] ) : 'same';
 		$sw['mobile'] = in_array( $mobile, array( 'same', 'flags', 'hide' ), true ) ? $mobile : 'same';
 
@@ -1586,13 +1601,21 @@ class Admin {
 							<tr><th scope="row"><?php esc_html_e( 'Language names', 'translate-rocket' ); ?></th><td>
 								<label><input type="checkbox" name="sw_english" value="1" <?php checked( ! empty( $g( 'english_names' ) ) ); ?> /> <?php esc_html_e( 'Show in English (otherwise native)', 'translate-rocket' ); ?></label>
 							</td></tr>
+							<tr><th scope="row"><?php esc_html_e( 'Show on', 'translate-rocket' ); ?></th><td>
+								<select id="sw_device" name="sw_device">
+									<option value="both" <?php selected( $g( 'device', 'both' ), 'both' ); ?>><?php esc_html_e( 'Desktop and mobile', 'translate-rocket' ); ?></option>
+									<option value="desktop" <?php selected( $g( 'device', 'both' ), 'desktop' ); ?>><?php esc_html_e( 'Desktop only', 'translate-rocket' ); ?></option>
+									<option value="mobile" <?php selected( $g( 'device', 'both' ), 'mobile' ); ?>><?php esc_html_e( 'Mobile only', 'translate-rocket' ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance.', 'translate-rocket' ); ?></p>
+							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'On mobile', 'translate-rocket' ); ?></th><td>
 								<select id="sw_mobile" name="sw_mobile">
 									<option value="same" <?php selected( $g( 'mobile' ), 'same' ); ?>><?php esc_html_e( 'Same as desktop', 'translate-rocket' ); ?></option>
 									<option value="flags" <?php selected( $g( 'mobile' ), 'flags' ); ?>><?php esc_html_e( 'Flags only', 'translate-rocket' ); ?></option>
 									<option value="hide" <?php selected( $g( 'mobile' ), 'hide' ); ?>><?php esc_html_e( 'Hidden', 'translate-rocket' ); ?></option>
 								</select>
-								<p class="description"><?php esc_html_e( 'On small screens (e.g. with a burger menu): show only flags, or hide it.', 'translate-rocket' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Appearance on small screens (when shown): show only flags, or hide it.', 'translate-rocket' ); ?></p>
 							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Open dropdown', 'translate-rocket' ); ?></th><td>
 								<select id="sw_dd_trigger" name="sw_dd_trigger">

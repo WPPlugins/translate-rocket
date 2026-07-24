@@ -78,6 +78,7 @@ class Settings {
 				'bg_opacity'    => 100,
 				'floating'      => false,
 				'float_pos'     => 'bottom-right',
+				'device'        => 'both',
 				'mobile'        => 'same',
 				'width'         => 'auto',
 				'width_px'      => '',

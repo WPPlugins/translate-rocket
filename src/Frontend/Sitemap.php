@@ -116,6 +116,10 @@ class Sitemap {
 		$home      = rtrim( (string) home_url( '/' ), '/' );
 
 		if ( ! headers_sent() ) {
+			// The request resolves to no post object, so WordPress will have set a
+			// 404. Override it: this is a valid document, and crawlers ignore a
+			// sitemap served with a 404 status.
+			status_header( 200 );
 			header( 'Content-Type: application/xml; charset=UTF-8' );
 			header( 'X-Robots-Tag: noindex, follow', true );
 		}
