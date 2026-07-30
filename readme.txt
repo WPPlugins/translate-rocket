@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, localization
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.8.1
+Stable tag: 0.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,9 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.2 =
+* Fix (important): on translated pages, markup written inside `<script>`, `<style>` and `<textarea>` could lose its closing tags. Inline JavaScript that builds HTML (`'<span><i></i></span>'`, `.append('<li>…</li>')`, `document.write(…)`) came out broken, and CSS using inline SVG data URIs (`mask-image`, `background-image`) lost the closing `</svg>`, so the shape silently failed to render. The page HTML parser treats those elements as raw text, and any `</name>` inside them was being dropped; their contents are now passed through untouched.
 
 = 0.8.1 =
 * New: per-switcher device visibility. Each switcher profile has a "Show on" option — Desktop and mobile, Desktop only, or Mobile only — so you can design one language menu for desktop and a different one for mobile, each hidden on the other (breakpoint 783px).

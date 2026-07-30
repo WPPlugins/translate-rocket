@@ -68,6 +68,90 @@ class Engine {
 	private $buffer_level = 0;
 
 	/**
+	 * Verbatim <script>/<style>/<textarea> bodies, keyed by the placeholder that
+	 * stands in for them while the page goes through DOMDocument.
+	 *
+	 * @var array<string,string>
+	 */
+	private $raw_blocks = array();
+
+	/**
+	 * Elements whose body the HTML spec treats as raw text / RCDATA: the browser
+	 * reads their content as text, never as markup. libxml does not, and quietly
+	 * DROPS any "</name>" sequence it finds inside them — so a perfectly valid
+	 *     document.write('<span><i></i></span>')
+	 * came back out of the parser as
+	 *     document.write('<span><i>')
+	 * breaking the script (and, in <style>, any content:'</b>' rule). Their bodies
+	 * are therefore swapped for an inert placeholder before parsing and restored
+	 * verbatim afterwards. <title> is deliberately absent: it is RCDATA too, but
+	 * it holds real content the engine must translate, and it cannot contain
+	 * markup in the first place.
+	 */
+	private const RAW_TEXT_ELEMENTS = array( 'script', 'style', 'textarea' );
+
+	/**
+	 * Replace raw-text element bodies with placeholders so libxml cannot mangle
+	 * them. Returns the masked HTML; call unmask_raw_text() on the way out.
+	 *
+	 * @param string $html Page HTML.
+	 */
+	private function mask_raw_text( string $html ): string {
+		$this->raw_blocks = array();
+
+		// One random salt per request: a placeholder must never collide with text
+		// that legitimately appears on the page.
+		$salt = dechex( wp_rand( 0x10000000, 0x7fffffff ) );
+
+		// The body is matched with an unrolled, fully possessive loop rather than a
+		// lazy ".*?": possessive quantifiers never backtrack, so this stays linear
+		// and cannot blow pcre.backtrack_limit on the megabyte-sized inline scripts
+		// that "combine JS" optimizers produce (a lazy match silently gave up there).
+		$pattern = '#(<(' . implode( '|', self::RAW_TEXT_ELEMENTS ) . ')\b[^>]*>)'
+			. '((?:[^<]++|<(?!/\2\s*+>))*+)'
+			. '(</\2\s*>)#i';
+
+		$masked = preg_replace_callback(
+			$pattern,
+			function ( $m ) use ( $salt ) {
+				// Nothing to protect in <script src="…"></script>, and an empty body
+				// keeps the DOM identical either way.
+				if ( '' === $m[3] ) {
+					return $m[0];
+				}
+				$token                      = 'TRROCKETRAW' . $salt . count( $this->raw_blocks ) . 'END';
+				$this->raw_blocks[ $token ] = $m[3];
+				return $m[1] . $token . $m[4];
+			},
+			$html
+		);
+
+		// A catastrophic backtrack or PCRE limit returns null; keep the original
+		// page rather than serving a truncated one.
+		if ( ! is_string( $masked ) ) {
+			$this->raw_blocks = array();
+			return $html;
+		}
+		return $masked;
+	}
+
+	/**
+	 * Put the untouched raw-text bodies back after serialization.
+	 *
+	 * @param string $html Serialized HTML holding the placeholders.
+	 */
+	private function unmask_raw_text( string $html ): string {
+		if ( empty( $this->raw_blocks ) ) {
+			return $html;
+		}
+		// strtr() replaces in a single pass and never rescans what it just wrote,
+		// so a restored script body can't be re-substituted.
+		$restored         = strtr( $html, $this->raw_blocks );
+		$this->raw_blocks = array();
+		return $restored;
+	}
+
+	/**
 	 * Pure CSS values / measurements that are never real content and must never be
 	 * collected or translated: "16px", "1.4em", "100%", "1.5rem", "inherit"…
 	 * (these typically leak in from typography / style-guide demo blocks).
@@ -275,9 +359,14 @@ class Engine {
 			return $html;
 		}
 
+		// Shield <script>/<style>/<textarea> bodies from the parser before it can
+		// eat closing tags inside them (see mask_raw_text()). $html itself stays
+		// untouched so the early-return paths below still serve the original page.
+		$masked = $this->mask_raw_text( $html );
+
 		$previous = libxml_use_internal_errors( true );
 		$dom      = new \DOMDocument();
-		$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NOWARNING | LIBXML_NOERROR );
+		$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $masked, LIBXML_NOWARNING | LIBXML_NOERROR );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $previous );
 
@@ -534,6 +623,9 @@ class Engine {
 		if ( null !== $dom->doctype ) {
 			$out = '<!DOCTYPE ' . $dom->doctype->name . '>' . "\n" . $out;
 		}
+
+		// Scripts, styles and textareas go back exactly as the page authored them.
+		$out = $this->unmask_raw_text( $out );
 
 		// Store the finished translated page for the next anonymous visitor.
 		if ( $this->serve_cache && $this->is_secondary ) {
