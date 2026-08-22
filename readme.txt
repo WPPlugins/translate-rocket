@@ -1,15 +1,15 @@
-=== TranslateRocket ===
+=== TranslateRocket – Free Multilingual Translation, Unlimited Languages ===
 Contributors: federicodev
 Donate link: https://translaterocket.com/donate/
 Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.3
+Stable tag: 0.8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate your whole WordPress site — content, menus, theme & plugin text, image alt, titles and SEO meta — by hand, free, or with your own AI keys.
+Translate WordPress into unlimited languages. Free, with no paid tier and no word limits — by hand, or with your own DeepL/OpenAI/Gemini key.
 
 == Description ==
 
@@ -24,6 +24,7 @@ You translate however you like:
 
 = Highlights =
 
+* 🔑 **No API key required.** You can translate the whole site by hand in the visual editor, or free with Google Translate, and edit any translation later. There is no signup, no account and no key to create — AI providers are optional and only used if you add one yourself.
 * 🌍 **Unlimited languages** (36 built in), 100% free. Donations welcome, never required.
 * ⚡ **Built for huge sites**: past ~20,000 strings the engine switches by itself to indexed per-page lookups — flat memory and the same render time at 500 or 500,000 strings (load-tested), where map-loading translation plugins hit the PHP memory limit.
 * 🖱️ **On-page visual editor**: click text to translate it in a draggable popup — no admin round-trips.
@@ -74,7 +75,7 @@ Yes. All translation features and unlimited languages are free, with no paid tie
 
 = Do I need an AI key? =
 
-No. You can translate entirely by hand, or for free using the built-in copy & paste with Google Translate. AI keys are optional and only used when you ask.
+No, and nothing is limited without one. With no provider configured you can still click any text on the live page and type its translation, edit it again later, and publish it — translations are stored in your own database either way. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
 
 = Do my translations stay on my site? =
 
@@ -86,7 +87,7 @@ Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store e
 
 = Does it work with WooCommerce? =
 
-Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. One caveat worth knowing: the plugin learns strings as you browse your site, so wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is not in the translation map unless you add it — WooCommerce's own language files usually cover that part. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
+Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. Wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is picked up automatically the first time such an email is sent and filed under "WooCommerce emails" in the translation screens, so you can translate it like anything else. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
 
 = Can I move from TranslatePress, Polylang, WPML or Weglot? =
 
@@ -104,12 +105,15 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 2. Every language at a glance: per-language translation progress.
 3. Per-page translation editor with missing strings highlighted.
 4. AI providers — bring your own key.
-5. Import from another translation plugin — TranslatePress, Polylang and WPML detected.
+5. Import from another translation plugin — TranslatePress, Polylang and WPML detected automatically, plus a Weglot CSV export.
 6. The language switcher with SVG flags and a live-preview customizer.
 7. On-page visual editor: click any text to translate it in a draggable popup.
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.4 =
+* New: WooCommerce email wording is now translatable. The engine learns strings while you browse your site, which meant phrases WooCommerce only ever prints inside an email — "Thank you for your order", "Quantity", "Price" — could never be collected, so order emails came out only partly translated. Customer emails are now scanned as they are sent and their wording is filed under "WooCommerce emails" in the translation screens, ready to translate by hand or with AI. Scanning happens once per template, not once per order.
 
 = 0.8.3 =
 * Compatible with WordPress 7.1.

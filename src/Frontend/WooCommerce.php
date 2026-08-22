@@ -10,6 +10,7 @@ namespace TranslateRocket\Frontend;
 use TranslateRocket\Plugin;
 use TranslateRocket\Strings;
 use TranslateRocket\Settings;
+use TranslateRocket\NoTranslate;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,6 +37,20 @@ class WooCommerce {
 	 * @var string
 	 */
 	private $email_lang = '';
+
+	/**
+	 * Whether the email being assembled is a customer-facing one, regardless of
+	 * the language the order was placed in. See collect_email_strings().
+	 *
+	 * @var bool
+	 */
+	private $email_is_customer = false;
+
+	/**
+	 * Where email-only wording is filed, so it appears in the translation screens
+	 * under its own heading instead of being mixed into a real page.
+	 */
+	const EMAIL_URL = '[woocommerce emails]';
 
 	/**
 	 * Hook into WooCommerce.
@@ -140,10 +155,12 @@ class WooCommerce {
 	 */
 	public function capture_email_language( $order, $sent_to_admin = false, $plain_text = false, $email = null ) {
 		unset( $plain_text, $email );
-		$this->email_lang = '';
+		$this->email_lang        = '';
+		$this->email_is_customer = false;
 		if ( $sent_to_admin ) {
 			return;
 		}
+		$this->email_is_customer = true;
 		if ( is_object( $order ) && method_exists( $order, 'get_meta' ) ) {
 			$this->email_lang = (string) $order->get_meta( '_trrocket_lang' );
 		}
@@ -156,9 +173,26 @@ class WooCommerce {
 	 * @return mixed
 	 */
 	public function email_content( $content ) {
-		$lang             = $this->email_lang;
-		$this->email_lang = ''; // Reset for the next email in this request.
-		if ( '' === $lang || ! is_string( $content ) || '' === trim( $content ) ) {
+		$lang                    = $this->email_lang;
+		$is_customer             = $this->email_is_customer;
+		$this->email_lang        = ''; // Reset for the next email in this request.
+		$this->email_is_customer = false;
+
+		if ( ! is_string( $content ) || '' === trim( $content ) ) {
+			return $content;
+		}
+
+		// Learn the wording first, and do it for every customer email including
+		// the ones placed in the default language. Email templates are the one
+		// place the browsing collector can never reach — nobody visits an email —
+		// so without this the phrases WooCommerce only prints in emails ("Thank
+		// you for your order", "Quantity", "Price") would never become
+		// translatable at all.
+		if ( $is_customer ) {
+			$this->collect_email_strings( $content );
+		}
+
+		if ( '' === $lang ) {
 			return $content;
 		}
 		if ( Plugin::instance()->router()->is_default( $lang ) ) {
@@ -168,6 +202,71 @@ class WooCommerce {
 			return $content;
 		}
 		return $this->translate_html( $content, $lang );
+	}
+
+	/**
+	 * Record the translatable wording of a customer email so it shows up in the
+	 * translation screens like any other string.
+	 *
+	 * Runs at most once per email type per day: the templates barely change, and
+	 * an order confirmation is not a good moment to do avoidable work.
+	 *
+	 * @param string $html Assembled email HTML.
+	 */
+	private function collect_email_strings( string $html ): void {
+		$settings = Settings::get();
+		$targets  = array_values( (array) ( $settings['target_languages'] ?? array() ) );
+		if ( empty( $targets ) || ! class_exists( '\DOMDocument' ) ) {
+			return;
+		}
+
+		// One template's wording is the same for every order; a transient keyed on
+		// the content keeps repeat orders from re-running this.
+		$key = 'trrocket_wcmail_' . md5( $html );
+		if ( get_transient( $key ) ) {
+			return;
+		}
+		set_transient( $key, 1, DAY_IN_SECONDS );
+
+		$prev = libxml_use_internal_errors( true );
+		$dom  = new \DOMDocument();
+		$ok   = $dom->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NOWARNING | LIBXML_NOERROR );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $prev );
+		if ( ! $ok ) {
+			return;
+		}
+
+		$xpath = new \DOMXPath( $dom );
+		$nodes = $xpath->query( '//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::title)]' );
+		if ( ! $nodes ) {
+			return;
+		}
+
+		$items = array();
+		foreach ( $nodes as $node ) {
+			$text = trim( (string) $node->nodeValue );
+			if ( '' === $text || ! preg_match( '/\p{L}/u', $text ) ) {
+				continue; // prices, quantities, punctuation: nothing to translate
+			}
+			if ( function_exists( 'mb_strlen' ) ? mb_strlen( $text ) > 400 : strlen( $text ) > 400 ) {
+				continue;
+			}
+			if ( NoTranslate::text_excluded( $text ) ) {
+				continue;
+			}
+			$items[ $text ] = array( 'original' => $text, 'type' => 'text' );
+		}
+		if ( empty( $items ) ) {
+			return;
+		}
+
+		Strings::remember_batch(
+			array_values( $items ),
+			$targets,
+			self::EMAIL_URL,
+			__( 'WooCommerce emails', 'translate-rocket' )
+		);
 	}
 
 	/**
