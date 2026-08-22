@@ -44,7 +44,7 @@ class SwitcherBlock {
 		register_block_type(
 			'translaterocket/switcher',
 			array(
-				'api_version'     => 2,
+				'api_version'     => 3,
 				'editor_script'   => 'trrocket-switcher-block',
 				'render_callback' => array( $this, 'render' ),
 				'attributes'      => array(

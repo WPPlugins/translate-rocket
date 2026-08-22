@@ -16,7 +16,7 @@
 	var ServerRender  = wp.serverSideRender;
 
 	wp.blocks.registerBlockType( 'translaterocket/switcher', {
-		apiVersion: 2,
+		apiVersion: 3,
 		title: __( 'Language Switcher', 'translate-rocket' ),
 		description: __( 'Let visitors switch language (TranslateRocket).', 'translate-rocket' ),
 		icon: 'translation',

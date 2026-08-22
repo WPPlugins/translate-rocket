@@ -1,11 +1,11 @@
 === TranslateRocket ===
 Contributors: federicodev
 Donate link: https://translaterocket.com/donate/
-Tags: translate, translation, multilingual, language, localization
+Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.2
+Stable tag: 0.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,7 @@ You translate however you like:
 * 🚦 **Per-page visibility**: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
 * 🎌 **Flexible language switcher** as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for many languages — with original SVG flags that render everywhere (including Windows). Show a switcher on desktop only, on mobile only, or both, to style a different menu for each.
 * 📥 **One-click import** of your existing translations from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
+* 🛒 **WooCommerce aware**: product and category slugs per language, the AJAX mini-cart and JS strings translated too, and customer emails rendered in the language the order was placed in.
 * 👀 **Preview mode**: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
 * 📂 **Built for scale**: searchable, sortable page list for sites with hundreds of pages.
 * ✅ **You stay in charge** — every machine translation can be reviewed and edited by hand. Translations live in your own database.
@@ -83,6 +84,10 @@ Yes. Translations are stored in your own WordPress database. Text is only sent t
 
 Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store each language separately and automatically.
 
+= Does it work with WooCommerce? =
+
+Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. One caveat worth knowing: the plugin learns strings as you browse your site, so wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is not in the translation map unless you add it — WooCommerce's own language files usually cover that part. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
+
 = Can I move from TranslatePress, Polylang, WPML or Weglot? =
 
 Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated. Coming from Weglot (a hosted service)? Export your translations from the Weglot dashboard as a CSV and upload the file on the same Import screen — the columns are detected automatically and mapped to your target languages.
@@ -105,6 +110,10 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.3 =
+* Compatible with WordPress 7.1.
+* Fix: the language switcher block now uses Block API version 3. WordPress 7.1 always runs the post editor inside an iframe, and a block still declaring version 2 made the whole editor fall back to the old non-iframed mode — for every block on the site, not just this one. Editing is unchanged, the editor simply keeps its modern behaviour.
 
 = 0.8.2 =
 * Fix (important): on translated pages, markup written inside `<script>`, `<style>` and `<textarea>` could lose its closing tags. Inline JavaScript that builds HTML (`'<span><i></i></span>'`, `.append('<li>…</li>')`, `document.write(…)`) came out broken, and CSS using inline SVG data URIs (`mask-image`, `background-image`) lost the closing `</svg>`, so the shape silently failed to render. The page HTML parser treats those elements as raw text, and any `</name>` inside them was being dropped; their contents are now passed through untouched.
