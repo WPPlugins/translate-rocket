@@ -2809,3 +2809,9 @@ msgstr ""
 #: assets/js/switcher-block.js:47
 msgid "Switcher settings"
 msgstr ""
+
+msgid "TranslateRocket has translated %s strings on this site, for free. It has no paid version: reviews are the only thing that helps other people find it. Would you leave one?"
+msgstr ""
+
+msgid "Something is wrong instead"
+msgstr ""

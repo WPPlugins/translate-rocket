@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.4
+Stable tag: 0.8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,11 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 8. The SEO panel right on the page: translated slug, SEO title and meta description.
 
 == Changelog ==
+
+= 0.8.5 =
+* Fix: the review request never reached most sites. Dismissing the welcome notice with the standard "x" was not recorded, so the notice returned on every page and the later notices never got their turn. The "x" now sticks, and the welcome steps aside on its own after a week.
+* Change: the review is asked for after the plugin has actually done something — at least 25 strings translated and five days in — instead of on day 14 regardless of use. The message says how many strings were translated on that site, and offers a link to support for anyone who has a problem rather than a compliment.
+* Fix: four links in the admin notices and on the Help & Feedback screen pointed to pages that do not exist on translaterocket.com and returned a 404 ("Get tips & updates", "Something is wrong", "Send feedback", "Request customization"). They now point to the news and support pages.
 
 = 0.8.4 =
 * New: WooCommerce email wording is now translatable. The engine learns strings while you browse your site, which meant phrases WooCommerce only ever prints inside an email — "Thank you for your order", "Quantity", "Price" — could never be collected, so order emails came out only partly translated. Customer emails are now scanned as they are sent and their wording is filed under "WooCommerce emails" in the translation screens, ready to translate by hand or with AI. Scanning happens once per template, not once per order.

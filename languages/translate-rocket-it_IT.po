@@ -1963,3 +1963,9 @@ msgstr "Applica traduzione"
 
 msgid "Translating…"
 msgstr "Traduzione in corso…"
+
+msgid "TranslateRocket has translated %s strings on this site, for free. It has no paid version: reviews are the only thing that helps other people find it. Would you leave one?"
+msgstr "TranslateRocket ha tradotto %s stringhe su questo sito, gratis. Non ha una versione a pagamento: le recensioni sono l’unica cosa che aiuta gli altri a trovarlo. Ne lasceresti una?"
+
+msgid "Something is wrong instead"
+msgstr "Invece qualcosa non va"
