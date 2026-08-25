@@ -56,9 +56,9 @@ final class Plugin {
 	 * Boot the plugin.
 	 */
 	public function boot(): void {
-		// Translations are loaded automatically by WordPress (since 4.6) for
-		// plugins hosted on WordPress.org, so no load_plugin_textdomain() call
-		// is needed here.
+		// Translations are registered on 'init' in the main plugin file: the
+		// automatic loading WordPress does for wordpress.org plugins only reads
+		// the language-pack folder, never the catalogues we ship ourselves.
 
 		// Language routing runs on both front end and admin (admin uses helpers).
 		$this->router = new Router();

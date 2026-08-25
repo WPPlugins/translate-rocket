@@ -42,6 +42,18 @@ body {
 #trrocket-ve-bar .trrocket-ve-hint {
 	opacity: 0.85;
 	font-weight: 400;
+	/* La scritta era nascosta solo sotto i 720px, ma la barra non ci sta fino a
+	   circa 1400: nel mezzo andava a capo e veniva tagliata a meta'. */
+	white-space: nowrap;
+	overflow: hidden;
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+@media ( max-width: 1400px ) {
+	#trrocket-ve-bar .trrocket-ve-hint {
+		display: none;
+	}
 }
 
 #trrocket-ve-bar .trrocket-ve-exit {

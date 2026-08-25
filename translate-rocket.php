@@ -3,7 +3,7 @@
  * Plugin Name:       TranslateRocket – Free Multilingual Translation, Unlimited Languages
  * Plugin URI:        https://translaterocket.com
  * Description:       Free, AI-powered translation for WordPress. Translate your whole site — visible text, image alt tags, titles, placeholders and SEO meta — using your own AI keys (OpenAI, Anthropic, Gemini, DeepL, Google). Untranslated strings are detected automatically as visitors browse.
- * Version:           0.8.5
+ * Version:           0.8.6
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            federico_dev
@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  * Constants
  * ---------------------------------------------------------------------------
  */
-define( 'TRROCKET_VERSION', '0.8.5' );
+define( 'TRROCKET_VERSION', '0.8.6' );
 define( 'TRROCKET_FILE', __FILE__ );
 define( 'TRROCKET_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TRROCKET_URL', plugin_dir_url( __FILE__ ) );
@@ -81,4 +81,25 @@ add_action(
 	function () {
 		Plugin::instance()->boot();
 	}
+);
+
+/*
+ * ---------------------------------------------------------------------------
+ * Translations.
+ * ---------------------------------------------------------------------------
+ * WordPress only looks inside wp-content/languages/plugins for a plugin hosted
+ * on WordPress.org, and that folder is filled by a language pack built from
+ * translate.wordpress.org. Until translations there are approved by an editor
+ * no pack exists, and the catalogues shipped in /languages are never read:
+ * the plugin's own folder is not searched unless it is registered here.
+ * Registering it means the bundled translations work now, and a language pack
+ * still wins over them the day one is published (WP_LANG_DIR is checked first).
+ * On 'init' because loading any earlier is flagged by core since 6.7.
+ */
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain( 'translate-rocket', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	},
+	0
 );

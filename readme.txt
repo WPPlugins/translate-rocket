@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.5
+Stable tag: 0.8.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,7 +40,7 @@ You translate however you like:
 
 = Languages =
 
-Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is available in English, Italian, Spanish, French, German and Brazilian Portuguese.
+Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is translated into nine languages besides English: Japanese, Spanish, German, French, Brazilian Portuguese, Italian, Dutch, Russian and Polish.
 
 = Need a hand? =
 
@@ -101,16 +101,27 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 == Screenshots ==
 
-1. Settings: choose source and target languages.
-2. Every language at a glance: per-language translation progress.
-3. Per-page translation editor with missing strings highlighted.
-4. AI providers — bring your own key.
-5. Import from another translation plugin — TranslatePress, Polylang and WPML detected automatically, plus a Weglot CSV export.
-6. The language switcher with SVG flags and a live-preview customizer.
-7. On-page visual editor: click any text to translate it in a draggable popup.
-8. The SEO panel right on the page: translated slug, SEO title and meta description.
+1. Click any text on your live page and translate it there — the language switcher, the progress bar and the SEO panel are all in the toolbar.
+2. The per-page editor: your text on the left, the translation on the right. Type it yourself or let AI fill it in.
+3. Pick the language your site is written in and the languages to translate it into. Each one gets its own /xx/ URL.
+4. Every page at a glance, with how much of it is translated and what is still missing.
+5. Bring your own key — OpenAI, Anthropic, Gemini, DeepL or Google. You pay the provider directly, and a key is optional.
+6. Coming from another plugin? WPML, Polylang and TranslatePress are detected automatically; Weglot imports from its CSV export.
+7. Design the language switcher with a live preview — dropdown or list, flags, colours, corners and position.
+8. SEO for each page and language: the translated URL slug, the title Google shows and the meta description.
+9. Translation memory: the same phrase is never paid for twice, and you can see what that has saved you.
+10. Diagnostics: a health check of the setup plus anything the plugin has flagged, so nothing fails silently.
+
 
 == Changelog ==
+
+= 0.8.6 =
+* New: the admin is now translated into nine languages besides English — Japanese, Dutch, Russian and Polish join Italian, German, Spanish, French and Brazilian Portuguese. The four new ones are complete.
+* Fix: the plugin shipped complete Italian, German, Spanish, French and Brazilian Portuguese catalogues and not one of them was ever loaded. For a plugin hosted on WordPress.org, WordPress only reads translations from the language pack in wp-content/languages/plugins; a plugin's own /languages folder is ignored unless the plugin registers it. It now does, so those languages work immediately. If a language pack is published later it still takes priority, so nothing is overridden.
+* Fix: only Italian had a compiled .mo. The others shipped as .po only, which PHP cannot read at runtime — they are all compiled now.
+* Fix: 136 mistranslations in the German, Spanish, French and Portuguese catalogues, all of the same kind — an English word with two meanings, machine-translated into the wrong one. "API key" had become the key on a keyboard, "Strings" the strings of a musical instrument, "Slug" the mollusc, and Spanish "Save" meant saving money. Nobody had ever seen them, because nothing loaded them.
+* Fix: in the on-page editor the toolbar hint was cut off mid-word on any screen between 720 and 1400px wide — which is most laptops.
+* Screenshots on the plugin page redone: they were captured too wide, and WordPress.org resizes to 900px before serving, so the text arrived unreadable.
 
 = 0.8.5 =
 * Fix: the review request never reached most sites. Dismissing the welcome notice with the standard "x" was not recorded, so the notice returned on every page and the later notices never got their turn. The "x" now sticks, and the welcome steps aside on its own after a week.

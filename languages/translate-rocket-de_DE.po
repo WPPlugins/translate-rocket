@@ -92,7 +92,7 @@ msgid "No AI provider is configured."
 msgstr "Es ist kein KI-Anbieter konfiguriert."
 
 msgid "Add the API key first."
-msgstr "Fügen Sie zuerst den Schlüssel API hinzu."
+msgstr "Fügen Sie zuerst den API-Schlüssel hinzu."
 
 msgid "Connection test failed for %s."
 msgstr "Verbindungstest für %s fehlgeschlagen."
@@ -158,7 +158,7 @@ msgid "A UTF-8 CSV with columns: original, type, context, and one column per lan
 msgstr "Ein UTF-8 CSV mit Spalten: Original, Typ, Kontext und einer Spalte pro Sprache. Wird in Excel, Google Sheets oder Numbers geöffnet."
 
 msgid "Download CSV"
-msgstr "Herunterladen CSV"
+msgstr "CSV herunterladen"
 
 msgid "Import from CSV"
 msgstr "Import aus CSV"
@@ -167,7 +167,7 @@ msgid "Upload a CSV in the same format. Non-empty cells update the matching tran
 msgstr "Laden Sie eine CSV im gleichen Format hoch. Nicht leere Zellen aktualisieren die passende Übersetzung; Leere Zellen bleiben unberührt."
 
 msgid "Import CSV"
-msgstr "Importieren CSV"
+msgstr "CSV importieren"
 
 msgid "Export & import (TMX)"
 msgstr "Export & Import (TMX)"
@@ -182,10 +182,10 @@ msgid "A standard TMX 1.4 file: one translation unit per source string, one segm
 msgstr "Eine Standarddatei TMX 1.4: eine Übersetzungseinheit pro Quellzeichenfolge, ein Segment pro Sprache."
 
 msgid "Download TMX"
-msgstr "Herunterladen TMX"
+msgstr "TMX herunterladen"
 
 msgid "Import TMX"
-msgstr "Importieren TMX"
+msgstr "TMX importieren"
 
 msgid "Upload a TMX file. Segments are matched by their source-language text, then added or updated."
 msgstr "Laden Sie eine TMX-Datei hoch. Segmente werden ihrem Text in der Ausgangssprache zugeordnet und dann hinzugefügt oder aktualisiert."
@@ -236,7 +236,7 @@ msgid "List (vertical)"
 msgstr "Liste (vertikal)"
 
 msgid "Dropdown"
-msgstr "Runterfallen"
+msgstr "Dropdown"
 
 msgid "Scrollable bar (arrows, for many languages)"
 msgstr "Scrollbare Leiste (Pfeile, für viele Sprachen)"
@@ -416,7 +416,7 @@ msgid "Shadow"
 msgstr "Schatten"
 
 msgid "None"
-msgstr "Keiner"
+msgstr "Keine"
 
 msgid "Light"
 msgstr "Leicht"
@@ -595,7 +595,7 @@ msgid "Search source or translation…"
 msgstr "Quelle oder Übersetzung suchen…"
 
 msgid "Only missing"
-msgstr "Nur fehlt"
+msgstr "Nur fehlende"
 
 msgid "Search"
 msgstr "Suchen"
@@ -633,7 +633,7 @@ msgid "Copies"
 msgstr "Kopien"
 
 msgid "Help"
-msgstr "Helfen"
+msgstr "Hilfe"
 
 msgid "Free, AI-powered translation for WordPress"
 msgstr "Kostenlose, KI-gestützte Übersetzung für WordPress"
@@ -707,10 +707,10 @@ msgid "Pay-as-you-go on the Anthropic API (separate from a Claude.ai subscriptio
 msgstr "Pay-as-you-go auf der Anthropic API (getrennt von einem Claude.ai-Abonnement)."
 
 msgid "AI settings saved."
-msgstr "AI-Einstellungen gespeichert."
+msgstr "KI-Einstellungen gespeichert."
 
 msgid "Provider &amp; keys"
-msgstr "Anbieterschlüssel &amp;."
+msgstr "Anbieter &amp; Schlüssel"
 
 msgid "Choose which AI service does the translating and paste its API key. You pay the provider directly — TranslateRocket takes nothing."
 msgstr "Wählen Sie aus, welcher KI-Dienst die Übersetzung übernimmt, und fügen Sie dessen Schlüssel API ein. Sie bezahlen den Anbieter direkt – TranslateRocket kostet nichts."
@@ -731,10 +731,10 @@ msgid "Active"
 msgstr "Aktiv"
 
 msgid "Key set"
-msgstr "Schlüsselsatz"
+msgstr "Schlüssel hinterlegt"
 
 msgid "API key"
-msgstr "API-Taste"
+msgstr "API-Schlüssel"
 
 msgid "Your secret key from this provider. Stored on your site only, and sent to the provider when translating."
 msgstr "Ihr geheimer Schlüssel von diesem Anbieter. Wird nur auf Ihrer Website gespeichert und bei der Übersetzung an den Anbieter gesendet."
@@ -773,7 +773,7 @@ msgid "Check usage"
 msgstr "Überprüfen Sie die Nutzung"
 
 msgid "Usage &amp; limits"
-msgstr "Nutzungsbeschränkungen &amp;."
+msgstr "Nutzung &amp; Limits"
 
 msgid "Protect your API spend: cap how many characters are sent to the AI each day, and keep crawlers from triggering paid translation."
 msgstr "Schützen Sie Ihre API Ausgaben: Begrenzen Sie die Anzahl der Zeichen, die täglich an die KI gesendet werden, und verhindern Sie, dass Crawler bezahlte Übersetzungen auslösen."
@@ -788,13 +788,13 @@ msgid "0 = unlimited. Used today: %s characters."
 msgstr "0 = unbegrenzt. Heute verwendet: %s Zeichen."
 
 msgid "Usage this period"
-msgstr "Nutzen Sie diesen Zeitraum"
+msgstr "Nutzung in diesem Zeitraum"
 
 msgid "How much AI translation you’ve used since the counter started — to keep an eye on your provider spend. Reset it whenever you like, or set a monthly reset day below to match your billing."
 msgstr "Wie viel KI-Übersetzung Sie seit Beginn des Zählers verwendet haben – um die Ausgaben Ihres Anbieters im Auge zu behalten. Setzen Sie es zurück, wann immer Sie möchten, oder legen Sie unten einen monatlichen Reset-Tag fest, der Ihrer Abrechnung entspricht."
 
 msgid "characters"
-msgstr "Charaktere"
+msgstr "Zeichen"
 
 msgid "requests"
 msgstr "Anfragen"
@@ -809,7 +809,7 @@ msgid "Reset counter"
 msgstr "Zähler zurücksetzen"
 
 msgid "Saved by reuse"
-msgstr "Durch Wiederverwendung gespeichert"
+msgstr "Durch Wiederverwendung gespart"
 
 msgid "When the same text appears again — on another page, as an image alt, as an interface string, or as a glossary term — TranslateRocket copies the translation you already have instead of paying the AI to translate it again. This is what that translation memory has kept in your pocket."
 msgstr "Wenn derselbe Text erneut erscheint – auf einer anderen Seite, als Bildalternative, als Schnittstellenzeichenfolge oder als Glossarbegriff – kopiert TranslateRocket die Übersetzung, die Sie bereits haben, anstatt die KI für die erneute Übersetzung zu bezahlen. Das ist es, was dieses Übersetzungsgedächtnis in Ihrer Tasche aufbewahrt hat."
@@ -842,7 +842,7 @@ msgid "Only matters with auto-translation enabled; recommended on."
 msgstr "Nur wichtig, wenn die automatische Übersetzung aktiviert ist. empfohlen auf."
 
 msgid "Save AI settings"
-msgstr "AI-Einstellungen speichern"
+msgstr "KI-Einstellungen speichern"
 
 msgid "Bulk auto-translate"
 msgstr "Automatische Massenübersetzung"
@@ -860,7 +860,7 @@ msgid "Progress"
 msgstr "Fortschritt"
 
 msgid "Missing"
-msgstr "Fehlen"
+msgstr "Fehlend"
 
 msgid "Translate %d missing"
 msgstr "Übersetzen %d fehlt"
@@ -917,7 +917,7 @@ msgid "Missing extensions: %s. Ask your host to enable them."
 msgstr "Fehlende Erweiterungen: %s. Bitten Sie Ihren Gastgeber, sie zu aktivieren."
 
 msgid "WordPress version"
-msgstr "WordPress Version"
+msgstr "WordPress-Version"
 
 msgid "Running WordPress %s."
 msgstr "Laufen WordPress %s."
@@ -974,10 +974,10 @@ msgid "No provider keys saved yet. Add one on the AI tab."
 msgstr "Noch keine Anbieterschlüssel gespeichert. Fügen Sie eine auf der Registerkarte „KI“ hinzu."
 
 msgid "Test connection"
-msgstr "Testverbindung"
+msgstr "Verbindung testen"
 
 msgid "Recent issues"
-msgstr "Aktuelle Ausgaben"
+msgstr "Aktuelle Probleme"
 
 msgid "Errors and warnings TranslateRocket recorded, including ones from background tasks."
 msgstr "Fehler und Warnungen TranslateRocket werden aufgezeichnet, auch solche von Hintergrundaufgaben."
@@ -1064,7 +1064,7 @@ msgid "How should visitors switch language? You can fine-tune the look later on 
 msgstr "Wie sollen Besucher die Sprache wechseln? Sie können das Aussehen später auf der Registerkarte „Switcher“ verfeinern."
 
 msgid "Floating button"
-msgstr "Schwebender Knopf"
+msgstr "Schwebende Schaltfläche"
 
 msgid "A small switcher that floats in a corner on every page. Easiest — nothing else to do."
 msgstr "Ein kleiner Umschalter, der auf jeder Seite in einer Ecke schwebt. Am einfachsten – nichts anderes zu tun."
@@ -1169,7 +1169,7 @@ msgid "Use this image"
 msgstr "Verwenden Sie dieses Bild"
 
 msgid "SEO meta"
-msgstr "SEO Meta"
+msgstr "SEO-Meta"
 
 msgid "Also translate the SEO title and meta description — the text shown in Google results and the browser tab."
 msgstr "Übersetzen Sie auch den SEO Titel und die Meta-Beschreibung – den Text, der in den Google-Ergebnissen und im Browser-Tab angezeigt wird."
@@ -1205,7 +1205,7 @@ msgid "Cache translated pages for anonymous visitors"
 msgstr "Übersetzte Seiten für anonyme Besucher zwischenspeichern"
 
 msgid "Powered by badge"
-msgstr "Unterstützt von Badge"
+msgstr "„Powered by“-Badge"
 
 msgid "Show a small \"Powered by TranslateRocket\" badge with the logo at the bottom of your site. Off by default and entirely optional — a nice way to support the free plugin. You can also place it anywhere with the [translaterocket_poweredby] shortcode."
 msgstr "Zeigen Sie unten auf Ihrer Website ein kleines „Powered by TranslateRocket“-Badge mit dem Logo an. Standardmäßig deaktiviert und völlig optional – eine gute Möglichkeit, das kostenlose Plugin zu unterstützen. Sie können es auch mit dem Shortcode [translaterocket_poweredby] an einer beliebigen Stelle platzieren."
@@ -1271,7 +1271,7 @@ msgid "Showing %1$s of %2$d pages"
 msgstr "Es werden %1$s von %2$d Seiten angezeigt"
 
 msgid "Strings"
-msgstr "Saiten"
+msgstr "Zeichenketten"
 
 msgid "Translate"
 msgstr "Übersetzen"
@@ -1283,7 +1283,7 @@ msgid "redirect to the homepage"
 msgstr "Weiterleitung zur Homepage"
 
 msgid "redirect to a custom URL"
-msgstr "Weiterleitung zu einem benutzerdefinierten URL"
+msgstr "zu einer benutzerdefinierten URL weiterleiten"
 
 msgid "show a custom message"
 msgstr "eine benutzerdefinierte Nachricht anzeigen"
@@ -1379,7 +1379,7 @@ msgid "SEO & indexing"
 msgstr "SEO & Indizierung"
 
 msgid "Slug (URL)"
-msgstr "Schnecke (URL)"
+msgstr "Slug (URL)"
 
 msgid "The page web address in this language, e.g. /it/chi-siamo/. Leave empty to keep the original."
 msgstr "Die Webadresse der Seite in dieser Sprache, z.B. /it/chi-siamo/. Lassen Sie es leer, um das Original zu behalten."
@@ -1388,7 +1388,7 @@ msgid "Available only on single pages and posts (not the home or archives)."
 msgstr "Nur auf einzelnen Seiten und Beiträgen verfügbar (nicht auf der Startseite oder in den Archiven)."
 
 msgid "SEO title"
-msgstr "SEO Titel"
+msgstr "SEO-Titel"
 
 msgid "Shown in the browser tab and as the clickable title in Google results."
 msgstr "Wird im Browser-Tab und als anklickbarer Titel in den Google-Ergebnissen angezeigt."
@@ -1439,13 +1439,13 @@ msgid "Pick your languages in %s to get started."
 msgstr "Wählen Sie Ihre Sprachen in %s aus, um zu beginnen."
 
 msgid "TranslateRocket settings"
-msgstr "TranslateRocket Einstellungen"
+msgstr "TranslateRocket-Einstellungen"
 
 msgid "Get tips & updates"
 msgstr "Holen Sie sich Tipps und Updates"
 
 msgid "Dismiss"
-msgstr "Zurückweisen"
+msgstr "Verwerfen"
 
 msgid "Enjoying TranslateRocket? A quick review really helps the project grow. 🙏"
 msgstr "Genießen Sie TranslateRocket? Eine kurze Überprüfung trägt wirklich zum Wachstum des Projekts bei. 🙏"
@@ -1556,13 +1556,13 @@ msgid "Redirect to homepage"
 msgstr "Weiterleitung zur Startseite"
 
 msgid "Redirect to a URL"
-msgstr "Weiterleiten zu URL"
+msgstr "Zu einer URL weiterleiten"
 
 msgid "Show a custom message"
 msgstr "Zeigen Sie eine benutzerdefinierte Nachricht an"
 
 msgid "Show 404 (not found)"
-msgstr "Show 404 (nicht gefunden)"
+msgstr "404 anzeigen (nicht gefunden)"
 
 msgid "What happens when this page is viewed in each language. Use this when a page has no equivalent in another language."
 msgstr "Was passiert, wenn diese Seite in jeder Sprache angezeigt wird? Verwenden Sie dies, wenn eine Seite kein Äquivalent in einer anderen Sprache hat."
@@ -1580,7 +1580,7 @@ msgid "Site interface (themes & plugins)"
 msgstr "Site-Schnittstelle (Themen und Plugins)"
 
 msgid "Powered by"
-msgstr "Angetrieben von"
+msgstr "Bereitgestellt von"
 
 msgid "Previous"
 msgstr "Vorherige"
@@ -1652,7 +1652,7 @@ msgid "2. Paste it back, keeping the 1. 2. 3. numbers on each line"
 msgstr "2. Fügen Sie es wieder ein und behalten Sie dabei die Zahlen 1. 2. 3. in jeder Zeile bei"
 
 msgid "Copy"
-msgstr "Kopie"
+msgstr "Kopieren"
 
 msgid "Paste the translated text here…"
 msgstr "Fügen Sie den übersetzten Text hier ein ..."
@@ -1745,7 +1745,7 @@ msgid "Switch to %s"
 msgstr "Wechseln Sie zu %s"
 
 msgid "Visibility"
-msgstr "Sichtweite"
+msgstr "Sichtbarkeit"
 
 msgid "SEO"
 msgstr "SEO"
@@ -1766,13 +1766,13 @@ msgid "Independent copy"
 msgstr "Unabhängige Kopie"
 
 msgid "Back to strings"
-msgstr "Zurück zu den Streichern"
+msgstr "Zurück zu den Zeichenketten"
 
 msgid "Reactivate the independent copy (your edits are restored)."
 msgstr "Aktivieren Sie die unabhängige Kopie erneut (Ihre Änderungen werden wiederhergestellt)."
 
 msgid "Reactivate copy"
-msgstr "Kopieren erneut aktivieren"
+msgstr "Kopie erneut aktivieren"
 
 msgid "Detach this page into an independent, fully-editable copy, pre-filled with the current translation."
 msgstr "Trennen Sie diese Seite in eine unabhängige, vollständig bearbeitbare Kopie, die bereits mit der aktuellen Übersetzung gefüllt ist."
@@ -1790,7 +1790,7 @@ msgid "Choose what happens when this page is viewed in each language — transla
 msgstr "Wählen Sie aus, was passiert, wenn diese Seite in jeder Sprache angezeigt wird: Übersetzen, Weiterleiten, Anzeigen einer Nachricht oder 404."
 
 msgid "Save visibility"
-msgstr "Sichtbarkeit sichern"
+msgstr "Sichtbarkeit speichern"
 
 msgid "The homepage has no slug — its address is just the language prefix."
 msgstr "Die Homepage hat keinen Slug – ihre Adresse ist nur das Sprachpräfix."
@@ -1808,7 +1808,7 @@ msgid "What search engines see in %s: the translated URL slug, the page title an
 msgstr "Was Suchmaschinen in %s sehen: den übersetzten URL Slug, den Seitentitel und die Meta-Beschreibung."
 
 msgid "Save SEO"
-msgstr "Speichern SEO"
+msgstr "SEO speichern"
 
 msgid "Not detected on this page yet."
 msgstr "Auf dieser Seite noch nicht erkannt."
