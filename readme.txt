@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.6
+Stable tag: 0.8.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,9 @@ Translate WordPress into unlimited languages. Free, with no paid tier and no wor
 
 == Description ==
 
-TranslateRocket makes your site multilingual. It detects translatable text as you browse (visible text, link titles, image alt, placeholders, ARIA labels, page titles and SEO meta), and serves each language under its own clean URL prefix (e.g. `/it/`, `/de/`) — friendly to SEO and to page caches.
+**TranslateRocket makes your site multilingual, and everything it does is free.** No word limits, no charge per language, and nothing switched off to push you towards an upgrade — it is not a trimmed-down version of a paid plugin.
+
+It detects translatable text as you browse — visible text, link titles, image alt, placeholders, ARIA labels, page titles and SEO meta — and serves each language under its own clean URL prefix (`/it/`, `/de/`), friendly to SEO and to page caches.
 
 You translate however you like:
 
@@ -73,6 +75,10 @@ This plugin can connect to third-party services, but only with your involvement:
 
 Yes. All translation features and unlimited languages are free, with no paid tier inside the plugin. You only ever pay your own AI provider, directly, if you choose to use AI.
 
+= How do you keep it free with no income from it? =
+
+I build websites for a living, and I use TranslateRocket on every multilingual site I make. Every fix reaches those sites the day I release it, so the plugin gets maintained because I need it maintained — publishing it for everyone costs me nothing on top of that. What comes back is worth more to me than a licence fee would be: bug reports from setups I could never reproduce on my own, which end up improving my own clients' sites too. Donations are welcome and change nothing about what the plugin does.
+
 = Do I need an AI key? =
 
 No, and nothing is limited without one. With no provider configured you can still click any text on the live page and type its translation, edit it again later, and publish it — translations are stored in your own database either way. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
@@ -114,6 +120,12 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 0.8.7 =
+* Fix: with "Redirect new visitors to their browser language" on, picking a language from the switcher was undone straight away and the visitor was sent back. The redirect remembered its decision in a cookie, and Varnish — the cache in front of Cloudways and many other hosts — strips cookies it does not recognise, so that decision never reached PHP and the redirect fired again on every page. The mirror image was true too: on a cached page PHP never runs, so the redirect did not happen there at all. The decision now happens in the browser, which no cache can interfere with, and it works on cached pages for the first time. Clicking a language in the switcher is recorded, so a deliberate choice always wins over the browser's preference.
+* Fix: the on-page editor's toolbar followed the language you were translating into. Editing the Dutch version turned the toolbar Dutch. It now follows the language of the person using it, falling back to the site's and then to English — while the page underneath stays in the language being edited.
+* Fix: browsing a translated page as an administrator filed WordPress' own already-translated interface as new source text — "Insert/edit link" and friends were recorded in Arabic, Dutch, Romanian and more, waiting to be "translated" into English. Strings are now collected only where the text really is the source language. Site pages still discover everything, and the site scan walks those.
+* Fix: in the on-page editor the toolbar hint was cut off mid-word on any screen between 720 and 1400px wide, which is most laptops.
 
 = 0.8.6 =
 * New: the admin is now translated into nine languages besides English — Japanese, Dutch, Russian and Polish join Italian, German, Spanish, French and Brazilian Portuguese. The four new ones are complete.

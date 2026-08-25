@@ -61,8 +61,77 @@ class VisualEditor {
 		if ( ! self::is_editing() ) {
 			return;
 		}
-		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ) );
-		add_action( 'wp_footer', array( $this, 'toolbar' ) );
+		add_action( 'wp_enqueue_scripts', function () { $this->in_user_locale( array( $this, 'assets' ) ); } );
+		add_action( 'wp_footer', function () { $this->in_user_locale( array( $this, 'toolbar' ) ); } );
+	}
+
+	/**
+	 * Run a callback with the plugin's interface in the user's own language.
+	 *
+	 * On a translated page the whole request runs in that page's locale, so the
+	 * theme and other plugins come out translated — which is the point. The
+	 * editor toolbar is not part of the page though: it belongs to the person
+	 * editing. Someone working in Italian should keep an Italian toolbar while
+	 * translating into Dutch. Falls back to English on its own when there is no
+	 * catalogue for the user's language, which is what gettext does anyway.
+	 *
+	 * @param callable $fn What to render.
+	 */
+	private function in_user_locale( callable $fn ): void {
+		global $l10n;
+		$dominio           = 'translate-rocket';
+		$prima             = isset( $l10n[ $dominio ] ) ? $l10n[ $dominio ] : null;
+		$suspended         = Locale::$suspended;
+		Locale::$suspended = true;
+
+		// Read the person's own setting and the site option directly. Neither
+		// get_user_locale() nor get_locale() can be trusted here: by the time the
+		// toolbar renders, the global locale already holds the page's language, and
+		// get_locale() returns it whatever our filter does. Order: the language
+		// this person chose, then the site's, then English.
+		$uid    = get_current_user_id();
+		$wanted = $uid ? (string) get_user_meta( $uid, 'locale', true ) : '';
+		if ( '' === $wanted ) {
+			$wanted = (string) get_option( 'WPLANG' );
+		}
+		if ( '' === $wanted ) {
+			$wanted = 'en_US';
+		}
+		$switched = switch_to_locale( $wanted );
+
+		// The catalogue is swapped by hand rather than left to switch_to_locale():
+		// that returns false whenever the site has no WordPress translations for
+		// the locale at all — a Japanese admin on a German-only site keeps German —
+		// and the just-in-time loader would then pull the page's language back in.
+		unset( $l10n[ $dominio ] );
+		$caricato = false;
+		foreach ( array(
+			WP_LANG_DIR . '/plugins/' . $dominio . '-' . $wanted . '.mo',
+			TRROCKET_PATH . 'languages/' . $dominio . '-' . $wanted . '.mo',
+		) as $mo ) {
+			if ( is_readable( $mo ) ) {
+				$caricato = load_textdomain( $dominio, $mo, $wanted );
+				break;
+			}
+		}
+		if ( ! $caricato ) {
+			// Nothing for this person's language: show the original English.
+			$l10n[ $dominio ] = new \NOOP_Translations();
+		}
+
+		try {
+			$fn();
+		} finally {
+			if ( null !== $prima ) {
+				$l10n[ $dominio ] = $prima;
+			} else {
+				unset( $l10n[ $dominio ] );
+			}
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+			Locale::$suspended = $suspended;
+		}
 	}
 
 	/**

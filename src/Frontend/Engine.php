@@ -181,7 +181,15 @@ class Engine {
 		$this->current      = $router->current_language();
 		$this->secondary    = $router->secondary_languages();
 		$this->is_secondary = ! $router->is_default( $this->current );
+		// Collect only where the text on the page really is the source language.
+		// With the interface option on, a secondary-language page has WordPress'
+		// own menus, buttons and dialogs already rendered from that language's
+		// pack — collecting there files Arabic or Dutch as if it were English to
+		// be translated. Source pages still discover everything.
 		$this->do_collect   = current_user_can( 'manage_options' ) && ! empty( $this->secondary );
+		if ( $this->do_collect && $this->is_secondary && Locale::$active ) {
+			$this->do_collect = false;
+		}
 
 		// An independent copy is being served for this page: it's already a real,
 		// target-language post, so the engine must not translate or collect it.

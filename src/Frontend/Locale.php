@@ -23,6 +23,26 @@ defined( 'ABSPATH' ) || exit;
 class Locale {
 
 	/**
+	 * While true, the locale is left alone.
+	 *
+	 * The plugin's own editor chrome belongs to the person using it, not to the
+	 * page being translated: editing the Dutch version must not turn the toolbar
+	 * Dutch. VisualEditor raises this flag while it renders its own interface.
+	 *
+	 * @var bool
+	 */
+	public static $suspended = false;
+
+	/**
+	 * True when this request renders in a language pack's locale rather than the
+	 * source one. Everything WordPress prints is then already translated, so it
+	 * must not be mistaken for new source text.
+	 *
+	 * @var bool
+	 */
+	public static $active = false;
+
+	/**
 	 * Hook into the front end.
 	 */
 	public function boot(): void {
@@ -34,6 +54,7 @@ class Locale {
 		if ( empty( Settings::get()['translate_interface'] ) ) {
 			return;
 		}
+		self::$active = true;
 		add_filter( 'determine_locale', array( $this, 'filter' ), 20 );
 		add_filter( 'locale', array( $this, 'filter' ), 20 );
 	}
@@ -46,6 +67,9 @@ class Locale {
 	 * @param string $locale Locale WordPress determined.
 	 */
 	public function filter( $locale ) {
+		if ( self::$suspended ) {
+			return $locale;
+		}
 		$router = Plugin::instance()->router();
 		$target = Languages::locale( $router->current_language() );
 		return '' !== $target ? $target : $locale;
