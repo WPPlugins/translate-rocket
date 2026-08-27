@@ -273,7 +273,7 @@ class Growth {
 		if ( ! get_option( self::DONATE_DONE ) && $age > ( 30 * DAY_IN_SECONDS ) ) {
 			$this->notice_shown = true;
 			echo '<div class="notice notice-success is-dismissible" data-trrocket="donate"><p>';
-			echo '❤️ ' . esc_html__( 'You’ve been translating with TranslateRocket for a while now. It’s free forever — if it saved you a paid plugin, a small donation keeps it alive and growing.', 'translate-rocket' );
+			echo '❤️ ' . esc_html__( 'You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks.', 'translate-rocket' );
 			echo ' <a class="button button-primary button-small" style="margin-left:6px" href="' . esc_url( $this->link( 'donate' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Buy me a coffee ☕', 'translate-rocket' ) . '</a>';
 			echo ' &middot; <a href="' . esc_url( $this->dismiss_url( 'donate' ) ) . '">' . esc_html__( 'Maybe later', 'translate-rocket' ) . '</a>';
 			echo '</p></div>';

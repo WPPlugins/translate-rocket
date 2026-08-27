@@ -1387,7 +1387,7 @@ class Admin {
 		$placement = isset( $_POST['sw_placement'] ) ? sanitize_key( $_POST['sw_placement'] ) : 'manual';
 
 		$sw['type']          = in_array( $type, array( 'inline', 'list', 'dropdown', 'scroll' ), true ) ? $type : 'inline';
-		$sw['show']          = in_array( $show, array( 'both', 'flag', 'name' ), true ) ? $show : 'both';
+		$sw['show']          = in_array( $show, array( 'both', 'flag', 'name', 'code', 'flagcode' ), true ) ? $show : 'both';
 		$sw['current']       = in_array( $cur, array( 'show', 'hide' ), true ) ? $cur : 'show';
 		// Placement is one either/or choice: manual (shortcode/block) OR floating.
 		$sw['floating']      = ( 'manual' !== $placement );
@@ -1395,6 +1395,7 @@ class Admin {
 		$sw['float_x']       = isset( $_POST['sw_float_x'] ) ? sanitize_text_field( wp_unslash( $_POST['sw_float_x'] ) ) : '';
 		$sw['float_y']       = isset( $_POST['sw_float_y'] ) ? sanitize_text_field( wp_unslash( $_POST['sw_float_y'] ) ) : '';
 		$sw['english_names'] = ! empty( $_POST['sw_english'] );
+		$sw['no_border']     = ! empty( $_POST['sw_no_border'] );
 
 		$device       = isset( $_POST['sw_device'] ) ? sanitize_key( $_POST['sw_device'] ) : 'both';
 		$sw['device'] = in_array( $device, array( 'both', 'desktop', 'mobile' ), true ) ? $device : 'both';
@@ -1590,6 +1591,8 @@ class Admin {
 									<option value="both" <?php selected( $g( 'show' ), 'both' ); ?>><?php esc_html_e( 'Flag + name', 'translate-rocket' ); ?></option>
 									<option value="flag" <?php selected( $g( 'show' ), 'flag' ); ?>><?php esc_html_e( 'Flag only', 'translate-rocket' ); ?></option>
 									<option value="name" <?php selected( $g( 'show' ), 'name' ); ?>><?php esc_html_e( 'Name only', 'translate-rocket' ); ?></option>
+									<option value="flagcode" <?php selected( $g( 'show' ), 'flagcode' ); ?>><?php esc_html_e( 'Flag + code (EN, IT…)', 'translate-rocket' ); ?></option>
+									<option value="code" <?php selected( $g( 'show' ), 'code' ); ?>><?php esc_html_e( 'Code only (EN, IT…)', 'translate-rocket' ); ?></option>
 								</select>
 							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Current language', 'translate-rocket' ); ?></th><td>
@@ -1695,6 +1698,12 @@ class Admin {
 							$this->color_row( 'sw_menu_bg', __( 'Menu background (dropdown)', 'translate-rocket' ), (string) $g( 'menu_bg' ) );
 							$this->color_row( 'sw_hover_bg', __( 'Background colour (hover)', 'translate-rocket' ), (string) $g( 'hover_bg' ) );
 							$this->color_row( 'sw_border_color', __( 'Border colour', 'translate-rocket' ), (string) $g( 'border_color' ) );
+							?>
+							<tr><th scope="row"><?php esc_html_e( 'Border', 'translate-rocket' ); ?></th><td>
+								<label><input type="checkbox" id="sw_no_border" name="sw_no_border" value="1" <?php checked( (bool) $g( 'no_border' ) ); ?> /> <?php esc_html_e( 'No border at all', 'translate-rocket' ); ?></label>
+								<p class="description"><?php esc_html_e( 'Removes the border instead of colouring it. The colour above is then ignored.', 'translate-rocket' ); ?></p>
+							</td></tr>
+							<?php
 							?>
 							<tr><th scope="row"><?php esc_html_e( 'Corner radius', 'translate-rocket' ); ?></th><td><input type="text" id="sw_radius" name="sw_radius" value="<?php echo esc_attr( (string) $g( 'radius' ) ); ?>" placeholder="8px" class="small-text" /></td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Shadow', 'translate-rocket' ); ?></th><td>
@@ -2167,6 +2176,9 @@ JS;
 		asort( $priorities );
 		$settings['provider_order'] = array_keys( $priorities );
 		$settings['ai_daily_limit']  = isset( $_POST['ai_daily_limit'] ) ? max( 0, (int) $_POST['ai_daily_limit'] ) : 0;
+		$settings['ai_guidance']     = isset( $_POST['ai_guidance'] )
+			? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['ai_guidance'] ) ), 0, \TranslateRocket\Providers\LlmProvider::GUIDANCE_MAX )
+			: '';
 		$settings['ai_reset_day']    = isset( $_POST['ai_reset_day'] ) ? max( 0, min( 31, (int) $_POST['ai_reset_day'] ) ) : 0;
 		$settings['ai_block_bots']   = ! empty( $_POST['ai_block_bots'] );
 
@@ -2672,6 +2684,50 @@ JS
 						</div>
 					<?php endforeach; ?>
 					</div>
+
+					<h3><?php esc_html_e( 'House style', 'translate-rocket' ); ?> <?php $this->info( __( 'An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand.', 'translate-rocket' ) ); ?></h3>
+						<table class="form-table" role="presentation">
+							<tr>
+								<th scope="row"><label for="trr-ai-guidance"><?php esc_html_e( 'Extra instruction for the AI', 'translate-rocket' ); ?></label></th>
+								<td>
+									<textarea id="trr-ai-guidance" name="ai_guidance" rows="4" class="large-text" maxlength="<?php echo (int) \TranslateRocket\Providers\LlmProvider::GUIDANCE_MAX; ?>" placeholder="<?php esc_attr_e( 'e.g. We are a family-run guesthouse. Keep it warm and informal, use "tu" in Italian, and never translate the name Villa Aurora.', 'translate-rocket' ); ?>"><?php echo esc_textarea( (string) ( $settings['ai_guidance'] ?? '' ) ); ?></textarea>
+									<p class="description"><?php
+										printf(
+											/* translators: %d: maximum number of characters. */
+											esc_html__( 'Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text.', 'translate-rocket' ),
+											(int) \TranslateRocket\Providers\LlmProvider::GUIDANCE_MAX
+										);
+									?></p>
+									<p class="description"><?php esc_html_e( 'Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it.', 'translate-rocket' ); ?></p>
+									<?php
+									// Better to say it here than to let someone write a house style
+									// for DeepL and wonder for a week why nothing changed. The whole
+									// fallback chain counts, not just the active provider: with DeepL
+									// in front and an AI model behind it, the instruction still gets
+									// used on the legs that model handles, so warning would be wrong.
+									$attivo = \TranslateRocket\Providers\Registry::active();
+									$con_llm = false;
+									foreach ( \TranslateRocket\Providers\Registry::ordered() as $uno ) {
+										if ( $uno instanceof \TranslateRocket\Providers\LlmProvider ) {
+											$con_llm = true;
+											break;
+										}
+									}
+									if ( null !== $attivo && ! $con_llm ) {
+										?>
+										<p class="description" style="color:#8a6100;"><strong><?php
+											printf(
+												/* translators: %s: name of the translation service in use, e.g. DeepL. */
+												esc_html__( 'Your provider right now is %s, so this instruction will be ignored until you switch to one of those.', 'translate-rocket' ),
+												esc_html( $attivo->label() )
+											);
+										?></strong></p>
+										<?php
+									}
+									?>
+								</td>
+							</tr>
+						</table>
 
 					<h3><?php esc_html_e( 'Usage &amp; limits', 'translate-rocket' ); ?> <?php $this->info( __( 'Protect your API spend: cap how many characters are sent to the AI each day, and keep crawlers from triggering paid translation.', 'translate-rocket' ) ); ?></h3>
 						<table class="form-table" role="presentation">

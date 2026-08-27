@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.7
+Stable tag: 0.8.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,14 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 0.8.8 =
+* New: an extra instruction you can give the AI, in your own words — the tone of voice, the words your business does or does not use, names that must stay as they are. It is sent with every translation. The rules about the output format still come last and still win, so a note that goes too far cannot break a batch. Only the AI models read it: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, and the settings page says so when one of them is the provider in use.
+* New: two more ways to show a language in the switcher — the short code on its own (EN, IT, ES) and the flag with the short code. Full names wrap onto a second line as soon as a horizontal menu carries more than a few languages; "FR" and "PT" do not.
+* New: a "No border at all" option for the switcher. Until now the border could only be recoloured, so the only way to hide it was to paint it the colour of the background — which stops working the moment the background is not plain.
+* Change: the donation notice says more plainly that the plugin is free forever and stays maintained either way.
+
+Thanks to Nicholas, who wrote in with all three of these suggestions.
 
 = 0.8.7 =
 * Fix: with "Redirect new visitors to their browser language" on, picking a language from the switcher was undone straight away and the visitor was sent back. The redirect remembered its decision in a cookie, and Varnish — the cache in front of Cloudways and many other hosts — strips cookies it does not recognise, so that decision never reached PHP and the redirect fired again on every page. The mirror image was true too: on a cached page PHP never runs, so the redirect did not happen there at all. The decision now happens in the browser, which no cache can interfere with, and it works on cached pages for the first time. Clicking a language in the switcher is recorded, so a deliberate choice always wins over the browser's preference.

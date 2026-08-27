@@ -1934,3 +1934,63 @@ msgstr "TranslateRocket heeft op deze site %s teksten vertaald, gratis. Er is ge
 
 msgid "Something is wrong instead"
 msgstr "Er is juist iets mis"
+
+msgid "Border"
+msgstr "Rand"
+
+msgid "No border at all"
+msgstr "Helemaal geen rand"
+
+msgid "Removes the border instead of colouring it. The colour above is then ignored."
+msgstr "Haalt de rand weg in plaats van hem te kleuren. De kleur hierboven wordt dan genegeerd."
+
+msgid "Flag + code (EN, IT…)"
+msgstr "Vlag + code (EN, IT…)"
+
+msgid "Code only (EN, IT…)"
+msgstr "Alleen de code (EN, IT…)"
+
+msgid "House style"
+msgstr "Huisstijl"
+
+msgid "Extra instruction for the AI"
+msgstr "Extra instructie voor de AI"
+
+msgid "An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand."
+msgstr "Een extra instructie die met elke AI-vertaling meegaat, zodat de woorden naar jou klinken en niet naar een woordenboek. Toon, formaliteit, woorden die in het origineel moeten blijven — alles wat het model over jouw merk zou moeten weten."
+
+msgid "Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text."
+msgstr "Optioneel, tot %d tekens. Gaat met elke batch mee, dus houd het kort. Het gaat nooit boven de regels die vertalingen op jouw tekst afgestemd houden."
+
+msgid "e.g. We are a family-run guesthouse. Keep it warm and informal, use \"tu\" in Italian, and never translate the name Villa Aurora."
+msgstr "bijv. Wij zijn een familiepension. Warm en informeel van toon, spreek mensen aan met \"je\", en vertaal de naam Villa Aurora nooit."
+
+msgid "Appearance on small screens (when shown): show only flags, or hide it."
+msgstr "Uiterlijk op kleine schermen (als hij zichtbaar is): alleen vlaggen, of verborgen."
+
+msgid "Desktop and mobile"
+msgstr "Desktop en mobiel"
+
+msgid "Desktop only"
+msgstr "Alleen desktop"
+
+msgid "Mobile only"
+msgstr "Alleen mobiel"
+
+msgid "Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it."
+msgstr "Alleen de AI-modellen kunnen dit volgen: OpenAI, Claude en Gemini. DeepL en Google Translate zijn vertaal-API's zonder eigen prompt, dus die negeren het."
+
+msgid "Show on"
+msgstr "Tonen op"
+
+msgid "Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance."
+msgstr "Op welke schermformaten deze schakelaar verschijnt. Maak een profiel \"Alleen desktop\" en een tweede \"Alleen mobiel\" om voor allebei een ander taalmenu te ontwerpen (grens 783px). Het voorbeeld hierboven laat altijd het desktopuiterlijk zien."
+
+msgid "WooCommerce emails"
+msgstr "WooCommerce-e-mails"
+
+msgid "Your provider right now is %s, so this instruction will be ignored until you switch to one of those."
+msgstr "Je aanbieder is nu %s, dus deze instructie wordt genegeerd totdat je overstapt op een van die drie."
+
+msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
+msgstr "Je vertaalt al een tijdje met TranslateRocket. Het is voor altijd gratis en het wordt hoe dan ook onderhouden — als het je een betaalde plugin heeft bespaard, is een donatie een aardige manier om bedankt te zeggen."

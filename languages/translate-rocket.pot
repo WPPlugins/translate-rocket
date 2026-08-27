@@ -2815,3 +2815,63 @@ msgstr ""
 
 msgid "Something is wrong instead"
 msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "No border at all"
+msgstr ""
+
+msgid "Removes the border instead of colouring it. The colour above is then ignored."
+msgstr ""
+
+msgid "Flag + code (EN, IT…)"
+msgstr ""
+
+msgid "Code only (EN, IT…)"
+msgstr ""
+
+msgid "House style"
+msgstr ""
+
+msgid "Extra instruction for the AI"
+msgstr ""
+
+msgid "An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand."
+msgstr ""
+
+msgid "Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text."
+msgstr ""
+
+msgid "e.g. We are a family-run guesthouse. Keep it warm and informal, use \"tu\" in Italian, and never translate the name Villa Aurora."
+msgstr ""
+
+msgid "Appearance on small screens (when shown): show only flags, or hide it."
+msgstr ""
+
+msgid "Desktop and mobile"
+msgstr ""
+
+msgid "Desktop only"
+msgstr ""
+
+msgid "Mobile only"
+msgstr ""
+
+msgid "Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it."
+msgstr ""
+
+msgid "Show on"
+msgstr ""
+
+msgid "Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance."
+msgstr ""
+
+msgid "WooCommerce emails"
+msgstr ""
+
+msgid "Your provider right now is %s, so this instruction will be ignored until you switch to one of those."
+msgstr ""
+
+msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
+msgstr ""

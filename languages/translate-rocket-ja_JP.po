@@ -1934,3 +1934,63 @@ msgstr "TranslateRocketはこのサイトで%s件の文字列を無料で翻訳�
 
 msgid "Something is wrong instead"
 msgstr "逆に問題があるとき"
+
+msgid "Border"
+msgstr "枠線"
+
+msgid "No border at all"
+msgstr "枠線をなくす"
+
+msgid "Removes the border instead of colouring it. The colour above is then ignored."
+msgstr "枠線に色を付けるのではなく、枠線そのものをなくします。上の色は無視されます。"
+
+msgid "Flag + code (EN, IT…)"
+msgstr "国旗 + 言語コード（EN、IT…）"
+
+msgid "Code only (EN, IT…)"
+msgstr "言語コードのみ（EN、IT…）"
+
+msgid "House style"
+msgstr "文体の指定"
+
+msgid "Extra instruction for the AI"
+msgstr "AI への追加指示"
+
+msgid "An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand."
+msgstr "AI による翻訳のたびに一緒に送られる追加の指示です。辞書のような訳ではなく、あなたらしい言葉づかいになります。トーン、丁寧さ、原文のまま残したい語など、ブランドについてモデルに伝えておきたいことを書いてください。"
+
+msgid "Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text."
+msgstr "任意、最大 %d 文字です。バッチごとに毎回送られるので短くしてください。翻訳を原文に対応させるための規則を上書きすることはありません。"
+
+msgid "e.g. We are a family-run guesthouse. Keep it warm and informal, use \"tu\" in Italian, and never translate the name Villa Aurora."
+msgstr "例: 家族経営の小さな宿です。あたたかく、くだけた調子で。Villa Aurora という名前は訳さないでください。"
+
+msgid "Appearance on small screens (when shown): show only flags, or hide it."
+msgstr "小さな画面での見え方（表示する場合）: 国旗だけにするか、隠します。"
+
+msgid "Desktop and mobile"
+msgstr "パソコンとスマートフォン"
+
+msgid "Desktop only"
+msgstr "パソコンのみ"
+
+msgid "Mobile only"
+msgstr "スマートフォンのみ"
+
+msgid "Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it."
+msgstr "これに従えるのは AI モデルだけです: OpenAI、Claude、Gemini。DeepL と Google 翻訳はプロンプトを持たない翻訳 API なので、無視されます。"
+
+msgid "Show on"
+msgstr "表示する画面"
+
+msgid "Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance."
+msgstr "この切り替えスイッチを表示する画面の大きさです。「パソコンのみ」のプロファイルと「スマートフォンのみ」のプロファイルを作れば、それぞれに別の言語メニューを用意できます（境目は 783px）。上のプレビューは常にパソコンでの見え方を表示します。"
+
+msgid "WooCommerce emails"
+msgstr "WooCommerce のメール"
+
+msgid "Your provider right now is %s, so this instruction will be ignored until you switch to one of those."
+msgstr "現在のプロバイダーは %s なので、そのいずれかに切り替えるまでこの指示は無視されます。"
+
+msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
+msgstr "TranslateRocket をお使いいただいて、しばらく経ちました。ずっと無料で、どちらにしても手入れは続けます。有料プラグインの代わりになったのなら、寄付はお礼を伝える気持ちのよい方法です。"

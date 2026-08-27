@@ -1934,3 +1934,63 @@ msgstr "TranslateRocket przetłumaczył na tej witrynie %s tekstów, za darmo. N
 
 msgid "Something is wrong instead"
 msgstr "Coś jest natomiast nie tak"
+
+msgid "Border"
+msgstr "Ramka"
+
+msgid "No border at all"
+msgstr "Bez ramki"
+
+msgid "Removes the border instead of colouring it. The colour above is then ignored."
+msgstr "Usuwa ramkę, zamiast ją kolorować. Kolor powyżej jest wtedy pomijany."
+
+msgid "Flag + code (EN, IT…)"
+msgstr "Flaga + kod (EN, IT…)"
+
+msgid "Code only (EN, IT…)"
+msgstr "Tylko kod (EN, IT…)"
+
+msgid "House style"
+msgstr "Styl marki"
+
+msgid "Extra instruction for the AI"
+msgstr "Dodatkowa instrukcja dla AI"
+
+msgid "An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand."
+msgstr "Dodatkowa instrukcja wysyłana z każdym tłumaczeniem AI, żeby słowa brzmiały jak Twoje, a nie jak ze słownika. Ton, poziom formalności, słowa, które mają zostać w oryginale — wszystko, co model powinien wiedzieć o Twojej marce."
+
+msgid "Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text."
+msgstr "Opcjonalnie, do %d znaków. Jest wysyłana z każdą partią, więc niech będzie krótka. Nigdy nie unieważnia reguł, dzięki którym tłumaczenia pasują do Twojego tekstu."
+
+msgid "e.g. We are a family-run guesthouse. Keep it warm and informal, use \"tu\" in Italian, and never translate the name Villa Aurora."
+msgstr "np. Jesteśmy rodzinnym pensjonatem. Ton ciepły i nieformalny, mów na „ty”, a nazwy Villa Aurora nigdy nie tłumacz."
+
+msgid "Appearance on small screens (when shown): show only flags, or hide it."
+msgstr "Wygląd na małych ekranach (kiedy jest pokazany): same flagi albo ukryty."
+
+msgid "Desktop and mobile"
+msgstr "Komputer i telefon"
+
+msgid "Desktop only"
+msgstr "Tylko komputer"
+
+msgid "Mobile only"
+msgstr "Tylko telefon"
+
+msgid "Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it."
+msgstr "Tylko modele AI potrafią się do tego zastosować: OpenAI, Claude i Gemini. DeepL i Google Translate to API tłumaczeniowe bez własnego promptu, więc to ignorują."
+
+msgid "Show on"
+msgstr "Pokazuj na"
+
+msgid "Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance."
+msgstr "Na jakich rozmiarach ekranu pokazuje się ten przełącznik. Zrób jeden profil „Tylko komputer”, a drugi „Tylko telefon”, żeby zaprojektować dla każdego inne menu języków (granica 783px). Podgląd powyżej zawsze pokazuje wygląd na komputerze."
+
+msgid "WooCommerce emails"
+msgstr "E-maile WooCommerce"
+
+msgid "Your provider right now is %s, so this instruction will be ignored until you switch to one of those."
+msgstr "Twoim dostawcą jest teraz %s, więc ta instrukcja będzie pomijana, dopóki nie przejdziesz na jednego z tamtych."
+
+msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
+msgstr "Tłumaczysz z TranslateRocket już od jakiegoś czasu. Jest darmowy na zawsze i tak czy inaczej będzie utrzymywany — jeśli oszczędził Ci płatnej wtyczki, darowizna to miły sposób, żeby powiedzieć dziękuję."

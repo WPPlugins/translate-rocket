@@ -1863,3 +1863,138 @@ msgstr "Laissez les visiteurs changer de langue (TranslateRocket)."
 
 msgid "Switcher settings"
 msgstr "Paramètres du commutateur"
+
+msgid "Border"
+msgstr "Bordure"
+
+msgid "No border at all"
+msgstr "Aucune bordure"
+
+msgid "Removes the border instead of colouring it. The colour above is then ignored."
+msgstr "Supprime la bordure au lieu de la colorer. La couleur ci-dessus est alors ignorée."
+
+msgid "Flag + code (EN, IT…)"
+msgstr "Drapeau + code (EN, IT…)"
+
+msgid "Code only (EN, IT…)"
+msgstr "Code seul (EN, IT…)"
+
+msgid "House style"
+msgstr "Style de la maison"
+
+msgid "Extra instruction for the AI"
+msgstr "Instruction supplémentaire pour l'IA"
+
+msgid "An extra instruction sent with every AI translation, so the wording sounds like you rather than like a dictionary. Tone, formality, words to keep in the original — anything the model should know about your brand."
+msgstr "Une instruction en plus, envoyée avec chaque traduction par l'IA, pour que les mots vous ressemblent plutôt qu'à un dictionnaire. Ton, niveau de formalité, mots à laisser en version originale — tout ce que le modèle devrait savoir de votre marque."
+
+msgid "Optional, up to %d characters. Sent with every batch, so keep it short. It never overrides the rules that keep translations lined up with your text."
+msgstr "Facultatif, jusqu’à %d caractères. Envoyée avec chaque lot, gardez-la donc courte. Elle ne remplace jamais les règles qui gardent les traductions alignées sur votre texte."
+
+msgid "e.g. We are a family-run guesthouse. Keep it warm and informal, use \"tu\" in Italian, and never translate the name Villa Aurora."
+msgstr "ex. Nous sommes une maison d'hôtes familiale. Ton chaleureux et informel, tutoiement, et ne traduisez jamais le nom Villa Aurora."
+
+msgid "%d rows were skipped because their language is not configured as a target here."
+msgstr "%d lignes ont été ignorées parce que leur langue n'est pas configurée ici comme langue cible."
+
+msgid "%s is unavailable."
+msgstr "%s n'est pas disponible."
+
+msgid "Add your target languages in %s first, then upload the export."
+msgstr "Ajoutez d'abord vos langues cibles dans %s, puis téléversez l'export."
+
+msgid "Administrators only — preview mode, visitors keep seeing the default language"
+msgstr "Administrateurs uniquement — mode aperçu, les visiteurs continuent de voir la langue par défaut"
+
+msgid "Almost used up."
+msgstr "Presque épuisé."
+
+msgid "Appearance on small screens (when shown): show only flags, or hide it."
+msgstr "Apparence sur les petits écrans (quand il est affiché) : drapeaux seuls, ou masqué."
+
+msgid "Automatic translation is falling back to the next provider in your chain (or stopping if there is none)."
+msgstr "La traduction automatique passe au fournisseur suivant de votre chaîne (ou s'arrête, s'il n'y en a pas)."
+
+msgid "Could not read the file. Please upload the .csv exported from your Weglot dashboard."
+msgstr "Impossible de lire le fichier. Téléversez le .csv exporté depuis votre tableau de bord Weglot."
+
+msgid "DeepL: monthly character quota exhausted — it resets at the start of your DeepL billing cycle."
+msgstr "DeepL : quota mensuel de caractères épuisé — il se renouvelle au début de votre cycle de facturation DeepL."
+
+msgid "Desktop and mobile"
+msgstr "Ordinateur et mobile"
+
+msgid "Desktop only"
+msgstr "Ordinateur uniquement"
+
+msgid "Everyone — translations are live"
+msgstr "Tout le monde — les traductions sont en ligne"
+
+msgid "Exhausted — translations fall back to the next provider in your chain."
+msgstr "Épuisé — les traductions passent au fournisseur suivant de votre chaîne."
+
+msgid "Import from Weglot"
+msgstr "Importer depuis Weglot"
+
+msgid "Imported %d translations from your Weglot export."
+msgstr "%d traductions importées depuis votre export Weglot."
+
+msgid "Language of the file (used only when the export has no language column):"
+msgstr "Langue du fichier (utilisée uniquement quand l'export n'a pas de colonne de langue) :"
+
+msgid "Mobile only"
+msgstr "Mobile uniquement"
+
+msgid "Only administrators can see the translations — visitors get the default language. When you are happy with the result, switch visibility back to \"Everyone\" to publish."
+msgstr "Seuls les administrateurs voient les traductions : les visiteurs reçoivent la langue par défaut. Quand le résultat vous convient, remettez la visibilité sur \"Tout le monde\" pour publier."
+
+msgid "Only the AI models can follow this: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, so they ignore it."
+msgstr "Seuls les modèles d'IA peuvent la suivre : OpenAI, Claude et Gemini. DeepL et Google Translate sont des API de traduction sans prompt propre, elles l'ignorent donc."
+
+msgid "Open settings"
+msgstr "Ouvrir les réglages"
+
+msgid "Preview mode: keep the translated site visible to administrators only, e.g. to review an import from another plugin on the real pages before going live. Visitors keep seeing the default language (language URLs redirect, the switcher is hidden and no hreflang/sitemap signals are sent). Switch back to \"Everyone\" to publish instantly."
+msgstr "Mode aperçu : garde le site traduit visible seulement pour les administrateurs, par exemple pour relire sur les vraies pages un import venu d'une autre extension avant de le publier. Les visiteurs continuent de voir la langue par défaut (les URL de langue redirigent, le sélecteur est masqué et aucun signal hreflang ou sitemap n'est envoyé). Repassez sur \"Tout le monde\" pour publier aussitôt."
+
+msgid "Quota this cycle: %1$s of %2$s characters (%3$d%%)."
+msgstr "Quota de ce cycle : %1$s sur %2$s caractères (%3$d%%)."
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "Show on"
+msgstr "Afficher sur"
+
+msgid "Something is wrong instead"
+msgstr "Quelque chose ne va pas plutôt"
+
+msgid "The file is too large (10 MB maximum). Export from Weglot in smaller batches, e.g. one language at a time."
+msgstr "Le fichier est trop volumineux (10 Mo maximum). Exportez depuis Weglot par lots plus petits, par exemple une langue à la fois."
+
+msgid "This does not look like a Weglot export: the header has no word_from / word_to columns."
+msgstr "Cela ne ressemble pas à un export Weglot : l'en-tête n'a pas les colonnes word_from / word_to."
+
+msgid "TranslateRocket has translated %s strings on this site, for free. It has no paid version: reviews are the only thing that helps other people find it. Would you leave one?"
+msgstr "TranslateRocket a traduit %s chaînes sur ce site, gratuitement. Il n'a pas de version payante : les avis sont la seule chose qui aide les autres à le trouver. Vous nous en laisseriez un ?"
+
+msgid "TranslateRocket preview mode is on."
+msgstr "Le mode aperçu de TranslateRocket est actif."
+
+msgid "Weglot keeps translations in its cloud, so there is nothing to detect locally. Export them from your Weglot dashboard (Translations → Export, CSV format) and upload the file here."
+msgstr "Weglot garde les traductions dans son cloud, il n'y a donc rien à détecter en local. Exportez-les depuis votre tableau de bord Weglot (Translations → Export, format CSV) et téléversez le fichier ici."
+
+msgid "Which screen sizes show this switcher. Make one profile “Desktop only” and another “Mobile only” to design a different language menu for each (breakpoint 783px). The live preview above always shows the desktop appearance."
+msgstr "Sur quelles tailles d'écran ce sélecteur s'affiche. Faites un profil \"Ordinateur uniquement\" et un autre \"Mobile uniquement\" pour dessiner un menu de langues différent pour chacun (seuil 783px). L'aperçu ci-dessus montre toujours l'apparence sur ordinateur."
+
+msgid "Who sees the translations"
+msgstr "Qui voit les traductions"
+
+msgid "WooCommerce emails"
+msgstr "E-mails WooCommerce"
+
+msgid "Your provider right now is %s, so this instruction will be ignored until you switch to one of those."
+msgstr "Votre fournisseur en ce moment est %s, cette instruction sera donc ignorée tant que vous n'en choisirez pas un parmi ceux-là."
+
+msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
+msgstr "Vous traduisez avec TranslateRocket depuis un moment déjà. C'est gratuit pour toujours, et l'extension reste maintenue de toute façon : si elle vous a évité une extension payante, un don est une jolie façon de dire merci."

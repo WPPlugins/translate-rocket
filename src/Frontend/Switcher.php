@@ -204,7 +204,12 @@ class Switcher {
 		if ( '' !== $bg ) {
 			$box .= 'background:' . $bg . ';';
 		}
-		if ( '' !== $border ) {
+		if ( ! empty( $s['no_border'] ) ) {
+			// Explicitly asked for no border at all. Without this the only way to
+			// get rid of it was to paint it the same colour as the background,
+			// which stops working the moment the background is not plain.
+			$box .= 'border:0;';
+		} elseif ( '' !== $border ) {
 			$box .= 'border:1px solid ' . $border . ';';
 		}
 		if ( '' !== $radius ) {
@@ -514,6 +519,7 @@ class Switcher {
 			$cust  = Languages::flag( $code );
 			$emoji = ( '' !== $cust && 0 !== strpos( $cust, 'svg:' ) ) ? $cust : "\xF0\x9F\x8C\x90";
 			$entries[] = array(
+				'code'    => $code,
 				'name'    => $english ? Languages::english_label( $code ) : Languages::label( $code ),
 				'emoji'   => $emoji,
 				'svg'     => Flags::markup( $code, $cust ),
@@ -551,12 +557,15 @@ class Switcher {
 	 * @param string                                      $show  both|flag|name.
 	 */
 	private function label_html( array $entry, string $show ): string {
+		$con_bandiera = in_array( $show, array( 'both', 'flag', 'flagcode' ), true );
+		$testo        = self::label_text( $entry, $show );
+
 		$parts = array();
-		if ( 'name' !== $show ) {
+		if ( $con_bandiera ) {
 			$flag    = ( '' !== $entry['svg'] ) ? $entry['svg'] : esc_html( $entry['emoji'] );
 			$parts[] = '<span class="trrocket-flag-wrap">' . $flag . '</span>';
 		}
-		if ( 'both' === $show ) {
+		if ( $con_bandiera && '' !== $testo ) {
 			$divmap = array(
 				'pipe'   => '|',
 				'bullet' => '•',
@@ -568,10 +577,28 @@ class Switcher {
 				$parts[] = '<span class="trrocket-divider" aria-hidden="true">' . esc_html( $divmap[ $this->divider ] ) . '</span>';
 			}
 		}
-		if ( 'flag' !== $show ) {
-			$parts[] = '<span class="trrocket-name">' . esc_html( $entry['name'] ) . '</span>';
+		if ( '' !== $testo ) {
+			$parts[] = '<span class="trrocket-name">' . esc_html( $testo ) . '</span>';
 		}
 		return implode( ' ', $parts );
+	}
+
+	/**
+	 * The words next to the flag, if any: full name, short code, or nothing.
+	 *
+	 * @param array<string,mixed> $entry Entry.
+	 * @param string              $show  both|flag|name|code|flagcode.
+	 */
+	private static function label_text( array $entry, string $show ): string {
+		if ( 'flag' === $show ) {
+			return '';
+		}
+		if ( 'code' === $show || 'flagcode' === $show ) {
+			// The bit before any region suffix, upper-cased: pt-br becomes PT.
+			$code = (string) ( $entry['code'] ?? '' );
+			return strtoupper( explode( '-', $code )[0] );
+		}
+		return (string) $entry['name'];
 	}
 
 	/**
@@ -624,7 +651,7 @@ class Switcher {
 		$widest = $current;
 		foreach ( $others as $entry ) {
 			$menu .= '<li><a href="' . esc_url( $entry['href'] ) . '">' . $this->label_html( $entry, $show ) . '</a></li>';
-			if ( mb_strlen( (string) $entry['name'] ) > mb_strlen( (string) $widest['name'] ) ) {
+			if ( mb_strlen( self::label_text( $entry, $show ) ) > mb_strlen( self::label_text( $widest, $show ) ) ) {
 				$widest = $entry;
 			}
 		}

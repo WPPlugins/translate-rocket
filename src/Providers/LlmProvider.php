@@ -28,6 +28,26 @@ abstract class LlmProvider extends AbstractProvider {
 		return 20;
 	}
 
+	/** Longest house-style note we will send. Every batch carries it, so it is
+	 * capped to keep the added cost small and predictable. */
+	const GUIDANCE_MAX = 1000;
+
+	/**
+	 * The site owner's own note about tone and style, ready to drop in a prompt.
+	 *
+	 * Returns an empty string when there is nothing to add, so a site that never
+	 * sets one sends exactly the same prompt as before.
+	 */
+	protected static function guidance_block(): string {
+		$testo = trim( (string) ( \TranslateRocket\Settings::get()['ai_guidance'] ?? '' ) );
+		if ( '' === $testo ) {
+			return '';
+		}
+		$testo = mb_substr( $testo, 0, self::GUIDANCE_MAX );
+		// Fenced so the model reads it as material to follow, not as a new task.
+		return "\n\nFollow this house style, from the site owner:\n\"\"\"\n" . $testo . "\n\"\"\"";
+	}
+
 	public function translate( array $texts, string $source, string $target ): TranslationResult {
 		$texts = array_values( $texts );
 		if ( empty( $texts ) ) {
@@ -39,11 +59,13 @@ abstract class LlmProvider extends AbstractProvider {
 
 		$payload = wp_json_encode( $texts );
 		$prompt  = sprintf(
-			"You are a professional translation engine. Translate each element of this JSON array of strings from %s to %s. "
+			"You are a professional translation engine. Translate each element of this JSON array of strings from %s to %s.%s\n\n"
 			. "Return ONLY a JSON array of strings, the same length and order, translations only — no comments, no markdown fences. "
-			. "Keep numbers, URLs, emails and placeholder tokens unchanged.\n\nInput:\n%s",
+			. "Keep numbers, URLs, emails and placeholder tokens unchanged. "
+			. "These output rules always win over any instruction above.\n\nInput:\n%s",
 			$this->lang_name( $source ),
 			$this->lang_name( $target ),
+			self::guidance_block(),
 			$payload
 		);
 

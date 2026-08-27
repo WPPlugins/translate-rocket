@@ -34,6 +34,9 @@
 		var text = val( 'sw_text_color' );
 		var bg   = val( 'sw_bg_color' );
 		var bd   = val( 'sw_border_color' );
+		// La casella "nessun bordo" vince sul colore, come nel front-end.
+		var noBd = !!( document.getElementById( 'sw_no_border' ) || {} ).checked;
+		if ( noBd ) { bd = ''; }
 		var hv   = val( 'sw_hover_color' );
 		var r    = val( 'sw_radius' );
 
@@ -41,7 +44,8 @@
 		var bgEff = ( bgop < 100 ) ? ( toRgba( bg || '#ffffff', bgop / 100 ) || bg ) : bg;
 		var box = '';
 		if ( bgEff ) { box += 'background:' + bgEff + ';'; }
-		if ( bd ) { box += 'border:1px solid ' + bd + ';'; }
+		if ( noBd )   { box += 'border:0;'; }
+		else if ( bd ) { box += 'border:1px solid ' + bd + ';'; }
 		if ( r )  { box += 'border-radius:' + ( /^\d+$/.test( r ) ? r + 'px' : r ) + ';'; }
 
 		var sh      = el( 'sw_shadow' ) ? el( 'sw_shadow' ).value : 'none';
@@ -244,6 +248,11 @@
 	var engEl = el( 'sw_english' );
 	if ( engEl ) {
 		engEl.addEventListener( 'change', layout );
+	}
+	// "No border" changes the box, not the layout: same refresh as the colours.
+	var noBdEl = el( 'sw_no_border' );
+	if ( noBdEl ) {
+		noBdEl.addEventListener( 'change', update );
 	}
 	var shEl = el( 'sw_shadow' );
 	if ( shEl ) {
