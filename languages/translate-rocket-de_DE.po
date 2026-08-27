@@ -1998,3 +1998,72 @@ msgstr "Ihr Anbieter ist gerade %s, diese Anweisung wird also ignoriert, bis Sie
 
 msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
 msgstr "Sie übersetzen schon eine Weile mit TranslateRocket. Es ist für immer kostenlos und wird ohnehin weiter gepflegt — wenn es Ihnen ein kostenpflichtiges Plugin erspart hat, ist eine Spende eine nette Art, Danke zu sagen."
+
+msgid "Chrome and Edge on a computer can translate on the device itself. It costs nothing, needs no account, and the text never leaves this machine. Quality is below DeepL and the AI models, and it works through one phrase at a time — so it is the quickest way to get a translated site today, not the best one you can have."
+msgstr "Chrome und Edge können auf dem Computer direkt auf dem Gerät übersetzen. Es kostet nichts, braucht kein Konto, und der Text verlässt diese Maschine nie. Die Qualität liegt unter DeepL und den KI-Modellen, und es geht Satz für Satz: Es ist der schnellste Weg zu einer übersetzten Website heute, nicht der beste, den Sie haben können."
+
+msgid "Could not read the translations."
+msgstr "Die Übersetzungen konnten nicht gelesen werden."
+
+msgid "Done — %d strings translated in this browser."
+msgstr "Fertig — %d Textstellen in diesem Browser übersetzt."
+
+msgid "Downloading the language model — this happens once…"
+msgstr "Das Sprachmodell wird heruntergeladen — das passiert nur einmal…"
+
+msgid "No language given."
+msgstr "Keine Sprache angegeben."
+
+msgid "Not allowed."
+msgstr "Nicht erlaubt."
+
+msgid "Nothing left to translate in this language."
+msgstr "In dieser Sprache ist nichts mehr zu übersetzen."
+
+msgid "Nothing to store."
+msgstr "Nichts zu speichern."
+
+msgid "Preparing…"
+msgstr "Wird vorbereitet…"
+
+msgid "Reload the page to see the new totals."
+msgstr "Laden Sie die Seite neu, um die neuen Zahlen zu sehen."
+
+msgid "Set up an AI provider on the AI page to bulk-translate the missing strings — or use your browser below, which needs no key."
+msgstr "Richten Sie auf der KI-Seite einen Anbieter ein, um die fehlenden Textstellen im Stapel zu übersetzen — oder nehmen Sie unten Ihren Browser, der keinen Schlüssel braucht."
+
+msgid "Stop"
+msgstr "Anhalten"
+
+msgid "Stopped."
+msgstr "Angehalten."
+
+msgid "The browser translator stopped with an error."
+msgstr "Der Übersetzer des Browsers hat mit einem Fehler aufgehört."
+
+msgid "The translator built into Chrome and Edge only works over a secure connection. Your admin is on plain http, so it cannot be used here."
+msgstr "Der in Chrome und Edge eingebaute Übersetzer arbeitet nur über eine sichere Verbindung. Ihre Verwaltung läuft über einfaches http, hier lässt er sich also nicht nutzen."
+
+msgid "Translate %d missing in this browser"
+msgstr "%d fehlende in diesem Browser übersetzen"
+
+msgid "Translate with your browser — no API key"
+msgstr "Mit Ihrem Browser übersetzen — ohne API-Schlüssel"
+
+msgid "Translating %1$d of %2$d…"
+msgstr "Übersetze %1$d von %2$d…"
+
+msgid "You can add an API provider later for better quality — what you translate here is kept and never translated again."
+msgstr "Sie können später einen API-Anbieter für bessere Qualität hinzufügen — was Sie hier übersetzen, bleibt erhalten und wird nie neu übersetzt."
+
+msgid "Your browser has no built-in translator for %s."
+msgstr "Ihr Browser hat keinen eingebauten Übersetzer für %s."
+
+msgid "Open the copy &amp; paste tool"
+msgstr "Das Werkzeug zum Kopieren und Einfügen öffnen"
+
+msgid "Translate without an API key"
+msgstr "Ohne API-Schlüssel übersetzen"
+
+msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
+msgstr "Ihr Browser hat keinen eigenen Übersetzer — Chrome und Edge auf dem Computer schon. Ohne Schlüssel geht es trotzdem: Kopieren Sie die fehlenden Textstellen heraus, schicken Sie sie durch einen Übersetzer Ihrer Wahl und fügen Sie das Ergebnis wieder ein."

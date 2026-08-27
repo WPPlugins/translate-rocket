@@ -1994,3 +1994,72 @@ msgstr "現在のプロバイダーは %s なので、そのいずれかに切�
 
 msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
 msgstr "TranslateRocket をお使いいただいて、しばらく経ちました。ずっと無料で、どちらにしても手入れは続けます。有料プラグインの代わりになったのなら、寄付はお礼を伝える気持ちのよい方法です。"
+
+msgid "Chrome and Edge on a computer can translate on the device itself. It costs nothing, needs no account, and the text never leaves this machine. Quality is below DeepL and the AI models, and it works through one phrase at a time — so it is the quickest way to get a translated site today, not the best one you can have."
+msgstr "パソコンの Chrome と Edge は、端末の中だけで翻訳できます。費用はかからず、アカウントも要らず、文章がこのパソコンから出ることもありません。品質は DeepL や AI モデルより下で、一文ずつ進みます。今日のうちに翻訳されたサイトを手に入れる一番速い方法であって、いちばん良い方法ではありません。"
+
+msgid "Could not read the translations."
+msgstr "翻訳を読み取れませんでした。"
+
+msgid "Done — %d strings translated in this browser."
+msgstr "完了しました — このブラウザーで %d 件の文字列を翻訳しました。"
+
+msgid "Downloading the language model — this happens once…"
+msgstr "言語モデルをダウンロードしています。これは最初の一度だけです…"
+
+msgid "No language given."
+msgstr "言語が指定されていません。"
+
+msgid "Not allowed."
+msgstr "許可されていません。"
+
+msgid "Nothing left to translate in this language."
+msgstr "この言語で翻訳するものは残っていません。"
+
+msgid "Nothing to store."
+msgstr "保存するものがありません。"
+
+msgid "Preparing…"
+msgstr "準備しています…"
+
+msgid "Reload the page to see the new totals."
+msgstr "新しい集計を見るにはページを再読み込みしてください。"
+
+msgid "Set up an AI provider on the AI page to bulk-translate the missing strings — or use your browser below, which needs no key."
+msgstr "足りない文字列をまとめて翻訳するには、AI ページでプロバイダーを設定してください。または下のブラウザー翻訳をお使いください。こちらはキーが要りません。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stopped."
+msgstr "停止しました。"
+
+msgid "The browser translator stopped with an error."
+msgstr "ブラウザーの翻訳機能がエラーで停止しました。"
+
+msgid "The translator built into Chrome and Edge only works over a secure connection. Your admin is on plain http, so it cannot be used here."
+msgstr "Chrome と Edge に内蔵された翻訳機能は、安全な接続でしか動きません。管理画面が通常の http のため、ここでは使えません。"
+
+msgid "Translate %d missing in this browser"
+msgstr "未翻訳の %d 件をこのブラウザーで翻訳"
+
+msgid "Translate with your browser — no API key"
+msgstr "ブラウザーで翻訳 — API キー不要"
+
+msgid "Translating %1$d of %2$d…"
+msgstr "%2$d 件中 %1$d 件を翻訳しています…"
+
+msgid "You can add an API provider later for better quality — what you translate here is kept and never translated again."
+msgstr "あとから API プロバイダーを追加すれば品質を上げられます。ここで翻訳したものはそのまま残り、二度と翻訳し直されません。"
+
+msgid "Your browser has no built-in translator for %s."
+msgstr "お使いのブラウザーには %s 用の翻訳機能がありません。"
+
+msgid "Open the copy &amp; paste tool"
+msgstr "コピー＆ペーストの画面を開く"
+
+msgid "Translate without an API key"
+msgstr "API キーなしで翻訳"
+
+msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
+msgstr "お使いのブラウザーには翻訳機能がありません。パソコンの Chrome と Edge にはあります。キーがなくても作業はできます。足りない文字列をコピーして、好きな翻訳サービスにかけ、結果を貼り戻してください。"

@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.8.8
+Stable tag: 0.8.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,8 @@ Translate WordPress into unlimited languages. Free, with no paid tier and no wor
 == Description ==
 
 **TranslateRocket makes your site multilingual, and everything it does is free.** No word limits, no charge per language, and nothing switched off to push you towards an upgrade — it is not a trimmed-down version of a paid plugin.
+
+**Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its own tables, so the import still works after WPML has been deactivated, and Weglot's come in from its CSV export.
 
 It detects translatable text as you browse — visible text, link titles, image alt, placeholders, ARIA labels, page titles and SEO meta — and serves each language under its own clean URL prefix (`/it/`, `/de/`), friendly to SEO and to page caches.
 
@@ -107,19 +109,23 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 == Screenshots ==
 
-1. Click any text on your live page and translate it there — the language switcher, the progress bar and the SEO panel are all in the toolbar.
-2. The per-page editor: your text on the left, the translation on the right. Type it yourself or let AI fill it in.
-3. Pick the language your site is written in and the languages to translate it into. Each one gets its own /xx/ URL.
-4. Every page at a glance, with how much of it is translated and what is still missing.
-5. Bring your own key — OpenAI, Anthropic, Gemini, DeepL or Google. You pay the provider directly, and a key is optional.
-6. Coming from another plugin? WPML, Polylang and TranslatePress are detected automatically; Weglot imports from its CSV export.
-7. Design the language switcher with a live preview — dropdown or list, flags, colours, corners and position.
-8. SEO for each page and language: the translated URL slug, the title Google shows and the meta description.
-9. Translation memory: the same phrase is never paid for twice, and you can see what that has saved you.
-10. Diagnostics: a health check of the setup plus anything the plugin has flagged, so nothing fails silently.
+1. Translate without an API key at all: Chrome and Edge carry a translator that runs on the device itself, and one button puts it to work on everything still missing. Nothing is sent anywhere, nothing is charged, and what it translates is kept for good.
+2. Click any text on your live page and translate it there — the language switcher, the progress bar and the SEO panel are all in the toolbar.
+3. The per-page editor: your text on the left, the translation on the right. Type it yourself or let AI fill it in.
+4. Pick the language your site is written in and the languages to translate it into. Each one gets its own /xx/ URL.
+5. Every page at a glance, with how much of it is translated and what is still missing.
+6. Bring your own key — OpenAI, Anthropic, Gemini, DeepL or Google. You pay the provider directly, and a key is optional.
+7. Coming from another plugin? WPML, Polylang and TranslatePress are detected automatically; Weglot imports from its CSV export.
+8. Design the language switcher with a live preview — dropdown or list, flags, colours, corners and position.
+9. SEO for each page and language: the translated URL slug, the title Google shows and the meta description.
+10. Translation memory: the same phrase is never paid for twice, and you can see what that has saved you.
+11. Diagnostics: a health check of the setup plus anything the plugin has flagged, so nothing fails silently.
 
 
 == Changelog ==
+
+= 0.8.9 =
+* New: translate without an API key at all. Chrome and Edge on a computer carry a translator that runs on the device itself, and the bulk screen can now drive it: install the plugin, pick your languages, press the button. It costs nothing, needs no account, and the text never leaves the machine. Quality sits below DeepL and the AI models and it works one phrase at a time, so it is the fastest way to a translated site rather than the best one — and everything it translates is kept, so adding a provider later never repeats the work. It needs a desktop Chrome or Edge and an admin served over https. Where that is not the case — Firefox, Safari, a phone, an admin on plain http — the same panel now says so and points at the copy-and-paste round trip instead, which works in any browser and still needs no key.
 
 = 0.8.8 =
 * New: an extra instruction you can give the AI, in your own words — the tone of voice, the words your business does or does not use, names that must stay as they are. It is sent with every translation. The rules about the output format still come last and still win, so a note that goes too far cannot break a batch. Only the AI models read it: OpenAI, Claude and Gemini. DeepL and Google Translate are translation APIs with no prompt of their own, and the settings page says so when one of them is the provider in use.

@@ -643,6 +643,37 @@ class Strings {
 	}
 
 	/**
+	 * The source text behind each of these string ids, as id => original.
+	 *
+	 * Used to check translations that arrive from outside PHP: the caller says
+	 * "this id holds this text", and this is how that claim gets verified.
+	 *
+	 * @param int[] $ids String ids.
+	 * @return array<int,string>
+	 */
+	public static function originals_by_id( array $ids ): array {
+		global $wpdb;
+		$ids = array_values( array_filter( array_unique( array_map( 'intval', $ids ) ) ) );
+		if ( empty( $ids ) ) {
+			return array();
+		}
+		$strings = Database::strings_table();
+		$holes   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$rows    = $wpdb->get_results(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is ours, the rest are %d placeholders.
+				"SELECT id, original FROM {$strings} WHERE id IN ({$holes})",
+				$ids
+			)
+		);
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row->id ] = (string) $row->original;
+		}
+		return $out;
+	}
+
+	/**
 	 * Save (upsert) one human translation and invalidate the cached map.
 	 */
 	public static function save_translation( int $string_id, string $lang, string $translation, int $status = 2, ?string $provider = null ): void {

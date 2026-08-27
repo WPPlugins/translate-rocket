@@ -310,6 +310,101 @@ class Translator {
 	}
 
 	/**
+	 * The strings a browser-side engine still has to translate for a language.
+	 *
+	 * This is the first half of translate_missing(), reused as it stands: the
+	 * same row selection, the same exclusions, and the same free reuse pass. So
+	 * a text already known from another page, or forced by the glossary, is
+	 * copied here and never reaches the browser at all. What comes back is only
+	 * what genuinely needs translating, grouped by text — a phrase repeated on
+	 * twenty pages is translated once and stored twenty times.
+	 *
+	 * @param string $lang     Target language code.
+	 * @param string $url_hash Limit to one page, or '' for the whole site.
+	 * @param int    $limit    How many source rows to consider in one pass.
+	 * @return array{reused:int,items:array<int,array{text:string,ids:int[]}>}
+	 */
+	public static function pending_for_browser( string $lang, string $url_hash = '', int $limit = 400 ): array {
+		$rows = ( '' !== $url_hash )
+			? Strings::untranslated_for_page_language( $url_hash, $lang )
+			: Strings::untranslated_for_language( $lang, $limit );
+
+		// Never hand user-excluded strings to any engine.
+		$rows = array_values(
+			array_filter(
+				$rows,
+				static function ( $row ) {
+					return ! NoTranslate::text_excluded( (string) $row->original );
+				}
+			)
+		);
+
+		$reused  = 0;
+		$pending = self::reuse_pass( $rows, $lang, $reused );
+
+		$items = array();
+		foreach ( $pending as $text => $ids ) {
+			$items[] = array(
+				'text' => (string) $text,
+				'ids'  => array_map( 'intval', $ids ),
+			);
+		}
+
+		return array(
+			'reused' => $reused,
+			'items'  => $items,
+		);
+	}
+
+	/**
+	 * Store translations produced outside PHP — in the administrator's own
+	 * browser, by the translator built into Chrome and Edge.
+	 *
+	 * The ids come back from the browser, so they are not trusted: each one is
+	 * checked against the text it claims to belong to before anything is
+	 * written. A pair that does not match is dropped rather than allowed to
+	 * overwrite a good translation.
+	 *
+	 * @param string                                                    $lang  Target language.
+	 * @param array<int,array{text:string,ids:int[],translation:string}> $items Translated groups.
+	 * @return array{saved:int,skipped:int}
+	 */
+	public static function store_browser( string $lang, array $items ): array {
+		$ids = array();
+		foreach ( $items as $item ) {
+			foreach ( (array) ( $item['ids'] ?? array() ) as $id ) {
+				$ids[] = (int) $id;
+			}
+		}
+		$originals = Strings::originals_by_id( $ids );
+
+		$saved   = 0;
+		$skipped = 0;
+		foreach ( $items as $item ) {
+			$text        = trim( (string) ( $item['text'] ?? '' ) );
+			$translation = trim( (string) ( $item['translation'] ?? '' ) );
+			$group       = array();
+			foreach ( (array) ( $item['ids'] ?? array() ) as $id ) {
+				$id = (int) $id;
+				if ( isset( $originals[ $id ] ) && trim( $originals[ $id ] ) === $text ) {
+					$group[] = $id;
+				} else {
+					++$skipped;
+				}
+			}
+			if ( '' === $text || '' === $translation || empty( $group ) ) {
+				continue;
+			}
+			self::save_group( $group, $lang, $translation, 'browser', $text, $saved );
+		}
+
+		return array(
+			'saved'   => $saved,
+			'skipped' => $skipped,
+		);
+	}
+
+	/**
 	 * Store one translated text on every string row that carries that text. The
 	 * first row is the one the API call paid for; the others are free copies and
 	 * count as savings.

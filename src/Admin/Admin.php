@@ -1960,9 +1960,18 @@ class Admin {
 			);
 			$this->info( __( 'Fills every still-missing string for this language using the active AI provider.', 'translate-rocket' ) );
 		} else {
-			echo '<span class="description">' . esc_html__( 'Set up an AI provider on the AI page to bulk-translate the missing strings.', 'translate-rocket' ) . '</span>';
+			echo '<span class="description">' . esc_html__( 'Set up an AI provider on the AI page to bulk-translate the missing strings — or use your browser below, which needs no key.', 'translate-rocket' ) . '</span>';
 		}
 		echo '</p>';
+
+		// The browser's own translator: no key, no cost, nothing leaves the
+		// machine. Prints hidden and shows itself only where it actually works.
+		\TranslateRocket\Admin\BrowserEngine::render_panel(
+			$lang,
+			\TranslateRocket\Plugin::instance()->router()->default_language(),
+			$miss_total,
+			null === \TranslateRocket\Providers\Registry::active()
+		);
 		echo '<form id="trr-mem-ai" method="post">';
 		wp_nonce_field( 'trrocket_save_memory', 'trrocket_memory_nonce' );
 		echo '<input type="hidden" name="lang" value="' . esc_attr( $lang ) . '" /><input type="hidden" name="trr_ai_all" value="1" /><input type="hidden" name="s" value="' . esc_attr( $term ) . '" /><input type="hidden" name="onlymiss" value="' . ( $only ? '1' : '' ) . '" /></form>';

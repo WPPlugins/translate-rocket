@@ -1998,3 +1998,72 @@ msgstr "O seu provedor agora é %s, então esta instrução será ignorada até 
 
 msgid "You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks."
 msgstr "Você já traduz com o TranslateRocket faz um tempo. Ele é gratuito para sempre e continua mantido de todo jeito — se ele te poupou um plugin pago, uma doação é um jeito bacana de agradecer."
+
+msgid "Chrome and Edge on a computer can translate on the device itself. It costs nothing, needs no account, and the text never leaves this machine. Quality is below DeepL and the AI models, and it works through one phrase at a time — so it is the quickest way to get a translated site today, not the best one you can have."
+msgstr "O Chrome e o Edge no computador sabem traduzir no próprio aparelho. Não custa nada, não precisa de conta nenhuma e o texto nunca sai desta máquina. A qualidade fica abaixo do DeepL e dos modelos de IA, e vai uma frase de cada vez: é o jeito mais rápido de ter o site traduzido hoje, não o melhor que você pode ter."
+
+msgid "Could not read the translations."
+msgstr "Não foi possível ler as traduções."
+
+msgid "Done — %d strings translated in this browser."
+msgstr "Pronto — %d textos traduzidos neste navegador."
+
+msgid "Downloading the language model — this happens once…"
+msgstr "Baixando o modelo do idioma — isso acontece uma única vez…"
+
+msgid "No language given."
+msgstr "Nenhum idioma informado."
+
+msgid "Not allowed."
+msgstr "Não permitido."
+
+msgid "Nothing left to translate in this language."
+msgstr "Não sobrou nada para traduzir neste idioma."
+
+msgid "Nothing to store."
+msgstr "Nada para salvar."
+
+msgid "Preparing…"
+msgstr "Preparando…"
+
+msgid "Reload the page to see the new totals."
+msgstr "Recarregue a página para ver os novos totais."
+
+msgid "Set up an AI provider on the AI page to bulk-translate the missing strings — or use your browser below, which needs no key."
+msgstr "Configure um provedor de IA na página de IA para traduzir em lote os textos que faltam — ou use o navegador aqui embaixo, que não precisa de chave nenhuma."
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Stopped."
+msgstr "Parado."
+
+msgid "The browser translator stopped with an error."
+msgstr "O tradutor do navegador parou com um erro."
+
+msgid "The translator built into Chrome and Edge only works over a secure connection. Your admin is on plain http, so it cannot be used here."
+msgstr "O tradutor embutido no Chrome e no Edge só funciona em uma conexão segura. O seu painel está em http simples, então aqui ele não dá para usar."
+
+msgid "Translate %d missing in this browser"
+msgstr "Traduzir %d que faltam neste navegador"
+
+msgid "Translate with your browser — no API key"
+msgstr "Traduza com o seu navegador — sem chave de API"
+
+msgid "Translating %1$d of %2$d…"
+msgstr "Traduzindo %1$d de %2$d…"
+
+msgid "You can add an API provider later for better quality — what you translate here is kept and never translated again."
+msgstr "Você pode adicionar um provedor de API mais tarde para uma qualidade melhor: o que você traduzir aqui fica guardado e nunca é traduzido de novo."
+
+msgid "Your browser has no built-in translator for %s."
+msgstr "O seu navegador não tem um tradutor embutido para %s."
+
+msgid "Open the copy &amp; paste tool"
+msgstr "Abrir a ferramenta de copiar e colar"
+
+msgid "Translate without an API key"
+msgstr "Traduzir sem chave de API"
+
+msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
+msgstr "O seu navegador não tem um tradutor próprio — o Chrome e o Edge no computador têm. Você ainda pode trabalhar sem chave: copie os textos que faltam, passe por qualquer tradutor que preferir e cole o resultado de volta."

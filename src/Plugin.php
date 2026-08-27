@@ -100,6 +100,7 @@ final class Plugin {
 			( new \TranslateRocket\Admin\CopyAdmin() )->register();
 			( new \TranslateRocket\Admin\EditorButton() )->register();
 			( new \TranslateRocket\Admin\Growth() )->register();
+			( new \TranslateRocket\Admin\BrowserEngine() )->register();
 		} else {
 			// Preview mode: if translations are for administrators only, bounce
 			// other visitors off language URLs before anything else runs.

@@ -2191,3 +2191,72 @@ msgstr "stringhe tradotte gratis"
 
 msgid "—"
 msgstr "—"
+
+msgid "Chrome and Edge on a computer can translate on the device itself. It costs nothing, needs no account, and the text never leaves this machine. Quality is below DeepL and the AI models, and it works through one phrase at a time — so it is the quickest way to get a translated site today, not the best one you can have."
+msgstr "Chrome ed Edge su computer sanno tradurre sul dispositivo stesso. Non costa nulla, non serve alcun account e il testo non lascia mai questa macchina. La qualità è inferiore a DeepL e ai modelli AI, e procede una frase alla volta: è il modo più rapido per avere il sito tradotto oggi, non il migliore che puoi ottenere."
+
+msgid "Could not read the translations."
+msgstr "Non è stato possibile leggere le traduzioni."
+
+msgid "Done — %d strings translated in this browser."
+msgstr "Fatto — %d stringhe tradotte in questo browser."
+
+msgid "Downloading the language model — this happens once…"
+msgstr "Sto scaricando il modello della lingua — succede una volta sola…"
+
+msgid "No language given."
+msgstr "Nessuna lingua indicata."
+
+msgid "Not allowed."
+msgstr "Non consentito."
+
+msgid "Nothing left to translate in this language."
+msgstr "Non è rimasto niente da tradurre in questa lingua."
+
+msgid "Nothing to store."
+msgstr "Niente da salvare."
+
+msgid "Preparing…"
+msgstr "Preparazione…"
+
+msgid "Reload the page to see the new totals."
+msgstr "Ricarica la pagina per vedere i nuovi totali."
+
+msgid "Set up an AI provider on the AI page to bulk-translate the missing strings — or use your browser below, which needs no key."
+msgstr "Configura un provider AI nella pagina AI per tradurre in blocco le stringhe mancanti — oppure usa il browser qui sotto, che non richiede nessuna chiave."
+
+msgid "Stop"
+msgstr "Ferma"
+
+msgid "Stopped."
+msgstr "Fermato."
+
+msgid "The browser translator stopped with an error."
+msgstr "Il traduttore del browser si è fermato con un errore."
+
+msgid "The translator built into Chrome and Edge only works over a secure connection. Your admin is on plain http, so it cannot be used here."
+msgstr "Il traduttore incorporato in Chrome ed Edge funziona solo su una connessione sicura. Il tuo pannello è su http semplice, quindi qui non si può usare."
+
+msgid "Translate %d missing in this browser"
+msgstr "Traduci %d mancanti in questo browser"
+
+msgid "Translate with your browser — no API key"
+msgstr "Traduci con il tuo browser — nessuna chiave API"
+
+msgid "Translating %1$d of %2$d…"
+msgstr "Sto traducendo %1$d di %2$d…"
+
+msgid "You can add an API provider later for better quality — what you translate here is kept and never translated again."
+msgstr "Puoi aggiungere un provider API più avanti per una qualità migliore: quello che traduci qui resta e non viene mai ritradotto."
+
+msgid "Your browser has no built-in translator for %s."
+msgstr "Il tuo browser non ha un traduttore incorporato per %s."
+
+msgid "Open the copy &amp; paste tool"
+msgstr "Apri lo strumento copia e incolla"
+
+msgid "Translate without an API key"
+msgstr "Traduci senza chiave API"
+
+msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
+msgstr "Il tuo browser non ha un traduttore suo — Chrome ed Edge su computer sì. Puoi comunque lavorare senza chiave: copia fuori le stringhe mancanti, passale nel traduttore che preferisci e reincolla il risultato."
