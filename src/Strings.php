@@ -174,9 +174,11 @@ class Strings {
 		global $wpdb;
 		$translations = Database::translations_table();
 
-		$detected = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$translations} WHERE language = %s", $lang )
-		); // phpcs:ignore WordPress.DB
+		// Il totale sono TUTTE le stringhe sorgente conosciute, non solo quelle
+		// gia' accodate per questa lingua: contando solo le righe della tabella
+		// traduzioni, una lingua appena aggiunta risultava "0 su 0 rilevate" e
+		// il pannello sembrava dire che non c'era niente da tradurre.
+		$detected = self::total_sources();
 
 		$translated = (int) $wpdb->get_var(
 			$wpdb->prepare(
@@ -371,8 +373,37 @@ class Strings {
 	}
 
 	/**
-	 * Untranslated strings for a language, across the whole site.
+	 * How many source strings still have no usable translation in this language.
 	 *
+	 * Counts from the strings table with a LEFT JOIN, so a string that has never
+	 * been queued for this language is included. language_stats() cannot do that:
+	 * it counts rows in the translations table, so anything never touched for the
+	 * language is invisible to it and the total comes out short (186 instead of
+	 * 270 on a test site).
+	 *
+	 * @param string $lang Language code.
+	 */
+	public static function untranslated_count( string $lang ): int {
+		global $wpdb;
+		$strings      = Database::strings_table();
+		$translations = Database::translations_table();
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*)
+				 FROM {$strings} st
+				 LEFT JOIN {$translations} tr ON tr.string_id = st.id AND tr.language = %s
+				 WHERE tr.id IS NULL OR tr.status = 0 OR tr.translation IS NULL OR tr.translation = ''",
+				$lang
+			)
+		); // phpcs:ignore WordPress.DB
+	}
+
+	/**
+	 * Source rows still without a usable translation in this language.
+	 *
+	 * @param string $lang  Language code.
+	 * @param int    $limit How many rows at most.
 	 * @return array<int,object>
 	 */
 	public static function untranslated_for_language( string $lang, int $limit = 200 ): array {

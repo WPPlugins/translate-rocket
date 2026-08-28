@@ -2944,3 +2944,141 @@ msgstr ""
 
 msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
 msgstr ""
+
+msgid "Ask for help"
+msgstr ""
+
+msgid "Attach the report above (recommended — it usually saves a round of questions)"
+msgstr ""
+
+msgid "Check your provider and key"
+msgstr ""
+
+msgid "Copied — now paste it into your message."
+msgstr ""
+
+msgid "Copy the report"
+msgstr ""
+
+msgid "Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys."
+msgstr ""
+
+msgid "Could not reach the support site from here. Your host may be blocking outgoing requests — you can still copy the report and write from the browser."
+msgstr ""
+
+msgid "DeepL refused with \"quota exceeded\", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account."
+msgstr ""
+
+msgid "DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle."
+msgstr ""
+
+msgid "Everything is translated"
+msgstr ""
+
+msgid "Give it a subject first."
+msgstr ""
+
+msgid "Give the message a subject, even a short one."
+msgstr ""
+
+msgid "I need an email address to answer you."
+msgstr ""
+
+msgid "In a few words, what is wrong?"
+msgstr ""
+
+msgid "It did not go through."
+msgstr ""
+
+msgid "Leave this field empty"
+msgstr ""
+
+msgid "Needs an API key — set one up in %s, or use your browser below (free)."
+msgstr ""
+
+msgid "No API key for now"
+msgstr ""
+
+msgid "Open a topic on WordPress.org"
+msgstr ""
+
+msgid "Or open the support site"
+msgstr ""
+
+msgid "Or write to me from here. Nothing leaves your site until you press Send, and what gets sent is exactly what you can read on this page — no keys, no page content, no visitor data."
+msgstr ""
+
+msgid "Send to TranslateRocket support"
+msgstr ""
+
+msgid "Sending from here is not available on this install."
+msgstr ""
+
+msgid "Sending…"
+msgstr ""
+
+msgid "Sent — your ticket is #%d. My answer arrives by email."
+msgstr ""
+
+msgid "Start with %s — pick your languages and you are translating."
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Technical report"
+msgstr ""
+
+msgid "Tell me a little more — what you did, and what happened instead."
+msgstr ""
+
+msgid "That email address does not look right — without it I cannot answer you."
+msgstr ""
+
+msgid "The AI translation could not run"
+msgstr ""
+
+msgid "The support site refused the message. Please copy the report and write from the browser instead."
+msgstr ""
+
+msgid "This is where my answer goes. It is used for nothing else."
+msgstr ""
+
+msgid "This site is not reachable from the internet — it looks like a local or staging install. To be sure a ticket is genuine, the support site has to call your site back once, and it cannot do that here. Copy the report and write from the support page instead."
+msgstr ""
+
+msgid "To be sure a ticket really comes from a WordPress site and not from a spam robot, the support site calls your site back once. This install is local or private, so it cannot be reached from the outside. Copy the report above and write from the support page — it gets to the same place."
+msgstr ""
+
+msgid "Translate all %d missing with AI"
+msgstr ""
+
+msgid "Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time."
+msgstr ""
+
+msgid "Translate only this page with AI"
+msgstr ""
+
+msgid "What happened"
+msgstr ""
+
+msgid "What you were doing, what you expected, and what happened instead."
+msgstr ""
+
+msgid "Write a little more about what happened."
+msgstr ""
+
+msgid "You just sent one. Give it a few minutes before sending another — I read them all."
+msgstr ""
+
+msgid "Your email"
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid "or translate in this browser, free and without a key"
+msgstr ""
+
+msgid "the 1-minute setup"
+msgstr ""

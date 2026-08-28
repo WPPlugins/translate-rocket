@@ -234,14 +234,29 @@ class Growth {
 
 		// The welcome stands aside after a week even if nobody dismissed it, so it
 		// can never keep the review request from ever appearing.
-		if ( ! get_option( self::WELCOME_DONE ) && $age < ( self::WELCOME_MAX_DAYS * DAY_IN_SECONDS ) ) {
+		// Non sulla procedura guidata: li' l'utente sta gia' scegliendo le lingue,
+		// e un avviso che gli dice di andare da un'altra parte per farlo e' solo
+		// un invito a uscire dal percorso appena iniziato.
+		$schermata = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$sul_wizard = ( $schermata && false !== strpos( (string) $schermata->id, 'translate-rocket-wizard' ) );
+
+		if ( ! $sul_wizard && ! get_option( self::WELCOME_DONE ) && $age < ( self::WELCOME_MAX_DAYS * DAY_IN_SECONDS ) ) {
+			// Finche' la procedura guidata non e' stata completata, e' li' che
+			// conviene mandare la gente: fa le stesse scelte, ma accompagnate.
+			$primo_passo = get_option( 'trrocket_wizard_done' )
+				? admin_url( 'admin.php?page=translate-rocket' )
+				: admin_url( 'admin.php?page=translate-rocket-wizard' );
+			$etichetta   = get_option( 'trrocket_wizard_done' )
+				? __( 'TranslateRocket settings', 'translate-rocket' )
+				: __( 'the 1-minute setup', 'translate-rocket' );
+
 			$this->notice_shown = true;
 			echo '<div class="notice notice-info is-dismissible" data-trrocket="welcome"><p>';
 			echo '🚀 ' . esc_html__( 'Thanks for installing TranslateRocket!', 'translate-rocket' ) . ' ';
 			printf(
-				/* translators: %s: settings page link. */
-				esc_html__( 'Pick your languages in %s to get started.', 'translate-rocket' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=translate-rocket' ) ) . '">' . esc_html__( 'TranslateRocket settings', 'translate-rocket' ) . '</a>'
+				/* translators: %s: link to the setup wizard or the settings page. */
+				esc_html__( 'Start with %s — pick your languages and you are translating.', 'translate-rocket' ),
+				'<a href="' . esc_url( $primo_passo ) . '">' . esc_html( $etichetta ) . '</a>'
 			);
 			echo ' &middot; <a href="' . esc_url( $this->link( 'news' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get tips & updates', 'translate-rocket' ) . '</a>';
 			echo ' &middot; <a href="' . esc_url( $this->dismiss_url( 'welcome' ) ) . '">' . esc_html__( 'Dismiss', 'translate-rocket' ) . '</a>';

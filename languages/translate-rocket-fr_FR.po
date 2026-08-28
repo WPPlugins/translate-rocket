@@ -2067,3 +2067,141 @@ msgstr "Traduire sans clé d'API"
 
 msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
 msgstr "Votre navigateur n'a pas de traducteur à lui — Chrome et Edge sur ordinateur, si. Vous pouvez tout de même travailler sans clé : copiez les chaînes manquantes, passez-les dans le traducteur de votre choix, puis recollez le résultat."
+
+msgid "Ask for help"
+msgstr "Demander de l'aide"
+
+msgid "Attach the report above (recommended — it usually saves a round of questions)"
+msgstr "Joindre le rapport ci-dessus (recommandé — cela évite souvent un aller-retour de questions)"
+
+msgid "Check your provider and key"
+msgstr "Vérifiez le fournisseur et la clé"
+
+msgid "Copied — now paste it into your message."
+msgstr "Copié — collez-le maintenant dans votre message."
+
+msgid "Copy the report"
+msgstr "Copier le rapport"
+
+msgid "Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys."
+msgstr "Copiez le rapport ci-dessous et collez-le dans votre message : il indique vos versions et ce que ces vérifications ont trouvé. Rien n'est envoyé nulle part tout seul — c'est vous qui copiez, c'est vous qui décidez où cela va. Il ne contient jamais vos clés d'API."
+
+msgid "Could not reach the support site from here. Your host may be blocking outgoing requests — you can still copy the report and write from the browser."
+msgstr "Impossible de joindre le site d'assistance depuis ici. Votre hébergeur bloque peut-être les requêtes sortantes — vous pouvez toujours copier le rapport et écrire depuis le navigateur."
+
+msgid "DeepL refused with \"quota exceeded\", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account."
+msgstr "DeepL a répondu « quota dépassé », alors que votre compte déclare encore %1$s caractères utilisés sur %2$s. Cette combinaison signifie que c'est la clé qui est bloquée, pas le quota : DeepL le fait quand le compte n'a pas de moyen de paiement vérifié. Vérifiez votre compte sur deepl.com/account."
+
+msgid "DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle."
+msgstr "DeepL : les caractères du mois sont épuisés. Ils repartent à zéro au début de votre cycle de facturation DeepL."
+
+msgid "Everything is translated"
+msgstr "Tout est traduit"
+
+msgid "Give it a subject first."
+msgstr "Donnez-lui d'abord un sujet."
+
+msgid "Give the message a subject, even a short one."
+msgstr "Donnez un sujet au message, même court."
+
+msgid "I need an email address to answer you."
+msgstr "J'ai besoin d'une adresse e-mail pour vous répondre."
+
+msgid "In a few words, what is wrong?"
+msgstr "En quelques mots, qu'est-ce qui ne va pas ?"
+
+msgid "It did not go through."
+msgstr "Cela n'est pas passé."
+
+msgid "Leave this field empty"
+msgstr "Laissez ce champ vide"
+
+msgid "Needs an API key — set one up in %s, or use your browser below (free)."
+msgstr "Nécessite une clé d'API — configurez-en une dans %s, ou utilisez votre navigateur ci-dessous (gratuit)."
+
+msgid "No API key for now"
+msgstr "Pas de clé d'API pour l'instant"
+
+msgid "Open a topic on WordPress.org"
+msgstr "Ouvrir un sujet sur WordPress.org"
+
+msgid "Or open the support site"
+msgstr "Ou ouvrir le site d'assistance"
+
+msgid "Or write to me from here. Nothing leaves your site until you press Send, and what gets sent is exactly what you can read on this page — no keys, no page content, no visitor data."
+msgstr "Ou écrivez-moi d'ici. Rien ne quitte votre site tant que vous n'appuyez pas sur Envoyer, et ce qui part est exactement ce que vous lisez sur cette page — pas de clés, pas de contenu de pages, pas de données de visiteurs."
+
+msgid "Send to TranslateRocket support"
+msgstr "Envoyer à l'assistance TranslateRocket"
+
+msgid "Sending from here is not available on this install."
+msgstr "L'envoi depuis ici n'est pas disponible sur cette installation."
+
+msgid "Sending…"
+msgstr "Envoi en cours…"
+
+msgid "Sent — your ticket is #%d. My answer arrives by email."
+msgstr "Envoyé — votre ticket porte le n° %d. Ma réponse vous arrive par e-mail."
+
+msgid "Start with %s — pick your languages and you are translating."
+msgstr "Commencez par %s — choisissez vos langues et vous traduisez déjà."
+
+msgid "Subject"
+msgstr "Sujet"
+
+msgid "Technical report"
+msgstr "Rapport technique"
+
+msgid "Tell me a little more — what you did, and what happened instead."
+msgstr "Dites-m'en un peu plus — ce que vous avez fait, et ce qui s'est passé à la place."
+
+msgid "That email address does not look right — without it I cannot answer you."
+msgstr "Cette adresse e-mail ne semble pas correcte — sans elle je ne peux pas vous répondre."
+
+msgid "The AI translation could not run"
+msgstr "La traduction par l'IA n'a pas pu s'exécuter"
+
+msgid "The support site refused the message. Please copy the report and write from the browser instead."
+msgstr "Le site d'assistance a refusé le message. Copiez le rapport et écrivez depuis le navigateur."
+
+msgid "This is where my answer goes. It is used for nothing else."
+msgstr "C'est là que ma réponse arrive. Elle ne sert à rien d'autre."
+
+msgid "This site is not reachable from the internet — it looks like a local or staging install. To be sure a ticket is genuine, the support site has to call your site back once, and it cannot do that here. Copy the report and write from the support page instead."
+msgstr "Ce site n'est pas joignable depuis internet — cela ressemble à une installation locale ou de préproduction. Pour s'assurer qu'un ticket est authentique, le site d'assistance doit rappeler votre site une fois, et il ne peut pas le faire ici. Copiez le rapport et écrivez depuis la page d'assistance."
+
+msgid "To be sure a ticket really comes from a WordPress site and not from a spam robot, the support site calls your site back once. This install is local or private, so it cannot be reached from the outside. Copy the report above and write from the support page — it gets to the same place."
+msgstr "Pour s'assurer qu'un ticket vient bien d'un site WordPress et non d'un robot de spam, le site d'assistance rappelle votre site une fois. Cette installation est locale ou privée, elle n'est donc pas joignable de l'extérieur. Copiez le rapport ci-dessus et écrivez depuis la page d'assistance — cela arrive au même endroit."
+
+msgid "Translate all %d missing with AI"
+msgstr "Traduire les %d manquantes avec l'IA"
+
+msgid "Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time."
+msgstr "Traduisez à la main, ou laissez Chrome et Edge traduire gratuitement tout le site depuis la page Traductions — le texte ne quitte jamais votre ordinateur. Vous pourrez ajouter une clé plus tard, quand vous voudrez."
+
+msgid "Translate only this page with AI"
+msgstr "Traduire seulement cette page avec l'IA"
+
+msgid "What happened"
+msgstr "Ce qui s'est passé"
+
+msgid "What you were doing, what you expected, and what happened instead."
+msgstr "Ce que vous faisiez, ce que vous attendiez, et ce qui s'est passé à la place."
+
+msgid "Write a little more about what happened."
+msgstr "Écrivez-en un peu plus sur ce qui s'est passé."
+
+msgid "You just sent one. Give it a few minutes before sending another — I read them all."
+msgstr "Vous venez d'en envoyer un. Attendez quelques minutes avant le suivant — je les lis tous."
+
+msgid "Your email"
+msgstr "Votre e-mail"
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "or translate in this browser, free and without a key"
+msgstr "ou traduisez dans ce navigateur, gratuitement et sans clé"
+
+msgid "the 1-minute setup"
+msgstr "la configuration d'une minute"

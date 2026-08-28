@@ -2063,3 +2063,141 @@ msgstr "API キーなしで翻訳"
 
 msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
 msgstr "お使いのブラウザーには翻訳機能がありません。パソコンの Chrome と Edge にはあります。キーがなくても作業はできます。足りない文字列をコピーして、好きな翻訳サービスにかけ、結果を貼り戻してください。"
+
+msgid "Ask for help"
+msgstr "サポートに問い合わせる"
+
+msgid "Attach the report above (recommended — it usually saves a round of questions)"
+msgstr "上のレポートを添付する（推奨 — たいてい質問のやり取りが一往復減ります）"
+
+msgid "Check your provider and key"
+msgstr "プロバイダーとキーを確認してください"
+
+msgid "Copied — now paste it into your message."
+msgstr "コピーしました — メッセージに貼り付けてください。"
+
+msgid "Copy the report"
+msgstr "レポートをコピー"
+
+msgid "Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys."
+msgstr "下のレポートをコピーしてメッセージに貼り付けてください。使用中のバージョンと、これらのチェックで見つかった内容が書かれています。勝手にどこかへ送信されることはありません。コピーするのはあなたで、どこへ送るかを決めるのもあなたです。API キーが含まれることは決してありません。"
+
+msgid "Could not reach the support site from here. Your host may be blocking outgoing requests — you can still copy the report and write from the browser."
+msgstr "ここからサポートサイトに接続できませんでした。ホスティング側が外部への通信を遮断している可能性があります。レポートをコピーしてブラウザーから送ることはできます。"
+
+msgid "DeepL refused with \"quota exceeded\", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account."
+msgstr "DeepL は「クォータ超過」と応答しましたが、アカウントは今も %2$s 文字中 %1$s 文字使用と報告しています。この組み合わせは、上限ではなくキー自体がブロックされていることを意味します。DeepL はアカウントに確認済みの支払い方法がないときにこうします。deepl.com/account でアカウントを確認してください。"
+
+msgid "DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle."
+msgstr "DeepL: 今月の文字数を使い切りました。DeepL の請求サイクルの開始時にリセットされます。"
+
+msgid "Everything is translated"
+msgstr "すべて翻訳済みです"
+
+msgid "Give it a subject first."
+msgstr "先に件名を入力してください。"
+
+msgid "Give the message a subject, even a short one."
+msgstr "短くてかまいませんので、メッセージに件名を付けてください。"
+
+msgid "I need an email address to answer you."
+msgstr "返信するにはメールアドレスが必要です。"
+
+msgid "In a few words, what is wrong?"
+msgstr "ひとことで言うと、何が問題ですか？"
+
+msgid "It did not go through."
+msgstr "送信できませんでした。"
+
+msgid "Leave this field empty"
+msgstr "この欄は空のままにしてください"
+
+msgid "Needs an API key — set one up in %s, or use your browser below (free)."
+msgstr "API キーが必要です — %s で設定するか、下のブラウザー翻訳をお使いください（無料）。"
+
+msgid "No API key for now"
+msgstr "今は API キーなしで"
+
+msgid "Open a topic on WordPress.org"
+msgstr "WordPress.org でトピックを開く"
+
+msgid "Or open the support site"
+msgstr "またはサポートサイトを開く"
+
+msgid "Or write to me from here. Nothing leaves your site until you press Send, and what gets sent is exactly what you can read on this page — no keys, no page content, no visitor data."
+msgstr "あるいはここから私に書いてください。送信を押すまで、あなたのサイトからは何も出ていきません。出ていくのはこのページで読める内容そのものだけです — キーも、ページの中身も、訪問者のデータも含まれません。"
+
+msgid "Send to TranslateRocket support"
+msgstr "TranslateRocket のサポートに送る"
+
+msgid "Sending from here is not available on this install."
+msgstr "このインストールではここからの送信は利用できません。"
+
+msgid "Sending…"
+msgstr "送信中…"
+
+msgid "Sent — your ticket is #%d. My answer arrives by email."
+msgstr "送信しました — チケット番号は #%d です。返信はメールで届きます。"
+
+msgid "Start with %s — pick your languages and you are translating."
+msgstr "%s から始めてください — 言語を選べば、もう翻訳が始まります。"
+
+msgid "Subject"
+msgstr "件名"
+
+msgid "Technical report"
+msgstr "技術レポート"
+
+msgid "Tell me a little more — what you did, and what happened instead."
+msgstr "もう少し詳しく教えてください — 何をして、代わりに何が起きたのかを。"
+
+msgid "That email address does not look right — without it I cannot answer you."
+msgstr "そのメールアドレスは正しくないようです — これがないと返信できません。"
+
+msgid "The AI translation could not run"
+msgstr "AI 翻訳を実行できませんでした"
+
+msgid "The support site refused the message. Please copy the report and write from the browser instead."
+msgstr "サポートサイトがメッセージを受け付けませんでした。レポートをコピーしてブラウザーから送ってください。"
+
+msgid "This is where my answer goes. It is used for nothing else."
+msgstr "私の返信はここに届きます。ほかの用途には使いません。"
+
+msgid "This site is not reachable from the internet — it looks like a local or staging install. To be sure a ticket is genuine, the support site has to call your site back once, and it cannot do that here. Copy the report and write from the support page instead."
+msgstr "このサイトはインターネットから到達できません — ローカルまたはステージング環境のようです。チケットが本物であることを確かめるため、サポートサイトはあなたのサイトへ一度だけ折り返し接続する必要がありますが、ここではそれができません。レポートをコピーして、サポートページから送ってください。"
+
+msgid "To be sure a ticket really comes from a WordPress site and not from a spam robot, the support site calls your site back once. This install is local or private, so it cannot be reached from the outside. Copy the report above and write from the support page — it gets to the same place."
+msgstr "チケットがスパムロボットではなく本当に WordPress サイトから来たことを確かめるため、サポートサイトはあなたのサイトへ一度だけ折り返し接続します。このインストールはローカルまたは非公開なので、外部から到達できません。上のレポートをコピーして、サポートページから送ってください — 届く先は同じです。"
+
+msgid "Translate all %d missing with AI"
+msgstr "未翻訳の %d 件をすべて AI で翻訳"
+
+msgid "Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time."
+msgstr "手作業で翻訳するか、翻訳ページから Chrome と Edge にサイト全体を無料で翻訳させることもできます — テキストがあなたのパソコンから出ることはありません。キーは後からいつでも追加できます。"
+
+msgid "Translate only this page with AI"
+msgstr "このページだけを AI で翻訳"
+
+msgid "What happened"
+msgstr "何が起きたか"
+
+msgid "What you were doing, what you expected, and what happened instead."
+msgstr "何をしていて、何を期待し、代わりに何が起きたのか。"
+
+msgid "Write a little more about what happened."
+msgstr "何が起きたのかをもう少し詳しく書いてください。"
+
+msgid "You just sent one. Give it a few minutes before sending another — I read them all."
+msgstr "たった今ひとつ送信しました。次を送るまで数分待ってください — すべて読んでいます。"
+
+msgid "Your email"
+msgstr "あなたのメールアドレス"
+
+msgid "Your name"
+msgstr "あなたのお名前"
+
+msgid "or translate in this browser, free and without a key"
+msgstr "またはこのブラウザーで翻訳（無料・キー不要）"
+
+msgid "the 1-minute setup"
+msgstr "1 分でできる初期設定"

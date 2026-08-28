@@ -1271,3 +1271,67 @@ th.trr-sortable:hover {
 .trr-gt .dashicons { font-size: 16px; width: 16px; height: 16px; }
 .trr-esavebar { position: sticky; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid #dcdcde; padding: 12px 0; margin-top: 10px; box-shadow: 0 -2px 6px rgba(0,0,0,.06); }
 textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overflow: hidden; min-height: 36px; line-height: 1.5; font: inherit; padding: 6px 8px; display: block; }
+
+/* Le tre strade per tradurre, in fila: scansione, AI su tutto, browser.
+   Prima erano sparse su due pagine diverse e non si capiva che fossero
+   alternative fra loro. */
+.trr-actionbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0 14px;
+	padding: 10px 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.trr-actionbar-sep {
+	width: 1px;
+	height: 24px;
+	background: #dcdcde;
+	margin: 0 4px;
+}
+
+.trr-actionbar .description {
+	margin: 0;
+}
+
+/* Su schermi stretti il separatore verticale non ha senso: va a capo tutto. */
+@media screen and (max-width: 782px) {
+	.trr-actionbar-sep {
+		display: none;
+	}
+}
+
+.trr-rowactions {
+	white-space: nowrap;
+}
+
+.trr-rowactions .button + .button {
+	margin-left: 4px;
+}
+
+/* WordPress dà a .button un display:inline-block, e una regola d'autore batte
+   l'[hidden] del browser: i pulsanti nascosti via JS restavano quindi a video.
+   Nella procedura guidata si vedevano "← Back" e "Finish & start translating"
+   già al primo passo, accanto a "Next →" — tre pulsanti, due dei quali
+   primari, sulla primissima schermata che uno incontra. */
+.trrocket-wrap [hidden] {
+	display: none !important;
+}
+
+/* Il campo trappola per i robot: fuori dallo schermo, non display:none —
+   qualche robot salta apposta quello che è dichiarato nascosto. */
+.trr-hp {
+	position: absolute;
+	left: -9999px;
+	top: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.trr-tk-ok  { color: #0a7c42; font-weight: 600; }
+.trr-tk-bad { color: #b32d2e; font-weight: 600; }

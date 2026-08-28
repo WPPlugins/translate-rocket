@@ -10,6 +10,37 @@
 	if ( ! VE.editable ) {
 		return;
 	}
+
+	/**
+	 * The toolbar panels (visibility, SEO, whole-page) all drop from the same
+	 * bar and overlap. Opening one has to close the others.
+	 *
+	 * Leaving it to the "click outside" handler did not work: every button
+	 * calls stopPropagation(), so the document listener never ran and the panel
+	 * you left open stayed on top of the one you just asked for.
+	 */
+	var PANNELLI = [
+		[ 'trrocket-ve-vispanel', 'trrocket-ve-visbtn' ],
+		[ 'trrocket-ve-seopanel', 'trrocket-ve-seobtn' ],
+		[ 'trrocket-ve-bulkpanel', 'trrocket-ve-bulkbtn' ]
+	];
+	function chiudiAltriPannelli( tranne ) {
+		PANNELLI.forEach( function ( coppia ) {
+			if ( coppia[ 0 ] === tranne ) {
+				return;
+			}
+			var pan = document.getElementById( coppia[ 0 ] );
+			if ( ! pan || pan.hidden ) {
+				return;
+			}
+			pan.hidden = true;
+			var b = document.querySelector( '.' + coppia[ 1 ] );
+			if ( b ) {
+				b.classList.remove( 'is-open' );
+				b.setAttribute( 'aria-expanded', 'false' );
+			}
+		} );
+	}
 	var pop = null, activeEl = null;
 	var onlyTodo = false; // When true, Next/Prev only stop on untranslated texts.
 	var blockMode = 'markers'; // Block-editor view: 'markers' ([1][2]) or 'html' (raw tags). Sticks across popups.
@@ -1242,6 +1273,7 @@
 		btn.addEventListener( 'click', function ( e ) {
 			e.preventDefault();
 			e.stopPropagation();
+			chiudiAltriPannelli( 'trrocket-ve-vispanel' );
 			panel.hidden = ! panel.hidden;
 			btn.classList.toggle( 'is-open', ! panel.hidden );
 			btn.setAttribute( 'aria-expanded', panel.hidden ? 'false' : 'true' );
@@ -1305,6 +1337,7 @@
 		btn.addEventListener( 'click', function ( e ) {
 			e.preventDefault();
 			e.stopPropagation();
+			chiudiAltriPannelli( 'trrocket-ve-seopanel' );
 			panel.hidden = ! panel.hidden;
 			btn.classList.toggle( 'is-open', ! panel.hidden );
 			btn.setAttribute( 'aria-expanded', panel.hidden ? 'false' : 'true' );
@@ -1573,6 +1606,7 @@
 
 		btn.addEventListener( 'click', function ( e ) {
 			e.preventDefault(); e.stopPropagation();
+			chiudiAltriPannelli( 'trrocket-ve-bulkpanel' );
 			panel.hidden = ! panel.hidden;
 			btn.classList.toggle( 'is-open', ! panel.hidden );
 			btn.setAttribute( 'aria-expanded', panel.hidden ? 'false' : 'true' );

@@ -72,7 +72,7 @@ class BrowserEngine {
 			array(
 				'items'   => $pending['items'],
 				'reused'  => (int) $pending['reused'],
-				'missing' => (int) Strings::language_stats( $lang )['missing'],
+				'missing' => Strings::untranslated_count( $lang ),
 			)
 		);
 	}
@@ -116,7 +116,7 @@ class BrowserEngine {
 			array(
 				'saved'   => (int) $res['saved'],
 				'skipped' => (int) $res['skipped'],
-				'missing' => (int) Strings::language_stats( $lang )['missing'],
+				'missing' => Strings::untranslated_count( $lang ),
 			)
 		);
 	}

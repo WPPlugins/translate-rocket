@@ -74,21 +74,17 @@ class PoweredBy {
 	}
 
 	/**
-	 * Small inline rocket logo (trusted static markup). A trimmed version of the
-	 * plugin icon: rocket body, window and gradient flame, sized for a text line.
+	 * The brand mark, from the icon the plugin already ships.
+	 *
+	 * It used to draw a trimmed navy rocket inline: recognisable to nobody, and
+	 * a different mark from the one on the plugin page and the site. This is the
+	 * real icon, so the badge finally looks like the product it points at.
 	 */
 	private static function logo(): string {
-		return '<svg width="15" height="17" viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg"'
-			. ' aria-hidden="true" focusable="false" style="flex:0 0 auto;">'
-			. '<defs><linearGradient id="trrPbFlame" gradientUnits="userSpaceOnUse" x1="100" y1="114" x2="100" y2="218">'
-			. '<stop offset="0" stop-color="#ec4899"/><stop offset="0.4" stop-color="#8b5cf6"/>'
-			. '<stop offset="0.72" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/>'
-			. '</linearGradient></defs>'
-			. '<path d="M67 116 L43 158 L67 144 Z" fill="url(#trrPbFlame)"/>'
-			. '<path d="M133 116 L157 158 L133 144 Z" fill="url(#trrPbFlame)"/>'
-			. '<path d="M82 154 C80 174 87 192 100 216 C113 192 120 174 118 154 C109 160 91 160 82 154 Z" fill="url(#trrPbFlame)"/>'
-			. '<path d="M100 24 C119 44 133 74 133 104 L133 138 C133 147 126 154 117 154 L83 154 C74 154 67 147 67 138 L67 104 C67 74 81 44 100 24 Z" fill="#1e1b4b"/>'
-			. '<circle cx="100" cy="72" r="27" fill="#ffffff"/>'
-			. '</svg>';
+		return sprintf(
+			'<img src="%s" width="16" height="16" alt="" loading="lazy" decoding="async"'
+			. ' style="border-radius:4px;display:block;flex:0 0 auto;" />',
+			esc_url( TRROCKET_URL . 'assets/img/icon.svg' )
+		);
 	}
 }

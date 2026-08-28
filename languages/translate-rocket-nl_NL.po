@@ -2063,3 +2063,141 @@ msgstr "Vertalen zonder API-sleutel"
 
 msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
 msgstr "Je browser heeft geen eigen vertaler — Chrome en Edge op een computer wel. Zonder sleutel kan het toch: kopieer de ontbrekende teksten eruit, haal ze door een vertaler naar keuze en plak het resultaat terug."
+
+msgid "Ask for help"
+msgstr "Om hulp vragen"
+
+msgid "Attach the report above (recommended — it usually saves a round of questions)"
+msgstr "Het rapport hierboven meesturen (aanbevolen — dat scheelt meestal een ronde vragen)"
+
+msgid "Check your provider and key"
+msgstr "Controleer de aanbieder en de sleutel"
+
+msgid "Copied — now paste it into your message."
+msgstr "Gekopieerd — plak het nu in je bericht."
+
+msgid "Copy the report"
+msgstr "Rapport kopiëren"
+
+msgid "Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys."
+msgstr "Kopieer het rapport hieronder en plak het in je bericht: het vertelt op welke versies je zit en wat deze controles hebben gevonden. Er wordt uit zichzelf niets ergens naartoe gestuurd — jij kopieert het, jij bepaalt waar het heen gaat. Je API-sleutels staan er nooit in."
+
+msgid "Could not reach the support site from here. Your host may be blocking outgoing requests — you can still copy the report and write from the browser."
+msgstr "De ondersteuningssite was van hieruit niet bereikbaar. Je hostingpartij blokkeert misschien uitgaande verzoeken — je kunt het rapport nog altijd kopiëren en vanuit de browser schrijven."
+
+msgid "DeepL refused with \"quota exceeded\", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account."
+msgstr "DeepL antwoordde met \"quota overschreden\", maar je account meldt nog steeds %1$s van %2$s tekens gebruikt. Die combinatie betekent dat de sleutel geblokkeerd is en niet het tegoed: DeepL doet dat wanneer het account geen geverifieerde betaalmethode heeft. Controleer je account op deepl.com/account."
+
+msgid "DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle."
+msgstr "DeepL: het aantal tekens voor deze maand is op. Het gaat weer op nul aan het begin van je DeepL-factuurperiode."
+
+msgid "Everything is translated"
+msgstr "Alles is vertaald"
+
+msgid "Give it a subject first."
+msgstr "Geef het eerst een onderwerp."
+
+msgid "Give the message a subject, even a short one."
+msgstr "Geef het bericht een onderwerp, ook al is het kort."
+
+msgid "I need an email address to answer you."
+msgstr "Ik heb een e-mailadres nodig om je te antwoorden."
+
+msgid "In a few words, what is wrong?"
+msgstr "Wat gaat er mis, in een paar woorden?"
+
+msgid "It did not go through."
+msgstr "Het is niet doorgekomen."
+
+msgid "Leave this field empty"
+msgstr "Laat dit veld leeg"
+
+msgid "Needs an API key — set one up in %s, or use your browser below (free)."
+msgstr "Vraagt om een API-sleutel — stel er een in bij %s, of gebruik hieronder je browser (gratis)."
+
+msgid "No API key for now"
+msgstr "Voorlopig geen API-sleutel"
+
+msgid "Open a topic on WordPress.org"
+msgstr "Een onderwerp openen op WordPress.org"
+
+msgid "Or open the support site"
+msgstr "Of de ondersteuningssite openen"
+
+msgid "Or write to me from here. Nothing leaves your site until you press Send, and what gets sent is exactly what you can read on this page — no keys, no page content, no visitor data."
+msgstr "Of schrijf me van hieruit. Er verlaat niets je site tot je op Versturen drukt, en wat er weggaat is precies wat je op deze pagina kunt lezen — geen sleutels, geen pagina-inhoud, geen bezoekersgegevens."
+
+msgid "Send to TranslateRocket support"
+msgstr "Naar de ondersteuning van TranslateRocket sturen"
+
+msgid "Sending from here is not available on this install."
+msgstr "Versturen vanaf hier is op deze installatie niet beschikbaar."
+
+msgid "Sending…"
+msgstr "Bezig met versturen…"
+
+msgid "Sent — your ticket is #%d. My answer arrives by email."
+msgstr "Verstuurd — je ticket is nr. %d. Mijn antwoord komt per e-mail."
+
+msgid "Start with %s — pick your languages and you are translating."
+msgstr "Begin met %s — kies je talen en je bent al aan het vertalen."
+
+msgid "Subject"
+msgstr "Onderwerp"
+
+msgid "Technical report"
+msgstr "Technisch rapport"
+
+msgid "Tell me a little more — what you did, and what happened instead."
+msgstr "Vertel me wat meer — wat je deed, en wat er in plaats daarvan gebeurde."
+
+msgid "That email address does not look right — without it I cannot answer you."
+msgstr "Dat e-mailadres ziet er niet goed uit — zonder dat kan ik je niet antwoorden."
+
+msgid "The AI translation could not run"
+msgstr "De AI-vertaling kon niet draaien"
+
+msgid "The support site refused the message. Please copy the report and write from the browser instead."
+msgstr "De ondersteuningssite heeft het bericht geweigerd. Kopieer het rapport en schrijf vanuit de browser."
+
+msgid "This is where my answer goes. It is used for nothing else."
+msgstr "Hier komt mijn antwoord terecht. Voor iets anders wordt het niet gebruikt."
+
+msgid "This site is not reachable from the internet — it looks like a local or staging install. To be sure a ticket is genuine, the support site has to call your site back once, and it cannot do that here. Copy the report and write from the support page instead."
+msgstr "Deze site is niet bereikbaar vanaf het internet — het lijkt op een lokale of test-installatie. Om zeker te weten dat een ticket echt is, moet de ondersteuningssite je site één keer terugbellen, en dat kan hier niet. Kopieer het rapport en schrijf via de ondersteuningspagina."
+
+msgid "To be sure a ticket really comes from a WordPress site and not from a spam robot, the support site calls your site back once. This install is local or private, so it cannot be reached from the outside. Copy the report above and write from the support page — it gets to the same place."
+msgstr "Om zeker te weten dat een ticket echt van een WordPress-site komt en niet van een spamrobot, belt de ondersteuningssite je site één keer terug. Deze installatie is lokaal of privé en dus van buitenaf niet bereikbaar. Kopieer het rapport hierboven en schrijf via de ondersteuningspagina — het komt op dezelfde plek terecht."
+
+msgid "Translate all %d missing with AI"
+msgstr "Alle %d ontbrekende met AI vertalen"
+
+msgid "Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time."
+msgstr "Vertaal met de hand, of laat Chrome en Edge de hele site gratis vertalen vanaf de pagina Vertalingen — de tekst verlaat je computer nooit. Je kunt later altijd nog een sleutel toevoegen."
+
+msgid "Translate only this page with AI"
+msgstr "Alleen deze pagina met AI vertalen"
+
+msgid "What happened"
+msgstr "Wat er gebeurde"
+
+msgid "What you were doing, what you expected, and what happened instead."
+msgstr "Wat je aan het doen was, wat je verwachtte, en wat er in plaats daarvan gebeurde."
+
+msgid "Write a little more about what happened."
+msgstr "Schrijf wat meer over wat er gebeurd is."
+
+msgid "You just sent one. Give it a few minutes before sending another — I read them all."
+msgstr "Je hebt er net een gestuurd. Wacht een paar minuten voor de volgende — ik lees ze allemaal."
+
+msgid "Your email"
+msgstr "Je e-mailadres"
+
+msgid "Your name"
+msgstr "Je naam"
+
+msgid "or translate in this browser, free and without a key"
+msgstr "of vertaal in deze browser, gratis en zonder sleutel"
+
+msgid "the 1-minute setup"
+msgstr "de instelling van één minuut"

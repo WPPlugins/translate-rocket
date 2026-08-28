@@ -1890,7 +1890,7 @@ class Admin {
 		if ( isset( $_GET['aidone'] ) ) {
 			$n = (int) $_GET['aidone'];
 			if ( $n < 0 ) {
-				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'AI translation failed — check the AI provider and key, or the daily limit.', 'translate-rocket' ) . '</p></div>';
+				self::avviso_ai_fallita( '' );
 			} else {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html(
 					sprintf(
@@ -1950,7 +1950,10 @@ class Admin {
 		);
 
 		// Bulk AI for the missing strings of this language.
-		$miss_total = (int) Strings::language_stats( $lang )['missing'];
+		// Non language_stats(): quello conta le righe gia' presenti nella tabella
+		// delle traduzioni e ignora le stringhe mai accodate per questa lingua,
+		// quindi il totale usciva corto.
+		$miss_total = Strings::untranslated_count( $lang );
 		echo '<p style="margin:8px 0">';
 		if ( null !== \TranslateRocket\Providers\Registry::active() ) {
 			printf(
@@ -2217,6 +2220,38 @@ JS;
 			)
 		);
 		exit;
+	}
+
+	/**
+	 * The "it did not work" box, when AI translation fails.
+	 *
+	 * It used to be a bare one-line WordPress notice with the raw provider
+	 * message: easy to miss entirely, and it never said what to do next. This
+	 * says what happened, why, and offers the way out that costs nothing.
+	 *
+	 * @param string $errore The provider's own message.
+	 */
+	public static function avviso_ai_fallita( string $errore ): void {
+		$memoria = admin_url( 'admin.php?page=translate-rocket-memory' );
+		$ai      = admin_url( 'admin.php?page=translate-rocket-ai' );
+		?>
+		<div class="notice notice-error" style="display:flex;gap:13px;align-items:flex-start;padding:14px 16px;border-left-width:4px">
+			<span aria-hidden="true" style="font-size:22px;line-height:1.1">&#9888;&#65039;</span>
+			<div>
+				<p style="margin:0 0 6px;font-weight:600;font-size:14px">
+					<?php esc_html_e( 'The AI translation could not run', 'translate-rocket' ); ?>
+				</p>
+				<?php if ( '' !== trim( $errore ) ) : ?>
+					<p style="margin:0 0 9px;color:#50575e"><?php echo esc_html( $errore ); ?></p>
+				<?php endif; ?>
+				<p style="margin:0">
+					<a href="<?php echo esc_url( $ai ); ?>"><?php esc_html_e( 'Check your provider and key', 'translate-rocket' ); ?></a>
+					<span style="color:#c3c4c7"> &nbsp;&middot;&nbsp; </span>
+					<a href="<?php echo esc_url( $memoria ); ?>"><?php esc_html_e( 'or translate in this browser, free and without a key', 'translate-rocket' ); ?></a>
+				</p>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**
@@ -3193,10 +3228,174 @@ JS
 					</form>
 				<?php endif; ?>
 			</div>
+
+			<div class="trrocket-card">
+				<h2><?php esc_html_e( 'Ask for help', 'translate-rocket' ); ?></h2>
+				<p class="description" style="margin-bottom:10px">
+					<?php esc_html_e( 'Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys.', 'translate-rocket' ); ?>
+				</p>
+				<textarea id="trr-diag-report" readonly rows="9" class="large-text code" style="font-size:12px;line-height:1.5"><?php echo esc_textarea( self::rapporto_supporto( $checks ) ); ?></textarea>
+				<p style="margin-top:10px">
+					<button type="button" class="button button-primary" id="trr-diag-copy"><?php esc_html_e( 'Copy the report', 'translate-rocket' ); ?></button>
+					<span id="trr-diag-copied" class="description" style="margin-left:8px" aria-live="polite"></span>
+				</p>
+				<p style="margin:12px 0 0">
+					<a class="button" href="https://wordpress.org/support/plugin/translate-rocket/" target="_blank" rel="noopener">
+						<?php esc_html_e( 'Open a topic on WordPress.org', 'translate-rocket' ); ?> &#8599;
+					</a>
+					<a class="button" href="https://translaterocket.com/support/" target="_blank" rel="noopener" style="margin-left:6px">
+						<?php esc_html_e( 'Or open the support site', 'translate-rocket' ); ?> &#8599;
+					</a>
+				</p>
+				<hr style="margin:20px 0;border:0;border-top:1px solid #e0e0e6">
+				<?php \TranslateRocket\Admin\Ticket::render_form( self::rapporto_supporto( $checks ) ); ?>
+			</div>
 		</div>
 		<?php
-		$diag_data = 'window.TRRocketDiag=' . wp_json_encode( array( 'testing' => __( 'Testing…', 'translate-rocket' ) ) ) . ';';
-		wp_add_inline_script( 'trrocket-admin-info', $diag_data . self::diagnostics_js() );
+		$diag_data = 'window.TRRocketDiag=' . wp_json_encode( array(
+			'testing' => __( 'Testing…', 'translate-rocket' ),
+			'copied'  => __( 'Copied — now paste it into your message.', 'translate-rocket' ),
+		) ) . ';';
+		wp_add_inline_script( 'trrocket-admin-info', $diag_data . self::diagnostics_js() . self::ticket_js() );
+	}
+
+	/**
+	 * A plain-text report to paste into a support message.
+	 *
+	 * Deliberately built here and shown in full rather than posted anywhere:
+	 * the person sees exactly what they are sharing before they share it. API
+	 * keys are never included — only whether one is present.
+	 *
+	 * @param array<int,array<int,string>> $checks The system checks already computed.
+	 */
+	private static function rapporto_supporto( array $checks ): string {
+		global $wp_version, $wpdb;
+		$s = Settings::get();
+
+		$r   = array();
+		$r[] = '--- TranslateRocket support report ---';
+		$r[] = 'Plugin: ' . TRROCKET_VERSION;
+		$r[] = 'WordPress: ' . $wp_version . ' | PHP: ' . PHP_VERSION . ' | MySQL: ' . $wpdb->db_version();
+		$tema = wp_get_theme();
+		$r[] = 'Theme: ' . $tema->get( 'Name' ) . ' ' . $tema->get( 'Version' );
+		$r[] = 'Multisite: ' . ( is_multisite() ? 'yes' : 'no' ) . ' | HTTPS: ' . ( is_ssl() ? 'yes' : 'no' );
+		$r[] = 'Permalinks: ' . ( get_option( 'permalink_structure' ) ? 'pretty' : 'PLAIN (language URLs need pretty permalinks)' );
+		$r[] = '';
+		$r[] = 'Source language: ' . (string) ( $s['source_language'] ?? '?' );
+		$r[] = 'Target languages: ' . ( implode( ', ', (array) ( $s['target_languages'] ?? array() ) ) ?: '(none)' );
+		$r[] = '';
+		$r[] = 'Providers (keys are never included):';
+		foreach ( (array) ( $s['providers'] ?? array() ) as $id => $cfg ) {
+			$r[] = '  ' . $id . ': ' . ( '' !== (string) ( $cfg['api_key'] ?? '' ) ? 'key present' : 'no key' );
+		}
+		$attivo = Registry::active();
+		$r[] = '  active: ' . ( $attivo ? $attivo->id() : 'none configured' );
+		$r[] = '';
+		$r[] = 'Checks:';
+		foreach ( $checks as $c ) {
+			$r[] = '  [' . strtoupper( (string) $c[0] ) . '] ' . (string) $c[1] . ' — ' . (string) $c[2];
+		}
+
+		// Logger::all() torna tutto: per il rapporto bastano le ultime voci.
+		$righe = array_slice( (array) \TranslateRocket\Logger::all(), 0, 8 );
+		if ( ! empty( $righe ) ) {
+			$r[] = '';
+			$r[] = 'Recent log:';
+			foreach ( (array) $righe as $l ) {
+				if ( ! is_array( $l ) ) {
+					continue;
+				}
+				$r[] = sprintf(
+					'  %s [%s/%s] %s',
+					gmdate( 'Y-m-d H:i', (int) ( $l['t'] ?? 0 ) ),
+					(string) ( $l['level'] ?? '?' ),
+					(string) ( $l['ctx'] ?? '' ),
+					(string) ( $l['msg'] ?? '' )
+				);
+			}
+		}
+		$r[] = '--- end of report ---';
+
+		$testo = implode( "
+", $r );
+
+		// Rete di sicurezza: nel registro finiscono i corpi di errore grezzi dei
+		// provider, e l'interfaccia promette che le chiavi non ci sono. Quindi
+		// tolgo le chiavi vere e qualunque cosa somigli a una.
+		foreach ( (array) ( $s['providers'] ?? array() ) as $cfg ) {
+			$k = (string) ( $cfg['api_key'] ?? '' );
+			if ( strlen( $k ) > 7 ) {
+				$testo = str_replace( $k, '[key removed]', $testo );
+			}
+		}
+		$testo = (string) preg_replace( '/(sk|rk|xai|gsk)-[A-Za-z0-9_\-]{12,}/', '[key removed]', $testo );
+		$testo = (string) preg_replace( '/AIza[A-Za-z0-9_\-]{20,}/', '[key removed]', $testo );
+		$testo = (string) preg_replace( '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:fx/i', '[key removed]', $testo );
+
+		return $testo;
+	}
+
+	/**
+	 * Behaviour for the "open a ticket" form. Config from window.TRRocketTicket.
+	 */
+	private static function ticket_js(): string {
+		return <<<'JS'
+( function () {
+	var C = window.TRRocketTicket;
+	var invia = document.getElementById( 'trr-tk-send' );
+	if ( ! C || ! invia ) { return; }
+
+	var nome    = document.getElementById( 'trr-tk-name' );
+	var email   = document.getElementById( 'trr-tk-email' );
+	var oggetto = document.getElementById( 'trr-tk-subject' );
+	var testo   = document.getElementById( 'trr-tk-message' );
+	var allega  = document.getElementById( 'trr-tk-report' );
+	var fonte   = document.getElementById( 'trr-tk-report-src' );
+	var trappola = document.getElementById( 'trr-tk-hp' );
+	var stato   = document.getElementById( 'trr-tk-status' );
+
+	function di( t, classe ) {
+		stato.textContent = t;
+		stato.className = 'description trr-tk-' + ( classe || 'info' );
+	}
+
+	invia.addEventListener( 'click', function () {
+		// I robot riempiono tutto, compreso il campo che nessuno vede.
+		if ( trappola && trappola.value ) { return; }
+
+		if ( ! email.value || email.value.indexOf( '@' ) === -1 ) { di( C.i18n.noemail, 'bad' ); email.focus(); return; }
+		if ( oggetto.value.trim().length < 3 ) { di( C.i18n.nosubj, 'bad' ); oggetto.focus(); return; }
+		if ( testo.value.trim().length < 20 ) { di( C.i18n.nomsg, 'bad' ); testo.focus(); return; }
+
+		invia.disabled = true;
+		di( C.i18n.sending );
+
+		var body = new FormData();
+		body.append( 'action', 'trrocket_ticket' );
+		body.append( 'nonce', C.nonce );
+		body.append( 'name', nome ? nome.value : '' );
+		body.append( 'email', email.value );
+		body.append( 'subject', oggetto.value );
+		body.append( 'message', testo.value );
+		body.append( 'report', ( allega && allega.checked && fonte ) ? fonte.value : '' );
+
+		fetch( C.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) {
+				invia.disabled = false;
+				if ( j && j.success ) {
+					di( String( C.i18n.done ).replace( '%d', j.data.ticket ), 'ok' );
+					testo.value = '';
+					oggetto.value = '';
+					return;
+				}
+				var m = ( j && j.data && j.data.message ) || C.i18n.failed;
+				di( m, 'bad' );
+			} )
+			.catch( function () { invia.disabled = false; di( C.i18n.failed, 'bad' ); } );
+	} );
+}() );
+JS;
 	}
 
 	/**
@@ -3205,6 +3404,28 @@ JS
 	 */
 	private static function diagnostics_js(): string {
 		return <<<'JS'
+/* Copia del rapporto: sta in un blocco suo perche' il codice delle prove piu'
+   sotto esce subito se non ci sono provider configurati, e il rapporto deve
+   restare copiabile comunque. */
+( function () {
+	var bottone = document.getElementById( 'trr-diag-copy' );
+	var campo = document.getElementById( 'trr-diag-report' );
+	var esito = document.getElementById( 'trr-diag-copied' );
+	if ( ! bottone || ! campo ) { return; }
+	bottone.addEventListener( 'click', function () {
+		var fatto = function () {
+			if ( esito ) { esito.textContent = ( window.TRRocketDiag && window.TRRocketDiag.copied ) || 'Copied'; }
+		};
+		if ( navigator.clipboard && navigator.clipboard.writeText ) {
+			navigator.clipboard.writeText( campo.value ).then( fatto, function () {
+				campo.select(); document.execCommand( 'copy' ); fatto();
+			} );
+		} else {
+			campo.select(); document.execCommand( 'copy' ); fatto();
+		}
+	} );
+}() );
+
 ( function () {
 	var wrap = document.querySelector( '.trr-diag-tests' );
 	if ( ! wrap ) { return; }
@@ -3393,7 +3614,7 @@ JS;
 					</div>
 					<label class="trr-wiz-radio">
 						<input type="radio" name="trr_method" value="manual" checked />
-						<span><strong><?php esc_html_e( 'Translate manually', 'translate-rocket' ); ?></strong><br><?php esc_html_e( 'Type translations yourself, or use the free one-click Google links. No key needed.', 'translate-rocket' ); ?></span>
+						<span><strong><?php esc_html_e( 'No API key for now', 'translate-rocket' ); ?></strong><br><?php esc_html_e( 'Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time.', 'translate-rocket' ); ?></span>
 					</label>
 				</section>
 
@@ -3833,7 +4054,7 @@ JS;
 						(int) $ai_notice['count']
 					) . '</p></div>';
 			} else {
-				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( (string) $ai_notice['error'] ) . '</p></div>';
+				self::avviso_ai_fallita( (string) $ai_notice['error'] );
 			}
 		}
 
@@ -3936,12 +4157,63 @@ JS;
 			\TranslateRocket\Kses::html_rules()
 		);
 		?>
-		<div class="trr-scanbar" style="margin:6px 0 18px">
+		<?php
+		// Le tre strade per tradurre, una accanto all'altra: a mano (il pulsante
+		// "Translate" di ogni riga), tutto in una volta con l'AI, oppure con il
+		// traduttore del browser, che non chiede nessuna chiave.
+		$miss_lingua = Strings::untranslated_count( $lang );
+		$fornitore   = Registry::active();
+		?>
+		<div class="trr-actionbar">
 			<button type="button" class="button button-secondary" id="trr-scan-btn">&#128269; <?php esc_html_e( 'Scan site for text', 'translate-rocket' ); ?></button>
 			<?php $this->info( __( 'Automatically visits every published page to detect translatable text — no need to open them one by one.', 'translate-rocket' ) ); ?>
-			<span id="trr-scan-label" class="description" style="margin-left:8px"></span>
-			<div id="trr-scan-prog" class="trr-prog" style="display:none;max-width:360px;margin-top:8px"><div class="trr-prog-bar"><div class="trr-prog-fill" id="trr-scan-fill" style="width:0;background:#4f46e5"></div></div></div>
+
+			<span class="trr-actionbar-sep" aria-hidden="true"></span>
+
+			<form method="post" action="" style="margin:0;display:inline">
+				<?php wp_nonce_field( 'trrocket_auto_translate', 'trrocket_auto_nonce' ); ?>
+				<input type="hidden" name="lang" value="<?php echo esc_attr( $lang ); ?>" />
+				<input type="hidden" name="loc" value="" />
+				<button type="submit" class="button button-primary" <?php disabled( null === $fornitore || 0 === $miss_lingua ); ?>>
+					&#10024;
+					<?php
+					if ( $miss_lingua > 0 ) {
+						printf(
+							/* translators: %d: number of strings still missing. */
+							esc_html__( 'Translate all %d missing with AI', 'translate-rocket' ),
+							(int) $miss_lingua
+						);
+					} else {
+						esc_html_e( 'Everything is translated', 'translate-rocket' );
+					}
+					?>
+				</button>
+			</form>
+			<?php if ( null === $fornitore ) : ?>
+				<span class="description">
+					<?php
+					printf(
+						/* translators: %s: link to the AI settings page. */
+						wp_kses( __( 'Needs an API key — set one up in %s, or use your browser below (free).', 'translate-rocket' ), array( 'a' => array( 'href' => array() ) ) ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=translate-rocket-ai' ) ) . '">' . esc_html__( 'AI Translation', 'translate-rocket' ) . '</a>'
+					);
+					?>
+				</span>
+			<?php endif; ?>
+
+			<span id="trr-scan-label" class="description"></span>
 		</div>
+		<div id="trr-scan-prog" class="trr-prog" style="display:none;max-width:360px;margin:0 0 12px"><div class="trr-prog-bar"><div class="trr-prog-fill" id="trr-scan-fill" style="width:0;background:#4f46e5"></div></div></div>
+		<?php
+		// Si mostra da solo se il browser sa davvero farlo: la risposta esiste
+		// solo a video, non qui.
+		\TranslateRocket\Admin\BrowserEngine::render_panel(
+			$lang,
+			\TranslateRocket\Plugin::instance()->router()->default_language(),
+			$miss_lingua,
+			null === $fornitore
+		);
+		?>
 		<?php
 
 		if ( empty( $pages ) ) {
@@ -3964,6 +4236,10 @@ JS;
 				?>
 			</span>
 		</div>
+		<form id="trr-ai-onepage" method="post" action="" style="display:none">
+			<?php wp_nonce_field( 'trrocket_auto_translate', 'trrocket_auto_nonce' ); ?>
+			<input type="hidden" name="lang" value="<?php echo esc_attr( $lang ); ?>" />
+		</form>
 		<table class="widefat striped" id="trr-ptable">
 			<thead>
 				<tr>
@@ -3999,7 +4275,15 @@ JS;
 						<td><?php echo (int) $translated; ?></td>
 						<td><strong><?php echo (int) $missing; ?></strong></td>
 						<td><?php echo wp_kses( $this->progress_bar( $translated, $total ) , \TranslateRocket\Kses::html_rules() ); ?></td>
-						<td><a class="button button-small" href="<?php echo esc_url( $this->editor_url( $lang, $page->url_hash ) ); ?>"><?php esc_html_e( 'Translate', 'translate-rocket' ); ?></a></td>
+						<td class="trr-rowactions">
+							<a class="button button-small" href="<?php echo esc_url( $this->editor_url( $lang, $page->url_hash ) ); ?>"><?php esc_html_e( 'Translate', 'translate-rocket' ); ?></a>
+							<?php if ( null !== $fornitore && $missing > 0 ) : ?>
+								<?php // Il valore del pulsante e' il "loc" che finisce nel POST: un solo modulo per tutta la tabella invece di uno per riga. ?>
+								<button type="submit" form="trr-ai-onepage" class="button button-small" name="loc"
+									value="<?php echo esc_attr( $page->url_hash ); ?>"
+									title="<?php esc_attr_e( 'Translate only this page with AI', 'translate-rocket' ); ?>">&#10024; <?php esc_html_e( 'AI', 'translate-rocket' ); ?></button>
+							<?php endif; ?>
+						</td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

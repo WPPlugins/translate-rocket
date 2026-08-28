@@ -2067,3 +2067,141 @@ msgstr "Traduzir sem chave de API"
 
 msgid "Your browser has no translator of its own — Chrome and Edge on a computer do. You can still work without a key: copy the missing strings out, run them through any translator you like, and paste the result back."
 msgstr "O seu navegador não tem um tradutor próprio — o Chrome e o Edge no computador têm. Você ainda pode trabalhar sem chave: copie os textos que faltam, passe por qualquer tradutor que preferir e cole o resultado de volta."
+
+msgid "Ask for help"
+msgstr "Pedir ajuda"
+
+msgid "Attach the report above (recommended — it usually saves a round of questions)"
+msgstr "Anexar o relatório acima (recomendado — costuma poupar uma rodada de perguntas)"
+
+msgid "Check your provider and key"
+msgstr "Verifique o provedor e a chave"
+
+msgid "Copied — now paste it into your message."
+msgstr "Copiado — agora cole na sua mensagem."
+
+msgid "Copy the report"
+msgstr "Copiar o relatório"
+
+msgid "Copy the report below and paste it into your message: it says which versions you are on and what these checks found. Nothing is sent anywhere on its own — you copy it, you decide where it goes. It never contains your API keys."
+msgstr "Copie o relatório abaixo e cole na sua mensagem: ele diz em que versões você está e o que estas verificações encontraram. Nada é enviado a lugar nenhum sozinho — você copia, você decide para onde vai. Ele nunca contém as suas chaves de API."
+
+msgid "Could not reach the support site from here. Your host may be blocking outgoing requests — you can still copy the report and write from the browser."
+msgstr "Não foi possível alcançar o site de suporte daqui. A sua hospedagem pode estar bloqueando as requisições de saída — você ainda pode copiar o relatório e escrever pelo navegador."
+
+msgid "DeepL refused with \"quota exceeded\", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account."
+msgstr "O DeepL respondeu \"cota esgotada\", mas a sua conta ainda informa %1$s de %2$s caracteres usados. Essa combinação significa que a chave é que está bloqueada, não a cota: o DeepL faz isso quando a conta não tem um meio de pagamento verificado. Verifique a sua conta em deepl.com/account."
+
+msgid "DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle."
+msgstr "DeepL: os caracteres do mês acabaram. Eles voltam a zero no início do seu ciclo de cobrança do DeepL."
+
+msgid "Everything is translated"
+msgstr "Está tudo traduzido"
+
+msgid "Give it a subject first."
+msgstr "Primeiro escreva um assunto."
+
+msgid "Give the message a subject, even a short one."
+msgstr "Dê um assunto à mensagem, mesmo curto."
+
+msgid "I need an email address to answer you."
+msgstr "Preciso de um endereço de e-mail para responder a você."
+
+msgid "In a few words, what is wrong?"
+msgstr "Em poucas palavras, o que está errado?"
+
+msgid "It did not go through."
+msgstr "Não foi enviado."
+
+msgid "Leave this field empty"
+msgstr "Deixe este campo vazio"
+
+msgid "Needs an API key — set one up in %s, or use your browser below (free)."
+msgstr "Precisa de uma chave de API — configure uma em %s, ou use o seu navegador abaixo (grátis)."
+
+msgid "No API key for now"
+msgstr "Por enquanto sem chave de API"
+
+msgid "Open a topic on WordPress.org"
+msgstr "Abrir um tópico no WordPress.org"
+
+msgid "Or open the support site"
+msgstr "Ou abrir o site de suporte"
+
+msgid "Or write to me from here. Nothing leaves your site until you press Send, and what gets sent is exactly what you can read on this page — no keys, no page content, no visitor data."
+msgstr "Ou escreva para mim daqui. Nada sai do seu site até você apertar Enviar, e o que sai é exatamente o que você lê nesta página — sem chaves, sem conteúdo de páginas, sem dados de visitantes."
+
+msgid "Send to TranslateRocket support"
+msgstr "Enviar ao suporte do TranslateRocket"
+
+msgid "Sending from here is not available on this install."
+msgstr "O envio a partir daqui não está disponível nesta instalação."
+
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgid "Sent — your ticket is #%d. My answer arrives by email."
+msgstr "Enviado — o seu ticket é o nº %d. A minha resposta chega por e-mail."
+
+msgid "Start with %s — pick your languages and you are translating."
+msgstr "Comece por %s — escolha os seus idiomas e você já está traduzindo."
+
+msgid "Subject"
+msgstr "Assunto"
+
+msgid "Technical report"
+msgstr "Relatório técnico"
+
+msgid "Tell me a little more — what you did, and what happened instead."
+msgstr "Conte um pouco mais — o que você fez e o que aconteceu em vez disso."
+
+msgid "That email address does not look right — without it I cannot answer you."
+msgstr "Esse endereço de e-mail não parece certo — sem ele não consigo responder a você."
+
+msgid "The AI translation could not run"
+msgstr "A tradução por IA não conseguiu rodar"
+
+msgid "The support site refused the message. Please copy the report and write from the browser instead."
+msgstr "O site de suporte recusou a mensagem. Copie o relatório e escreva pelo navegador."
+
+msgid "This is where my answer goes. It is used for nothing else."
+msgstr "É para cá que vai a minha resposta. Não é usado para mais nada."
+
+msgid "This site is not reachable from the internet — it looks like a local or staging install. To be sure a ticket is genuine, the support site has to call your site back once, and it cannot do that here. Copy the report and write from the support page instead."
+msgstr "Este site não é alcançável pela internet — parece uma instalação local ou de teste. Para ter certeza de que um ticket é legítimo, o site de suporte precisa ligar de volta para o seu site uma vez, e aqui não consegue. Copie o relatório e escreva pela página de suporte."
+
+msgid "To be sure a ticket really comes from a WordPress site and not from a spam robot, the support site calls your site back once. This install is local or private, so it cannot be reached from the outside. Copy the report above and write from the support page — it gets to the same place."
+msgstr "Para ter certeza de que um ticket vem mesmo de um site WordPress e não de um robô de spam, o site de suporte liga de volta para o seu site uma vez. Esta instalação é local ou privada, então não pode ser alcançada de fora. Copie o relatório acima e escreva pela página de suporte — chega no mesmo lugar."
+
+msgid "Translate all %d missing with AI"
+msgstr "Traduzir com IA as %d que faltam"
+
+msgid "Translate by hand, or let Chrome and Edge translate the whole site for free from the Translations page — the text never leaves your computer. You can add a key later at any time."
+msgstr "Traduza à mão, ou deixe o Chrome e o Edge traduzirem o site inteiro de graça pela página Traduções — o texto nunca sai do seu computador. Você pode adicionar uma chave depois, quando quiser."
+
+msgid "Translate only this page with AI"
+msgstr "Traduzir só esta página com IA"
+
+msgid "What happened"
+msgstr "O que aconteceu"
+
+msgid "What you were doing, what you expected, and what happened instead."
+msgstr "O que você estava fazendo, o que esperava e o que aconteceu em vez disso."
+
+msgid "Write a little more about what happened."
+msgstr "Escreva um pouco mais sobre o que aconteceu."
+
+msgid "You just sent one. Give it a few minutes before sending another — I read them all."
+msgstr "Você acabou de enviar um. Espere alguns minutos antes do próximo — eu leio todos."
+
+msgid "Your email"
+msgstr "O seu e-mail"
+
+msgid "Your name"
+msgstr "O seu nome"
+
+msgid "or translate in this browser, free and without a key"
+msgstr "ou traduza neste navegador, de graça e sem chave"
+
+msgid "the 1-minute setup"
+msgstr "a configuração de um minuto"

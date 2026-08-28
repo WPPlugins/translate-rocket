@@ -85,6 +85,11 @@ final class Plugin {
 		// option compare, so it's safe to run on every request.
 		Database::maybe_upgrade();
 
+		// Sempre, non solo in bacheca: il modulo dei ticket risponde alla verifica
+		// del sito di supporto su una richiesta pubblica, e i suoi ganci wp_ajax_
+		// scattano comunque solo su admin-ajax.
+		( new \TranslateRocket\Admin\Ticket() )->register();
+
 		if ( is_admin() ) {
 			// Front-end-originated AJAX (e.g. WooCommerce cart fragments) runs through
 			// admin-ajax; switch its locale and translate Woo fragments so they come

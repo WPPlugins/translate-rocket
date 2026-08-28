@@ -52,11 +52,30 @@ class DeepLProvider extends AbstractProvider {
 			$query
 		);
 		if ( isset( $result['error'] ) ) {
-			// 456 is DeepL's dedicated "quota exceeded" status: surface it as a
-			// human sentence instead of a raw HTTP dump. The word "quota" also
+			// 456 is DeepL's "quota exceeded" status. It does NOT only mean the
+			// monthly characters are gone: on a free key with an unverified
+			// account DeepL answers 456 while /v2/usage still reports 0 of
+			// 1,000,000 used (seen in the wild). So the message names both
+			// causes instead of sending people to look at a counter that says
+			// zero. The word "quota" also
 			// tells the Translator to retire the provider for this run.
 			if ( false !== strpos( $result['error'], 'HTTP 456' ) ) {
-				return TranslationResult::fail( __( 'DeepL: monthly character quota exhausted — it resets at the start of your DeepL billing cycle.', 'translate-rocket' ) );
+				// Ask DeepL what the counter actually says and put it in the
+				// message. A 456 with "0 of 1,000,000 used" is not a spent
+				// allowance, and saying "quota exhausted" sends people to stare
+				// at a counter that reads zero.
+				$uso = self::usage( $this->api_key() );
+				if ( is_array( $uso ) && isset( $uso['count'], $uso['limit'] ) && (int) $uso['count'] < (int) $uso['limit'] ) {
+					return TranslationResult::fail(
+						sprintf(
+							/* translators: 1: characters used, 2: character limit. */
+							__( 'DeepL refused with "quota exceeded", but your account still reports %1$s of %2$s characters used. That combination means the key itself is blocked, not the allowance: DeepL does this when the account has no verified payment method. Check your account on deepl.com/account.', 'translate-rocket' ),
+							number_format_i18n( (int) $uso['count'] ),
+							number_format_i18n( (int) $uso['limit'] )
+						)
+					);
+				}
+				return TranslationResult::fail( __( 'DeepL: the monthly character allowance is used up. It resets at the start of your DeepL billing cycle.', 'translate-rocket' ) );
 			}
 			return TranslationResult::fail( 'DeepL: ' . $result['error'] );
 		}
