@@ -1481,8 +1481,15 @@
 		var autoBtns = '';
 		if ( VE.aiReady ) { autoBtns += '<button type="button" class="trrocket-ve-bulk-ai">' + esc( VE.i18n.bulkAi || 'Auto-translate with AI' ) + '</button>'; }
 		if ( VE.autoG ) { autoBtns += '<button type="button" class="trrocket-ve-bulk-gt">' + esc( VE.i18n.bulkGt || 'Auto-translate with Google' ) + '</button>'; }
-		var autoBlock = autoBtns ? ( '<div class="trrocket-ve-bulk-auto">' + autoBtns + '</div>' )
-			: ( '<p class="trrocket-ve-bulk-note">' + esc( VE.i18n.bulkNoProvider || '' ) + '</p>' );
+		// Il traduttore dentro Chrome ed Edge: se questo browser ce l'ha si sa solo
+		// qui, a video. Il pulsante nasce nascosto e si mostra da solo piu' sotto.
+		autoBtns += '<button type="button" class="trrocket-ve-bulk-br" hidden title="' + esc( VE.i18n.bulkBrowserTip || '' ) + '">'
+			+ esc( VE.i18n.bulkBrowser || 'Translate everything in this browser' ) + '</button>';
+		// La nota resta sempre nel markup: serve quando non c'e' ne' AI ne' browser,
+		// e va nascosta appena una delle due strade esiste.
+		var autoBlock = '<div class="trrocket-ve-bulk-auto">' + autoBtns + '</div>'
+			+ '<p class="trrocket-ve-bulk-note"' + ( ( VE.aiReady || VE.autoG ) ? ' hidden' : '' ) + '>'
+			+ esc( VE.i18n.bulkNoProvider || '' ) + '</p>';
 		panel.innerHTML =
 			'<div class="trrocket-ve-bulk-head">' + esc( VE.i18n.bulkHead || 'Translate the whole page' ) + '</div>' +
 			'<div class="trrocket-ve-bulk-desc">' + esc( VE.i18n.bulkDesc || '' ) + '</div>' +
@@ -1637,6 +1644,55 @@
 		if ( aiBtn ) { aiBtn.addEventListener( 'click', function () { auto( 'trrocket_ve_ai' ); } ); }
 		var gtBtn = panel.querySelector( '.trrocket-ve-bulk-gt' );
 		if ( gtBtn ) { gtBtn.addEventListener( 'click', function () { auto( 'trrocket_ve_gt' ); } ); }
+
+		// --- il traduttore del browser -------------------------------------
+		// Stessa passeggiata di auto(), ma la traduzione la fa il dispositivo:
+		// niente chiave, niente costo, e il testo non esce dal computer.
+		var brBtn = panel.querySelector( '.trrocket-ve-bulk-br' );
+		var noteEl = panel.querySelector( '.trrocket-ve-bulk-note' );
+
+		function browserPuo() {
+			if ( typeof Translator === 'undefined' || ! Translator.availability ) { return Promise.resolve( false ); }
+			if ( ! window.isSecureContext ) { return Promise.resolve( false ); }
+			return Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } )
+				.then( function ( st ) { return !! st && 'unavailable' !== st; } )
+				.catch( function () { return false; } );
+		}
+
+		function autoBrowser() {
+			if ( running ) { return; }
+			var m = mode();
+			var list = navUnits().filter( unitTodo );
+			if ( ! list.length ) { msg.textContent = VE.i18n.bulkNothing || ''; return; }
+			running = true;
+			msg.textContent = VE.i18n.bulkBrowserDl || VE.i18n.bulkRun || '';
+			Translator.create( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } ).then( function ( tr ) {
+				msg.textContent = VE.i18n.bulkRun || '';
+				setProg( 0, list.length );
+				var i = 0, ok = 0, fail = 0;
+				( function step() {
+					if ( i >= list.length ) { running = false; finish( ok, fail ); return; }
+					var u = list[ i++ ];
+					tr.translate( unitSource( u, m ) ).then( function ( out ) {
+						applyUnit( u, out, m, function ( good ) { good ? ok++ : fail++; setProg( i, list.length ); step(); } );
+					} ).catch( function () { fail++; setProg( i, list.length ); step(); } );
+				}() );
+			} ).catch( function () {
+				running = false;
+				msg.textContent = VE.i18n.bulkBrowserErr || '';
+			} );
+		}
+
+		if ( brBtn ) {
+			browserPuo().then( function ( si ) {
+				if ( ! si ) { return; }
+				brBtn.hidden = false;
+				// C'e' una strada automatica: la nota che dice "metti una chiave"
+				// non ha piu' ragione di stare li'.
+				if ( noteEl ) { noteEl.hidden = true; }
+			} );
+			brBtn.addEventListener( 'click', autoBrowser );
+		}
 		var copyBtn = panel.querySelector( '.trrocket-ve-bulk-copy' );
 		if ( copyBtn ) {
 			copyBtn.addEventListener( 'click', function () {

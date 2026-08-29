@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,11 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 0.9.1 =
+* New: the visual editor can now translate a whole page with the translator built into Chrome and Edge — the same engine the bulk screen has had since 0.8.9, which until now was missing from the one place you are most likely to be standing when you want it. It needs no key and no account, the text never leaves your computer, and the button only appears where the browser can actually do it.
+* Fix: the "Translate page" panel always showed an empty grey strip in the middle. It was the progress bar, which is marked hidden but was being shown anyway by one of the editor's own style rules — the same trap that had "Back" and "Finish" visible on the wizard's first step.
+* Change: when no AI key is set, the panel no longer just says "add a key, meanwhile use copy-paste". If the browser can translate, it offers to do it.
 
 = 0.9.0 =
 * New: ask for help without leaving WordPress. The Diagnostics screen now carries a form that opens a support ticket straight from your site — the technical report goes with it if you want, the answer comes back to you by email, and you can follow the whole thread from a link. Nothing is sent until you press the button, and the page shows you exactly what leaves. If your site cannot be reached from the outside, it says so and points you at the ordinary support page instead.

@@ -2201,3 +2201,9 @@ msgstr "またはこのブラウザーで翻訳（無料・キー不要）"
 
 msgid "the 1-minute setup"
 msgstr "1 分でできる初期設定"
+
+msgid "Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models."
+msgstr "パソコンの Chrome と Edge は端末の中だけで翻訳できます。費用はかからず、テキストがあなたのパソコンから出ることもありません。品質は AI モデルより劣ります。"
+
+msgid "Translate everything in this browser — no key"
+msgstr "このブラウザーですべて翻訳 — キー不要"

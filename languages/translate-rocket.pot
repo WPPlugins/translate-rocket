@@ -3082,3 +3082,9 @@ msgstr ""
 
 msgid "the 1-minute setup"
 msgstr ""
+
+msgid "Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models."
+msgstr ""
+
+msgid "Translate everything in this browser — no key"
+msgstr ""

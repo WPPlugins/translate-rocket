@@ -201,6 +201,11 @@ class VisualEditor {
 				'curFlag'  => \TranslateRocket\Flags::html( $lang, Languages::flag( $lang ) ),
 				'autoG'    => \TranslateRocket\GoogleFree::auto_enabled(),
 				'aiReady'  => (bool) ( ( $trr_ap = Registry::active() ) && $trr_ap->is_configured() ),
+				// Per il traduttore dentro Chrome ed Edge, che lavora sul dispositivo e
+				// non chiede nessuna chiave. Se questo browser ce l'abbia si sa solo a
+				// video: qui passiamo solo i codici lingua nel formato che vuole lui.
+				'srcBcp'   => \TranslateRocket\Admin\BrowserEngine::bcp47( (string) ( Settings::get()['source_language'] ?? 'en' ) ),
+				'dstBcp'   => \TranslateRocket\Admin\BrowserEngine::bcp47( $lang ),
 				'i18n'    => array(
 					'editing' => __( 'Editing', 'translate-rocket' ),
 					'modeBlocks'    => __( 'Blocks', 'translate-rocket' ),
@@ -220,6 +225,10 @@ class VisualEditor {
 					'bulkAi'         => __( 'Auto-translate everything with AI', 'translate-rocket' ),
 					'bulkGt'         => __( 'Auto-translate everything with Google', 'translate-rocket' ),
 					'bulkNoProvider' => __( 'Add an AI key (or enable free Google) in TranslateRocket settings to auto-translate. Meanwhile, use copy-paste below.', 'translate-rocket' ),
+					'bulkBrowser'    => __( 'Translate everything in this browser — no key', 'translate-rocket' ),
+					'bulkBrowserTip' => __( 'Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models.', 'translate-rocket' ),
+					'bulkBrowserDl'  => __( 'Downloading the language model — this happens once…', 'translate-rocket' ),
+					'bulkBrowserErr' => __( 'The browser translator stopped with an error.', 'translate-rocket' ),
 					'bulkPasteHead'  => __( 'Or: copy → translate → paste back', 'translate-rocket' ),
 					'bulkStep1'      => __( '1. Copy the source text', 'translate-rocket' ),
 					'bulkStep2'      => __( '2. Paste it back, keeping the 1. 2. 3. numbers on each line', 'translate-rocket' ),

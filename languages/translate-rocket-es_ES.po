@@ -2205,3 +2205,9 @@ msgstr "o traduce en este navegador, gratis y sin clave"
 
 msgid "the 1-minute setup"
 msgstr "la configuración de un minuto"
+
+msgid "Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models."
+msgstr "Chrome y Edge en un ordenador pueden traducir en el propio dispositivo: no cuesta nada y el texto nunca sale de tu máquina. La calidad es inferior a la de los modelos de IA."
+
+msgid "Translate everything in this browser — no key"
+msgstr "Traducir todo en este navegador: sin clave"

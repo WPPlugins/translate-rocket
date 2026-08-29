@@ -2201,3 +2201,9 @@ msgstr "или переведите в этом браузере, бесплат
 
 msgid "the 1-minute setup"
 msgstr "настройка за минуту"
+
+msgid "Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models."
+msgstr "Chrome и Edge на компьютере умеют переводить прямо на устройстве: это ничего не стоит, и текст не покидает вашу машину. Качество ниже, чем у моделей ИИ."
+
+msgid "Translate everything in this browser — no key"
+msgstr "Перевести всё в этом браузере — без ключа"
