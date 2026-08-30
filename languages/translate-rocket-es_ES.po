@@ -2211,3 +2211,6 @@ msgstr "Chrome y Edge en un ordenador pueden traducir en el propio dispositivo: 
 
 msgid "Translate everything in this browser — no key"
 msgstr "Traducir todo en este navegador: sin clave"
+
+msgid "Updating the totals…"
+msgstr "Actualizando los totales…"

@@ -5,15 +5,17 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.9.1
+Stable tag: 0.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate WordPress into unlimited languages. Free, with no paid tier and no word limits — by hand, or with your own DeepL/OpenAI/Gemini key.
+Translate your whole site with no API key — Chrome and Edge do it on your own computer. Unlimited languages, free, no paid tier.
 
 == Description ==
 
 **TranslateRocket makes your site multilingual, and everything it does is free.** No word limits, no charge per language, and nothing switched off to push you towards an upgrade — it is not a trimmed-down version of a paid plugin.
+
+**You do not need an API key at all.** Chrome and Edge on a computer carry a translator that runs on the device itself, and TranslateRocket can drive it: install the plugin, pick your languages, press one button and the site is translated. It costs nothing, needs no account, and the text never leaves your machine. Quality sits below DeepL and the AI models and it works one phrase at a time — so it is the fastest way to a translated site rather than the finest one — and everything it translates is kept, so adding a provider later never repeats the work.
 
 **Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its own tables, so the import still works after WPML has been deactivated, and Weglot's come in from its CSV export.
 
@@ -21,6 +23,7 @@ It detects translatable text as you browse — visible text, link titles, image 
 
 You translate however you like:
 
+* 🆓 **In your browser, with no key** — Chrome and Edge translate the whole page, or the whole site, on the device itself. Nothing to sign up for, nothing to pay, nothing sent anywhere. Available both on the live page and on the bulk screen.
 * 🖱️ **On the live page** — switch on the visual editor and click any text to translate it in a small, draggable popup, with Previous/Next, a progress bar and a "skip already-translated" mode.
 * 🆓 **Free with Google Translate (no key)** — every field has a link that opens Google Translate prefilled, so you translate for free on Google's own site and paste the result back.
 * ✍️ **By hand**, in a clear per-page editor (also inside the post/page screen) with red highlighting for what's still missing — plus a copy & paste box for bulk Google translation.
@@ -28,7 +31,7 @@ You translate however you like:
 
 = Highlights =
 
-* 🔑 **No API key required.** You can translate the whole site by hand in the visual editor, or free with Google Translate, and edit any translation later. There is no signup, no account and no key to create — AI providers are optional and only used if you add one yourself.
+* 🔑 **No API key required — and not just "by hand".** Chrome and Edge translate the whole site automatically, on your own computer, for free. Or do it by hand in the visual editor, or free with Google Translate, and edit any translation later. There is no signup, no account and no key to create — AI providers are optional and only used if you add one yourself.
 * 🌍 **Unlimited languages** (36 built in), 100% free. Donations welcome, never required.
 * ⚡ **Built for huge sites**: past ~20,000 strings the engine switches by itself to indexed per-page lookups — flat memory and the same render time at 500 or 500,000 strings (load-tested), where map-loading translation plugins hit the PHP memory limit.
 * 🖱️ **On-page visual editor**: click text to translate it in a draggable popup — no admin round-trips.
@@ -124,6 +127,11 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 0.9.2 =
+* Fix: after translating in the browser from the bulk screen, the table underneath still showed the old "0 translated" figures. The message said to reload the page, but the numbers sitting right below it said the opposite — so the work looked like it had gone nowhere. It had not: the translations were saved all along. The screen now refreshes its own totals when it finishes.
+* Change: the plugin's description on WordPress.org now leads with the thing that makes it unusual — that Chrome and Edge can translate the whole site on your own computer, with no key, no account and nothing sent anywhere.
+* Change: the Live Preview demo is a proper hotel landing page now, not a stack of paragraphs.
 
 = 0.9.1 =
 * New: the visual editor can now translate a whole page with the translator built into Chrome and Edge — the same engine the bulk screen has had since 0.8.9, which until now was missing from the one place you are most likely to be standing when you want it. It needs no key and no account, the text never leaves your computer, and the button only appears where the browser can actually do it.

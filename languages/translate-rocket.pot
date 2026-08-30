@@ -3088,3 +3088,6 @@ msgstr ""
 
 msgid "Translate everything in this browser — no key"
 msgstr ""
+
+msgid "Updating the totals…"
+msgstr ""

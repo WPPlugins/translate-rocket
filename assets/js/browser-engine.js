@@ -175,7 +175,12 @@
 			} else if ( n === 0 ) {
 				say( C.i18n.nothing );
 			} else {
-				say( fmt( C.i18n.done, n ) + ' ' + C.i18n.reload );
+				// La pagina si ricarica da sola. Prima chiedevamo all'utente di
+				// farlo, ma intanto la tabella qui sotto continuava a mostrare
+				// "0 tradotte" e sembrava che il lavoro non fosse servito a
+				// niente — proprio mentre il messaggio diceva il contrario.
+				say( fmt( C.i18n.done, n ) + ' ' + ( C.i18n.refreshing || '' ) );
+				setTimeout( function () { window.location.reload(); }, 1200 );
 			}
 		} ).catch( function ( e ) {
 			say( C.i18n.failed + ' ' + ( e && e.message ? e.message : '' ) );

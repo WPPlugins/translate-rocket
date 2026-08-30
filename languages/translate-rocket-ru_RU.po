@@ -2207,3 +2207,6 @@ msgstr "Chrome и Edge на компьютере умеют переводить
 
 msgid "Translate everything in this browser — no key"
 msgstr "Перевести всё в этом браузере — без ключа"
+
+msgid "Updating the totals…"
+msgstr "Обновляю итоги…"

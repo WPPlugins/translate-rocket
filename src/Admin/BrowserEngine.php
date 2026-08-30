@@ -235,6 +235,7 @@ class BrowserEngine {
 					'stopped'     => __( 'Stopped.', 'translate-rocket' ),
 					'failed'      => __( 'The browser translator stopped with an error.', 'translate-rocket' ),
 					'reload'      => __( 'Reload the page to see the new totals.', 'translate-rocket' ),
+					'refreshing'  => __( 'Updating the totals…', 'translate-rocket' ),
 				),
 			)
 		);

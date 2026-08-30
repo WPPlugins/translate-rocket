@@ -2207,3 +2207,6 @@ msgstr "パソコンの Chrome と Edge は端末の中だけで翻訳できま�
 
 msgid "Translate everything in this browser — no key"
 msgstr "このブラウザーですべて翻訳 — キー不要"
+
+msgid "Updating the totals…"
+msgstr "集計を更新しています…"

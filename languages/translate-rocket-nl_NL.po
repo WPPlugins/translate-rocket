@@ -2207,3 +2207,6 @@ msgstr "Chrome en Edge op een computer kunnen op het apparaat zelf vertalen: het
 
 msgid "Translate everything in this browser — no key"
 msgstr "Alles in deze browser vertalen — zonder sleutel"
+
+msgid "Updating the totals…"
+msgstr "Totalen worden bijgewerkt…"

@@ -2211,3 +2211,6 @@ msgstr "Chrome und Edge können auf einem Computer direkt auf dem Gerät überse
 
 msgid "Translate everything in this browser — no key"
 msgstr "Alles in diesem Browser übersetzen — ohne Schlüssel"
+
+msgid "Updating the totals…"
+msgstr "Summen werden aktualisiert…"
