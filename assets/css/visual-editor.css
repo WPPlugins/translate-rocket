@@ -1091,14 +1091,19 @@ body {
  * stays reachable, and drop the decorative brand to free up room.
  * ------------------------------------------------------------------------- */
 @media ( max-width: 720px ) {
+	/* Su telefono la barra andava a capo mai e scorreva sempre: con quattro
+	   lingue piu' i comandi sono oltre mille pixel dentro trecentosettanta, e
+	   per arrivare a "Done" bisognava trascinarla. Meglio due righe che una
+	   riga da rincorrere. L'altezza non e' piu' fissa, quindi lo scostamento
+	   della pagina lo misura il JS (adeguaSpazioBarra). */
 	#trrocket-ve-bar {
-		gap: 10px;
-		padding: 0 10px;
-		overflow-x: auto;
-		overflow-y: hidden;
-		-webkit-overflow-scrolling: touch;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
+		gap: 8px;
+		row-gap: 6px;
+		padding: 7px 10px;
+		height: auto;
+		min-height: 46px;
+		flex-wrap: wrap;
+		overflow: visible;
 		justify-content: flex-start;
 	}
 	#trrocket-ve-bar::-webkit-scrollbar {

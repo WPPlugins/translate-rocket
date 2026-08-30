@@ -577,6 +577,22 @@
 		}
 	}
 
+	// Lo scostamento della pagina segue l'altezza VERA della barra: su schermi
+	// stretti va a capo su due righe, e un valore fisso lascerebbe il primo
+	// pezzo di pagina nascosto sotto.
+	function adeguaSpazioBarra() {
+		var bar = document.getElementById( 'trrocket-ve-bar' );
+		if ( ! bar ) { return; }
+		document.body.style.setProperty( 'padding-top', bar.offsetHeight + 'px', 'important' );
+	}
+	window.addEventListener( 'resize', adeguaSpazioBarra );
+	window.addEventListener( 'orientationchange', adeguaSpazioBarra );
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', adeguaSpazioBarra );
+	} else {
+		adeguaSpazioBarra();
+	}
+
 	// Show "% · done/total" progress in the top toolbar; refreshed after each save.
 	function updateProgress() {
 		var bar = document.getElementById( 'trrocket-ve-bar' );
@@ -614,6 +630,9 @@
 		if ( lbl ) {
 			lbl.textContent = pct + '% · ' + done + '/' + total;
 		}
+		// La barra di avanzamento e' un elemento in piu': su schermo stretto puo'
+		// far scattare un altro capo, e lo spazio sopra la pagina va rifatto.
+		adeguaSpazioBarra();
 	}
 
 	// Jump to the editable `delta` units away (e.g. +1 / -1); a whole paragraph
