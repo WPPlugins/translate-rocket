@@ -2210,3 +2210,6 @@ msgstr "このブラウザーですべて翻訳 — キー不要"
 
 msgid "Updating the totals…"
 msgstr "集計を更新しています…"
+
+msgid "Translate in this browser"
+msgstr "このブラウザーで翻訳"

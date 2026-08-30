@@ -2214,3 +2214,6 @@ msgstr "Traducir todo en este navegador: sin clave"
 
 msgid "Updating the totals…"
 msgstr "Actualizando los totales…"
+
+msgid "Translate in this browser"
+msgstr "Traducir en este navegador"

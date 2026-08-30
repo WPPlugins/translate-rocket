@@ -3091,3 +3091,6 @@ msgstr ""
 
 msgid "Updating the totals…"
 msgstr ""
+
+msgid "Translate in this browser"
+msgstr ""

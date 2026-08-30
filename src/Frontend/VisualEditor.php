@@ -242,6 +242,7 @@ class VisualEditor {
 					'savenext' => __( 'Save & next', 'translate-rocket' ),
 					'ai'      => __( 'Translate with AI', 'translate-rocket' ),
 					'gt'      => __( 'Google Translate', 'translate-rocket' ),
+					'br'      => __( 'Translate in this browser', 'translate-rocket' ),
 					'prev'    => __( 'Previous', 'translate-rocket' ),
 					'next'    => __( 'Next', 'translate-rocket' ),
 					'selall'  => __( 'Select all', 'translate-rocket' ),

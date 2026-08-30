@@ -80,6 +80,7 @@
 		save: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>',
 		ai: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.4L12 16l-1.9-5.6L4.5 9l5.6-1.4z"></path></svg>',
 		gt: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"></path></svg>',
+		br: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>',
 		lockOpen: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>',
 		lockClosed: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
 		move: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"></path></svg>',
@@ -152,6 +153,55 @@
 	function gtCode( code ) {
 		var m = { 'pt-br': 'pt', zh: 'zh-CN', 'zh-tw': 'zh-TW' };
 		return m[ code ] || code;
+	}
+
+	// --- il traduttore dentro Chrome ed Edge --------------------------------
+	// Lavora sul dispositivo: nessuna chiave, nessun costo, e il testo non esce
+	// dal computer. Se questo browser ce l'abbia si sa solo qui, a video, quindi
+	// i pulsanti nascono nascosti e si mostrano da soli.
+	//
+	// Una sola istanza per tutta la pagina: crearne una a ogni clic ripartirebbe
+	// da capo, e la prima creazione puo' dover scaricare il modello.
+	var trBrowserPromessa = null, browserSaPromessa = null;
+
+	function browserSa() {
+		if ( browserSaPromessa ) { return browserSaPromessa; }
+		if ( typeof Translator === 'undefined' || ! Translator.availability || ! window.isSecureContext ) {
+			browserSaPromessa = Promise.resolve( false );
+		} else {
+			browserSaPromessa = Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } )
+				.then( function ( st ) { return !! st && 'unavailable' !== st; } )
+				.catch( function () { return false; } );
+		}
+		return browserSaPromessa;
+	}
+
+	function prendiTraduttore() {
+		if ( ! trBrowserPromessa ) {
+			trBrowserPromessa = Translator.create( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } );
+		}
+		return trBrowserPromessa;
+	}
+
+	function mostraSeBrowserSa( el ) {
+		if ( ! el ) { return; }
+		browserSa().then( function ( si ) { if ( si ) { el.hidden = false; } } );
+	}
+
+	function riempiColBrowser( src, ta, msg, bottone ) {
+		msg.textContent = VE.i18n.working || '';
+		setBusy( bottone, true );
+		prendiTraduttore().then( function ( tr ) {
+			return tr.translate( src );
+		} ).then( function ( out ) {
+			setBusy( bottone, false );
+			ta.value = out;
+			msg.textContent = '';
+			ta.focus();
+		} ).catch( function () {
+			setBusy( bottone, false );
+			msg.textContent = '⚠';
+		} );
 	}
 
 	function gtUrl( src ) {
@@ -622,6 +672,7 @@
 			'<button type="button" class="trrocket-ve-saveonly"></button>' +
 			'</div>' +
 			'<div class="trrocket-ve-stack">' +
+			'<button type="button" class="trrocket-ve-br" hidden></button>' +
 			'<button type="button" class="trrocket-ve-gt"></button>' +
 			'<button type="button" class="trrocket-ve-ai"></button>' +
 			'</div>' +
@@ -635,6 +686,7 @@
 		pop.querySelector( '.trrocket-ve-saveonly' ).innerHTML = btn( ICONS.save, VE.i18n.save );
 		pop.querySelector( '.trrocket-ve-ai' ).innerHTML = btn( ICONS.ai, VE.i18n.ai );
 		pop.querySelector( '.trrocket-ve-gt' ).innerHTML = btn( ICONS.gt, VE.i18n.gt );
+		pop.querySelector( '.trrocket-ve-br' ).innerHTML = btn( ICONS.br, VE.i18n.br );
 		pop.querySelector( '.trrocket-ve-selall' ).textContent = VE.i18n.selall;
 		var hb = pop.querySelector( '.trrocket-ve-histback' );
 		if ( hb ) { hb.innerHTML = '&#8592; ' + esc( VE.i18n.back || 'Back' ); hb.hidden = ( 0 === navHistory.length ); }
@@ -725,6 +777,11 @@
 			} );
 		}
 		pop.querySelector( '.trrocket-ve-ai' ).addEventListener( 'click', function () { autofill( 'trrocket_ve_ai', this ); } );
+		// Il traduttore del browser: nessuna chiamata al server, la traduzione
+		// nasce sul dispositivo. Il pulsante si mostra solo dove esiste davvero.
+		var brB = pop.querySelector( '.trrocket-ve-br' );
+		mostraSeBrowserSa( brB );
+		brB.addEventListener( 'click', function () { riempiColBrowser( src, ta, msg, this ); } );
 		pop.querySelector( '.trrocket-ve-gt' ).addEventListener( 'click', function () {
 			if ( VE.autoG ) {
 				autofill( 'trrocket_ve_gt', this );
@@ -795,6 +852,7 @@
 			'<button type="button" class="trrocket-ve-saveonly"></button>' +
 			'</div>' +
 			'<div class="trrocket-ve-stack">' +
+			'<button type="button" class="trrocket-ve-br" hidden></button>' +
 			'<button type="button" class="trrocket-ve-gt"></button>' +
 			'<button type="button" class="trrocket-ve-ai"></button>' +
 			'</div>' +
@@ -808,6 +866,7 @@
 		pop.querySelector( '.trrocket-ve-saveonly' ).innerHTML = btn( ICONS.save, VE.i18n.save );
 		pop.querySelector( '.trrocket-ve-ai' ).innerHTML = btn( ICONS.ai, VE.i18n.ai );
 		pop.querySelector( '.trrocket-ve-gt' ).innerHTML = btn( ICONS.gt, VE.i18n.gt );
+		pop.querySelector( '.trrocket-ve-br' ).innerHTML = btn( ICONS.br, VE.i18n.br );
 		pop.querySelector( '.trrocket-ve-selall' ).textContent = VE.i18n.selall;
 		var hb = pop.querySelector( '.trrocket-ve-histback' );
 		if ( hb ) { hb.innerHTML = '&#8592; ' + esc( VE.i18n.back || 'Back' ); hb.hidden = ( 0 === navHistory.length ); }
@@ -965,6 +1024,11 @@
 			} );
 		}
 		pop.querySelector( '.trrocket-ve-ai' ).addEventListener( 'click', function () { autofill( 'trrocket_ve_ai', this ); } );
+		// Il traduttore del browser: nessuna chiamata al server, la traduzione
+		// nasce sul dispositivo. Il pulsante si mostra solo dove esiste davvero.
+		var brB = pop.querySelector( '.trrocket-ve-br' );
+		mostraSeBrowserSa( brB );
+		brB.addEventListener( 'click', function () { riempiColBrowser( src, ta, msg, this ); } );
 		pop.querySelector( '.trrocket-ve-gt' ).addEventListener( 'click', function () {
 			if ( VE.autoG ) {
 				autofill( 'trrocket_ve_gt', this );
@@ -1035,6 +1099,7 @@
 			'<button type="button" class="trrocket-ve-saveonly"></button>' +
 			'</div>' +
 			'<div class="trrocket-ve-stack">' +
+			'<button type="button" class="trrocket-ve-br" hidden></button>' +
 			'<button type="button" class="trrocket-ve-gt"></button>' +
 			'<button type="button" class="trrocket-ve-ai"></button>' +
 			'</div>' +
@@ -1046,6 +1111,7 @@
 		pop.querySelector( '.trrocket-ve-saveonly' ).innerHTML = btn( ICONS.save, VE.i18n.save );
 		pop.querySelector( '.trrocket-ve-ai' ).innerHTML = btn( ICONS.ai, VE.i18n.ai );
 		pop.querySelector( '.trrocket-ve-gt' ).innerHTML = btn( ICONS.gt, VE.i18n.gt );
+		pop.querySelector( '.trrocket-ve-br' ).innerHTML = btn( ICONS.br, VE.i18n.br );
 		pop.querySelector( '.trrocket-ve-selall' ).textContent = VE.i18n.selall;
 		var hb = pop.querySelector( '.trrocket-ve-histback' );
 		if ( hb ) { hb.innerHTML = '&#8592; ' + esc( VE.i18n.back || 'Back' ); hb.hidden = ( 0 === navHistory.length ); }
@@ -1123,6 +1189,11 @@
 			} );
 		}
 		pop.querySelector( '.trrocket-ve-ai' ).addEventListener( 'click', function () { autofill( 'trrocket_ve_ai', this ); } );
+		// Il traduttore del browser: nessuna chiamata al server, la traduzione
+		// nasce sul dispositivo. Il pulsante si mostra solo dove esiste davvero.
+		var brB = pop.querySelector( '.trrocket-ve-br' );
+		mostraSeBrowserSa( brB );
+		brB.addEventListener( 'click', function () { riempiColBrowser( src, ta, msg, this ); } );
 		pop.querySelector( '.trrocket-ve-gt' ).addEventListener( 'click', function () {
 			if ( VE.autoG ) {
 				autofill( 'trrocket_ve_gt', this );
@@ -1651,14 +1722,6 @@
 		var brBtn = panel.querySelector( '.trrocket-ve-bulk-br' );
 		var noteEl = panel.querySelector( '.trrocket-ve-bulk-note' );
 
-		function browserPuo() {
-			if ( typeof Translator === 'undefined' || ! Translator.availability ) { return Promise.resolve( false ); }
-			if ( ! window.isSecureContext ) { return Promise.resolve( false ); }
-			return Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } )
-				.then( function ( st ) { return !! st && 'unavailable' !== st; } )
-				.catch( function () { return false; } );
-		}
-
 		function autoBrowser() {
 			if ( running ) { return; }
 			var m = mode();
@@ -1666,7 +1729,7 @@
 			if ( ! list.length ) { msg.textContent = VE.i18n.bulkNothing || ''; return; }
 			running = true;
 			msg.textContent = VE.i18n.bulkBrowserDl || VE.i18n.bulkRun || '';
-			Translator.create( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } ).then( function ( tr ) {
+			prendiTraduttore().then( function ( tr ) {
 				msg.textContent = VE.i18n.bulkRun || '';
 				setProg( 0, list.length );
 				var i = 0, ok = 0, fail = 0;
@@ -1684,7 +1747,7 @@
 		}
 
 		if ( brBtn ) {
-			browserPuo().then( function ( si ) {
+			browserSa().then( function ( si ) {
 				if ( ! si ) { return; }
 				brBtn.hidden = false;
 				// C'e' una strada automatica: la nota che dice "metti una chiave"

@@ -2210,3 +2210,6 @@ msgstr "Перевести всё в этом браузере — без клю
 
 msgid "Updating the totals…"
 msgstr "Обновляю итоги…"
+
+msgid "Translate in this browser"
+msgstr "Перевести в этом браузере"

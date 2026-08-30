@@ -2210,3 +2210,6 @@ msgstr "Alles in deze browser vertalen — zonder sleutel"
 
 msgid "Updating the totals…"
 msgstr "Totalen worden bijgewerkt…"
+
+msgid "Translate in this browser"
+msgstr "In deze browser vertalen"
