@@ -69,7 +69,20 @@
 	 * can change it. The rest is just their browser, so we say nothing and stay
 	 * out of the way.
 	 */
+	// Solo sui computer. Su un telefono l'oggetto Translator puo' esserci e
+	// dichiarare la lingua "scaricabile", ma il traduttore non c'e': il pulsante
+	// compariva e non avrebbe tradotto niente. Qui si risponde "unsupported",
+	// cosi' resta offerta la via del copia-incolla, che sul telefono funziona.
+	function onAPhone() {
+		var uad = navigator.userAgentData;
+		if ( uad && typeof uad.mobile === 'boolean' ) { return uad.mobile; }
+		return /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test( navigator.userAgent || '' );
+	}
+
 	function whatWeCanDo() {
+		if ( onAPhone() ) {
+			return Promise.resolve( 'unsupported' );
+		}
 		if ( typeof Translator === 'undefined' || ! Translator.availability ) {
 			return Promise.resolve( window.isSecureContext ? 'no' : 'insecure' );
 		}

@@ -164,9 +164,19 @@
 	// da capo, e la prima creazione puo' dover scaricare il modello.
 	var trBrowserPromessa = null, browserSaPromessa = null;
 
+	// Il traduttore dentro il browser esiste solo sui computer: su Android e iOS
+	// non c'e', ma l'oggetto Translator puo' comunque affacciarsi e rispondere
+	// che la lingua e' "scaricabile" — e allora il pulsante compariva su un
+	// telefono, dove non avrebbe funzionato. Meglio non offrirlo affatto.
+	function suTelefono() {
+		var uad = navigator.userAgentData;
+		if ( uad && typeof uad.mobile === 'boolean' ) { return uad.mobile; }
+		return /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test( navigator.userAgent || '' );
+	}
+
 	function browserSa() {
 		if ( browserSaPromessa ) { return browserSaPromessa; }
-		if ( typeof Translator === 'undefined' || ! Translator.availability || ! window.isSecureContext ) {
+		if ( suTelefono() || typeof Translator === 'undefined' || ! Translator.availability || ! window.isSecureContext ) {
 			browserSaPromessa = Promise.resolve( false );
 		} else {
 			browserSaPromessa = Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } )
