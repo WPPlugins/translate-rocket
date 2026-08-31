@@ -1116,6 +1116,17 @@ body {
 	#trrocket-ve-bar .trrocket-ve-hint {
 		display: none;
 	}
+	/* La frase "X e' la tua lingua di partenza — scegline una in cui tradurre"
+	   e' l'istruzione che rende comprensibile la barra: non va nascosta, va
+	   messa su una riga sua. Con il flex: 0 0 auto ereditato prendeva la sua
+	   larghezza naturale e sfondava lo schermo, tagliata a meta'. */
+	#trrocket-ve-bar .trrocket-ve-mode {
+		flex: 1 1 100%;
+		white-space: normal;
+		font-size: 12.5px;
+		font-weight: 500;
+		line-height: 1.35;
+	}
 	#trrocket-ve-bar .trrocket-ve-exit {
 		margin-left: 4px;
 	}
