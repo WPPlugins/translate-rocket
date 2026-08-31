@@ -1335,3 +1335,33 @@ textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overfl
 
 .trr-tk-ok  { color: #0a7c42; font-weight: 600; }
 .trr-tk-bad { color: #b32d2e; font-weight: 600; }
+
+/* ------------------------------------------------------------------ telefoni
+   Quattro pagine su nove sforavano lo schermo, e sempre per la stessa ragione:
+   le tabelle larghe (progressi per lingua, elenco delle pagine, riepilogo AI).
+   Misurato a 390px: +142, +220, +220, +116 pixel oltre il bordo, con le ultime
+   colonne tagliate via.
+
+   Prima si stringe — meno spaziatura e caratteri piu' piccoli fanno rientrare
+   parecchio — e quello che ancora non ci sta scorre dentro la tabella, invece
+   di spingere fuori tutta la pagina. */
+@media screen and ( max-width: 782px ) {
+	.trrocket-wrap table.widefat th,
+	.trrocket-wrap table.widefat td {
+		padding: 8px 6px;
+		font-size: 12.5px;
+	}
+
+	.trrocket-wrap table.widefat {
+		display: block;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		max-width: 100%;
+	}
+
+	/* La barra di avanzamento dentro le celle non ha bisogno di 360px su un
+	   telefono: senza questo era lei a tenere larga tutta la tabella. */
+	.trrocket-wrap table.widefat .trr-prog {
+		min-width: 92px;
+	}
+}
