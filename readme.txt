@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.9.9
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=NV0vFwFus4w
 
 **You do not need an API key at all.** Chrome and Edge on a computer carry a translator that runs on the device itself, and TranslateRocket can drive it: install the plugin, pick your languages, press one button and the site is translated. It costs nothing, needs no account, and the text never leaves your machine. Quality sits below DeepL and the AI models and it works one phrase at a time — so it is the fastest way to a translated site rather than the finest one — and everything it translates is kept, so adding a provider later never repeats the work.
 
-**Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its own tables, so the import still works after WPML has been deactivated, and Weglot's come in from its CSV export.
+**Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand from TranslatePress, Polylang, WPML, Weglot, qTranslate, WPGlobus or WP Multilang — WPML's are read straight from its own tables, so the import still works after WPML has been deactivated, Weglot's come in from its CSV export, and the qTranslate family is read from the posts themselves, so it works even for sites whose plugin was removed years ago.
 
 It detects translatable text as you browse — visible text, link titles, image alt, placeholders, ARIA labels, page titles and SEO meta — and serves each language under its own clean URL prefix (`/it/`, `/de/`), friendly to SEO and to page caches.
 
@@ -41,7 +41,7 @@ You translate however you like:
 * 🔗 **SEO-ready URLs**: translated slugs (e.g. `/it/chi-siamo/`) and `hreflang` tags.
 * 🚦 **Per-page visibility**: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
 * 🎌 **Flexible language switcher** as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for many languages — with original SVG flags that render everywhere (including Windows). Show a switcher on desktop only, on mobile only, or both, to style a different menu for each.
-* 📥 **One-click import** of your existing translations from TranslatePress, Polylang, WPML or Weglot — WPML's are read straight from its tables, so the import works even after WPML is deactivated.
+* 📥 **One-click import** of your existing translations from TranslatePress, Polylang, WPML, Weglot, qTranslate (X and XT), WPGlobus or WP Multilang — read straight from the tables or from the posts themselves, so the import works even when the other plugin has been deactivated or deleted.
 * 🛒 **WooCommerce aware**: product and category slugs per language, the AJAX mini-cart and JS strings translated too, and customer emails rendered in the language the order was placed in.
 * 👀 **Preview mode**: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
 * 📂 **Built for scale**: searchable, sortable page list for sites with hundreds of pages.
@@ -103,7 +103,7 @@ Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store e
 
 Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. Wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is picked up automatically the first time such an email is sent and filed under "WooCommerce emails" in the translation screens, so you can translate it like anything else. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
 
-= Can I move from TranslatePress, Polylang, WPML or Weglot? =
+= Can I move from TranslatePress, Polylang, WPML, Weglot, qTranslate, WPGlobus or WP Multilang? =
 
 Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated. Coming from Weglot (a hosted service)? Export your translations from the Weglot dashboard as a CSV and upload the file on the same Import screen — the columns are detected automatically and mapped to your target languages.
 
@@ -129,6 +129,9 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 0.10.0 =
+* New: import from the qTranslate family — qTranslate-X, qTranslate-XT, WPGlobus and WP Multilang. These keep every language inside the post itself, separated by markers, so the translations are read from your posts and not from the other plugin's tables: the import works even on sites whose plugin was deactivated or deleted years ago, which is the usual case for qTranslate. All four marker styles are recognised, including the HTML-escaped one. Titles, excerpts and body text come across; a post with no section in your source language is left alone rather than guessed at.
 
 = 0.9.9 =
 * Change: on a phone the "translate in this browser" button is now shown but switched off, instead of hidden. Chrome and Edge only carry the on-device translator on a desktop, so the button cannot work there — but hiding it meant nobody browsing from a phone knew the feature existed at all. Tapping it now explains where to use it, and the copy-and-paste route beside it still works on a phone.

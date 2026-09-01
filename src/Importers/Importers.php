@@ -24,6 +24,7 @@ class Importers {
 			new TranslatePressImporter(),
 			new PolylangImporter(),
 			new WpmlImporter(),
+			new InlineImporter(),
 		);
 	}
 
