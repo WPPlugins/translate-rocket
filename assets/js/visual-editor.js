@@ -186,11 +186,27 @@
 		return browserSaPromessa;
 	}
 
-	function prendiTraduttore() {
+	function prendiTraduttore( rifai ) {
+		if ( rifai ) { trBrowserPromessa = null; }
 		if ( ! trBrowserPromessa ) {
 			trBrowserPromessa = Translator.create( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } );
 		}
 		return trBrowserPromessa;
+	}
+
+	// Una frase, con una seconda possibilita'. Chrome ogni tanto butta via il
+	// traduttore mentre un lavoro lungo e' in corso: da li' in poi TUTTE le
+	// chiamate falliscono, la barra di avanzamento arriva in fondo e non e'
+	// stato tradotto niente. Al primo errore il traduttore si ricrea e questa
+	// stessa frase si riprova; solo il secondo errore e' un vero rifiuto.
+	function traduciColBrowser( testo ) {
+		return prendiTraduttore().then( function ( tr ) {
+			return tr.translate( testo );
+		} ).catch( function () {
+			return prendiTraduttore( true ).then( function ( tr2 ) {
+				return tr2.translate( testo );
+			} );
+		} );
 	}
 
 	function mostraSeBrowserSa( el ) {
@@ -201,9 +217,7 @@
 	function riempiColBrowser( src, ta, msg, bottone ) {
 		msg.textContent = VE.i18n.working || '';
 		setBusy( bottone, true );
-		prendiTraduttore().then( function ( tr ) {
-			return tr.translate( src );
-		} ).then( function ( out ) {
+		traduciColBrowser( src ).then( function ( out ) {
 			setBusy( bottone, false );
 			ta.value = out;
 			msg.textContent = '';
@@ -1758,14 +1772,14 @@
 			if ( ! list.length ) { msg.textContent = VE.i18n.bulkNothing || ''; return; }
 			running = true;
 			msg.textContent = VE.i18n.bulkBrowserDl || VE.i18n.bulkRun || '';
-			prendiTraduttore().then( function ( tr ) {
+			prendiTraduttore().then( function () {
 				msg.textContent = VE.i18n.bulkRun || '';
 				setProg( 0, list.length );
 				var i = 0, ok = 0, fail = 0;
 				( function step() {
 					if ( i >= list.length ) { running = false; finish( ok, fail ); return; }
 					var u = list[ i++ ];
-					tr.translate( unitSource( u, m ) ).then( function ( out ) {
+					traduciColBrowser( unitSource( u, m ) ).then( function ( out ) {
 						applyUnit( u, out, m, function ( good ) { good ? ok++ : fail++; setProg( i, list.length ); step(); } );
 					} ).catch( function () { fail++; setProg( i, list.length ); step(); } );
 				}() );

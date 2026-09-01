@@ -96,7 +96,12 @@
 		} );
 	}
 
-	function makeTranslator() {
+	function makeTranslator( again ) {
+		// `again` throws the current one away first: see doBatch, where a dead
+		// translator is rebuilt mid-run.
+		if ( again ) {
+			translator = null;
+		}
 		if ( translator ) {
 			return Promise.resolve( translator );
 		}
@@ -126,11 +131,12 @@
 		var out = [];
 		var i = 0;
 
-		function next() {
-			if ( stopping || i >= items.length ) {
-				return Promise.resolve();
-			}
-			var item = items[ i++ ];
+		// One phrase, with a second chance. Chrome sometimes discards the
+		// translator while a long run is going: from that point on EVERY call
+		// rejects, the bar walks to the end, and nothing is saved. On the first
+		// failure the translator is rebuilt and this same phrase retried; only a
+		// second failure is taken as "the model refuses this one".
+		function one( item, retried ) {
 			return translator.translate( item.text ).then( function ( translation ) {
 				if ( translation && translation.trim() !== '' ) {
 					out.push( {
@@ -139,10 +145,23 @@
 						translation: translation,
 					} );
 				}
-				say( fmt( C.i18n.progress, done + i, total ) );
-				return next();
 			} ).catch( function () {
-				// One phrase the model refuses must not sink the whole run.
+				if ( retried ) {
+					return;
+				}
+				return makeTranslator( true ).then( function () {
+					return one( item, true );
+				} ).catch( function () {} );
+			} );
+		}
+
+		function next() {
+			if ( stopping || i >= items.length ) {
+				return Promise.resolve();
+			}
+			var item = items[ i++ ];
+			return one( item, false ).then( function () {
+				say( fmt( C.i18n.progress, done + i, total ) );
 				return next();
 			} );
 		}
