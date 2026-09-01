@@ -229,6 +229,11 @@ class VisualEditor {
 					'bulkBrowserTip' => __( 'Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models.', 'translate-rocket' ),
 					'bulkBrowserDl'  => __( 'Downloading the language model — this happens once…', 'translate-rocket' ),
 					'bulkBrowserErr' => __( 'The browser translator stopped with an error.', 'translate-rocket' ),
+					// Sul telefono il pulsante si mostra SPENTO invece di sparire: se sparisce,
+					// nessuno sa che la funzione esiste. Queste due righe spiegano dove usarla.
+					'soloPcTit'      => __( 'This one needs a computer', 'translate-rocket' ),
+					'soloPcTxt'      => __( 'Chrome and Edge carry a translator that runs on the device itself, but only on a desktop computer — on phones and tablets it does not exist. Open this page on a computer to translate with no key. Everything else here works on a phone as usual.', 'translate-rocket' ),
+					'soloPcOk'       => __( 'Got it', 'translate-rocket' ),
 					'bulkPasteHead'  => __( 'Or: copy → translate → paste back', 'translate-rocket' ),
 					'bulkStep1'      => __( '1. Copy the source text', 'translate-rocket' ),
 					'bulkStep2'      => __( '2. Paste it back, keeping the 1. 2. 3. numbers on each line', 'translate-rocket' ),

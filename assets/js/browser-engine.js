@@ -80,8 +80,12 @@
 	}
 
 	function whatWeCanDo() {
+		// Il telefono ha una risposta tutta sua, distinta da 'unsupported': li'
+		// il traduttore non manca per questa coppia di lingue, manca proprio
+		// come funzione del dispositivo, e la cosa si dice invece di far
+		// sparire il pulsante.
 		if ( onAPhone() ) {
-			return Promise.resolve( 'unsupported' );
+			return Promise.resolve( 'phone' );
 		}
 		if ( typeof Translator === 'undefined' || ! Translator.availability ) {
 			return Promise.resolve( window.isSecureContext ? 'no' : 'insecure' );
@@ -268,6 +272,19 @@
 			// still offer the round trip that works anywhere.
 			say( C.i18n.insecure );
 			offerFallback();
+			return;
+		}
+		if ( 'phone' === answer ) {
+			// Si tiene tutto al suo posto e si spegne il pulsante: la funzione
+			// resta visibile, e chi legge sa dove usarla.
+			if ( go ) {
+				go.disabled = true;
+				go.classList.add( 'trr-spento' );
+				go.setAttribute( 'aria-disabled', 'true' );
+			}
+			say( C.i18n.phone );
+			var ripiego = document.getElementById( 'trr-browser-fallback' );
+			if ( ripiego ) { ripiego.hidden = false; }
 			return;
 		}
 		// 'no' and 'unsupported' both mean: not here, not for this pair.

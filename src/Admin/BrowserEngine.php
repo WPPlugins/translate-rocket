@@ -225,6 +225,9 @@ class BrowserEngine {
 					/* translators: %s: language name. */
 					'unsupported' => sprintf( __( 'Your browser has no built-in translator for %s.', 'translate-rocket' ), Languages::label( $lang ) ),
 					'insecure'    => __( 'The translator built into Chrome and Edge only works over a secure connection. Your admin is on plain http, so it cannot be used here.', 'translate-rocket' ),
+					// Sul telefono il pulsante resta VISIBILE ma spento: se sparisce, chi
+					// amministra dal telefono non sa nemmeno che la funzione esiste.
+					'phone'       => __( 'Translating in the browser needs Chrome or Edge on a computer: on phones and tablets the built-in translator does not exist. Open this page on a computer, or use the copy-and-paste route below, which works here too.', 'translate-rocket' ),
 					'downloading' => __( 'Downloading the language model — this happens once…', 'translate-rocket' ),
 					'preparing'   => __( 'Preparing…', 'translate-rocket' ),
 					/* translators: 1: strings done, 2: strings total. */

@@ -1134,3 +1134,61 @@ body {
 		gap: 5px;
 	}
 }
+
+/* --- il traduttore del browser sul telefono ------------------------------
+   Li' non esiste (Chrome ed Edge lo hanno solo su computer). Il pulsante non
+   sparisce piu': si mostra spento, cosi' chi apre l'editor dal telefono sa che
+   la funzione c'e' e dove usarla. Nascosto, nessuno lo sapeva. */
+.trrocket-spento {
+	opacity: .45;
+	cursor: not-allowed;
+	filter: grayscale(1);
+}
+.trrocket-spento:hover,
+.trrocket-spento:focus {
+	opacity: .55;
+}
+
+/* Il cartello che compare quando lo si tocca lo stesso. */
+.trrocket-solopc {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483646;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(12, 10, 32, .62);
+	backdrop-filter: blur(3px);
+}
+.trrocket-solopc[hidden] { display: none !important; }
+.trrocket-solopc-card {
+	max-width: 420px;
+	padding: 24px 26px 20px;
+	border-radius: 16px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+	font: 400 14px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif;
+	text-align: left;
+}
+.trrocket-solopc-card b {
+	display: block;
+	margin-bottom: 10px;
+	font-size: 18px;
+	font-weight: 700;
+}
+.trrocket-solopc-card p { margin: 0 0 18px; }
+.trrocket-solopc-card button {
+	display: block;
+	margin-left: auto;
+	padding: 9px 22px;
+	border: 0;
+	border-radius: 999px;
+	background: #4f46e5;
+	color: #fff;
+	font-weight: 600;
+	font-size: 14px;
+	cursor: pointer;
+}
+.trrocket-solopc-card button:hover { background: #4338ca; }

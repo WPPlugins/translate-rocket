@@ -174,16 +174,61 @@
 		return /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test( navigator.userAgent || '' );
 	}
 
-	function browserSa() {
+	// Tre esiti, non due:
+	//   'si'       → si puo' tradurre qui e ora;
+	//   'telefono' → il traduttore su questo dispositivo NON esiste (Chrome ed
+	//                Edge lo hanno solo su computer). Il pulsante si mostra
+	//                comunque, ma SPENTO: nasconderlo voleva dire che chi apre
+	//                l'editor dal telefono non sapeva nemmeno che la funzione
+	//                esistesse, e nelle dimostrazioni non si vedeva;
+	//   'no'       → browser senza traduttore: non c'e' niente da promettere.
+	function statoBrowser() {
 		if ( browserSaPromessa ) { return browserSaPromessa; }
-		if ( suTelefono() || typeof Translator === 'undefined' || ! Translator.availability || ! window.isSecureContext ) {
-			browserSaPromessa = Promise.resolve( false );
+		if ( suTelefono() ) {
+			browserSaPromessa = Promise.resolve( 'telefono' );
+		} else if ( typeof Translator === 'undefined' || ! Translator.availability || ! window.isSecureContext ) {
+			browserSaPromessa = Promise.resolve( 'no' );
 		} else {
 			browserSaPromessa = Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } )
-				.then( function ( st ) { return !! st && 'unavailable' !== st; } )
-				.catch( function () { return false; } );
+				.then( function ( st ) { return ( !! st && 'unavailable' !== st ) ? 'si' : 'no'; } )
+				.catch( function () { return 'no'; } );
 		}
 		return browserSaPromessa;
+	}
+
+	// Il cartello che spiega perche' quel pulsante e' spento. Si costruisce una
+	// volta sola e resta appeso al documento.
+	function avvisoSoloPc() {
+		var esistente = document.getElementById( 'trrocket-solopc' );
+		if ( esistente ) { esistente.hidden = false; return; }
+
+		var velo = document.createElement( 'div' );
+		velo.id = 'trrocket-solopc';
+		velo.className = 'trrocket-solopc';
+		velo.innerHTML = '<div class="trrocket-solopc-card" role="alertdialog" aria-modal="true">'
+			+ '<b></b><p></p><button type="button"></button></div>';
+		velo.querySelector( 'b' ).textContent = VE.i18n.soloPcTit || '';
+		velo.querySelector( 'p' ).textContent = VE.i18n.soloPcTxt || '';
+		velo.querySelector( 'button' ).textContent = VE.i18n.soloPcOk || 'OK';
+		var chiudi = function () { velo.hidden = true; };
+		velo.querySelector( 'button' ).addEventListener( 'click', chiudi );
+		velo.addEventListener( 'click', function ( e ) { if ( e.target === velo ) { chiudi(); } } );
+		document.addEventListener( 'keydown', function ( e ) { if ( 'Escape' === e.key ) { chiudi(); } } );
+		document.body.appendChild( velo );
+	}
+
+	// Spegne un pulsante senza toglierlo di mezzo. Il gestore si aggancia in
+	// fase di CATTURA e ferma la propagazione: cosi' scatta prima di quello
+	// vero, che resta registrato ma non parte mai.
+	function spegniPerTelefono( el ) {
+		el.classList.add( 'trrocket-spento' );
+		el.setAttribute( 'aria-disabled', 'true' );
+		if ( VE.i18n.soloPcTit ) { el.setAttribute( 'title', VE.i18n.soloPcTit ); }
+		el.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			e.stopPropagation();
+			avvisoSoloPc();
+		}, true );
 	}
 
 	function prendiTraduttore( rifai ) {
@@ -211,7 +256,11 @@
 
 	function mostraSeBrowserSa( el ) {
 		if ( ! el ) { return; }
-		browserSa().then( function ( si ) { if ( si ) { el.hidden = false; } } );
+		statoBrowser().then( function ( stato ) {
+			if ( 'no' === stato ) { return; }
+			el.hidden = false;
+			if ( 'telefono' === stato ) { spegniPerTelefono( el ); }
+		} );
 	}
 
 	function riempiColBrowser( src, ta, msg, bottone ) {
@@ -1790,9 +1839,10 @@
 		}
 
 		if ( brBtn ) {
-			browserSa().then( function ( si ) {
-				if ( ! si ) { return; }
+			statoBrowser().then( function ( stato ) {
+				if ( 'no' === stato ) { return; }
 				brBtn.hidden = false;
+				if ( 'telefono' === stato ) { spegniPerTelefono( brBtn ); return; }
 				// C'e' una strada automatica: la nota che dice "metti una chiave"
 				// non ha piu' ragione di stare li'.
 				if ( noteEl ) { noteEl.hidden = true; }

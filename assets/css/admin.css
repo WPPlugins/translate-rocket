@@ -1365,3 +1365,12 @@ textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overfl
 		min-width: 92px;
 	}
 }
+
+/* Il pulsante del traduttore del browser su telefono: spento, non sparito.
+   Nascosto, nessuno sapeva che la funzione esistesse. */
+.trrocket-wrap .trr-spento,
+.trrocket-wrap .trr-spento:hover {
+	opacity: .5;
+	filter: grayscale(1);
+	cursor: not-allowed;
+}
