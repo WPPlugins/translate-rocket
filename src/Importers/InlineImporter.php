@@ -41,6 +41,26 @@ class InlineImporter implements ImporterInterface {
 	 */
 	private const BLOCCO = 200;
 
+	/**
+	 * How long the "is there anything here?" answer is remembered.
+	 *
+	 * The Import screen asks every importer, on every page load. The others
+	 * query their own small tables; this one has to look through the posts,
+	 * with leading-wildcard LIKEs — which on a site with no such content means
+	 * a full scan every time. The answer changes only when someone migrates a
+	 * site, so an hour of memory costs nothing and spares the scan.
+	 */
+	private const MEMORIA = HOUR_IN_SECONDS;
+
+	/**
+	 * Ceiling for the preview count only.
+	 *
+	 * Counting means reading and splitting every post that carries markers.
+	 * On a large archive that is real work for a number nobody acts on, so the
+	 * preview stops here. The import itself is never capped: it does the lot.
+	 */
+	private const TETTO_ANTEPRIMA = 3000;
+
 	public function id(): string {
 		return 'inline';
 	}
@@ -106,23 +126,45 @@ class InlineImporter implements ImporterInterface {
 	}
 
 	public function is_available(): bool {
-		return ! empty( $this->candidati( 1 ) );
+		$chiave = 'trrocket_imp_inline_c';
+		$noto   = get_transient( $chiave );
+		if ( false !== $noto ) {
+			return '1' === $noto;
+		}
+		$ce = ! empty( $this->candidati( 1 ) );
+		set_transient( $chiave, $ce ? '1' : '0', self::MEMORIA );
+		return $ce;
 	}
 
 	/**
-	 * How many pairs could come in. It is a real count, not an estimate: the
-	 * same walk the import does, without writing anything.
+	 * How many pairs could come in.
+	 *
+	 * The same walk the import does, without writing anything — so on any
+	 * ordinary site the number is exact. On a very large archive the walk stops
+	 * at TETTO_ANTEPRIMA posts, and then the number is a floor: the import will
+	 * bring in that many or more, never fewer.
 	 */
 	public function count_available(): int {
-		return $this->cammina( false );
+		$chiave = 'trrocket_imp_inline_n';
+		$noto   = get_transient( $chiave );
+		if ( false !== $noto ) {
+			return (int) $noto;
+		}
+		$n = $this->cammina( false );
+		set_transient( $chiave, (string) $n, self::MEMORIA );
+		return $n;
 	}
 
 	/**
 	 * @return array{count:int,error:string}
 	 */
 	public function import(): array {
+		$n = $this->cammina( true );
+		// Dopo un'importazione i due numeri ricordati non valgono piu'.
+		delete_transient( 'trrocket_imp_inline_c' );
+		delete_transient( 'trrocket_imp_inline_n' );
 		return array(
-			'count' => $this->cammina( true ),
+			'count' => $n,
 			'error' => '',
 		);
 	}
@@ -136,6 +178,7 @@ class InlineImporter implements ImporterInterface {
 		$sorgente = (string) ( Settings::get()['source_language'] ?? 'en' );
 		$totale   = 0;
 		$salta    = 0;
+		$visti    = 0;
 
 		do {
 			$posts = $this->candidati( self::BLOCCO, $salta );
@@ -143,6 +186,12 @@ class InlineImporter implements ImporterInterface {
 
 			foreach ( $posts as $post ) {
 				$totale += $this->un_post( $post, $sorgente, $salva );
+				++$visti;
+			}
+
+			// Solo l'anteprima si ferma: l'importazione vera va fino in fondo.
+			if ( ! $salva && $visti >= self::TETTO_ANTEPRIMA ) {
+				break;
 			}
 		} while ( count( $posts ) === self::BLOCCO );
 

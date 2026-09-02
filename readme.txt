@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.10.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=NV0vFwFus4w
 
 **You do not need an API key at all.** Chrome and Edge on a computer carry a translator that runs on the device itself, and TranslateRocket can drive it: install the plugin, pick your languages, press one button and the site is translated. It costs nothing, needs no account, and the text never leaves your machine. Quality sits below DeepL and the AI models and it works one phrase at a time — so it is the fastest way to a translated site rather than the finest one — and everything it translates is kept, so adding a provider later never repeats the work.
 
-**Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand from TranslatePress, Polylang, WPML, Weglot, qTranslate, WPGlobus or WP Multilang — WPML's are read straight from its own tables, so the import still works after WPML has been deactivated, Weglot's come in from its CSV export, and the qTranslate family is read from the posts themselves, so it works even for sites whose plugin was removed years ago.
+**Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand — from **TranslatePress, Polylang, WPML, Weglot, qTranslate (X and XT), WPGlobus, WP Multilang, Bogo, Multilanguage by BestWebSoft and Loco Translate**, plus CSV and TMX for anything else. Most are read straight from the tables, the posts or the files, so the import still works after the other plugin has been deactivated or even deleted — which is the usual state of a site that is moving on.
 
 It detects translatable text as you browse — visible text, link titles, image alt, placeholders, ARIA labels, page titles and SEO meta — and serves each language under its own clean URL prefix (`/it/`, `/de/`), friendly to SEO and to page caches.
 
@@ -41,7 +41,8 @@ You translate however you like:
 * 🔗 **SEO-ready URLs**: translated slugs (e.g. `/it/chi-siamo/`) and `hreflang` tags.
 * 🚦 **Per-page visibility**: if a page has no equivalent in a language, redirect it, show a custom message, or 404 — per page, per language.
 * 🎌 **Flexible language switcher** as a shortcode `[translaterocket_switcher]`, a Gutenberg block, or a widget — inline, dropdown, or a **scrollable bar with ‹ › arrows** for many languages — with original SVG flags that render everywhere (including Windows). Show a switcher on desktop only, on mobile only, or both, to style a different menu for each.
-* 📥 **One-click import** of your existing translations from TranslatePress, Polylang, WPML, Weglot, qTranslate (X and XT), WPGlobus or WP Multilang — read straight from the tables or from the posts themselves, so the import works even when the other plugin has been deactivated or deleted.
+* 📥 **One-click import from ten other plugins** — TranslatePress, Polylang, WPML, Weglot, qTranslate (X and XT), WPGlobus, WP Multilang, Bogo, Multilanguage by BestWebSoft and Loco Translate — plus CSV and TMX for everything else. Read straight from the tables, the posts or the `.po` files, so it works even when the other plugin is gone.
+* 🖼️ **A different image for each language** — swap any picture for a translated one: switch on the visual editor, click the button on the image and pick another from your media library. For text baked into a picture, a screenshot of your own interface, or a photo that only makes sense in one country.
 * 🛒 **WooCommerce aware**: product and category slugs per language, the AJAX mini-cart and JS strings translated too, and customer emails rendered in the language the order was placed in.
 * 👀 **Preview mode**: review new translations or a fresh import on the real pages while visitors still see the default language — publish with one click when ready.
 * 📂 **Built for scale**: searchable, sortable page list for sites with hundreds of pages.
@@ -89,7 +90,9 @@ I build websites for a living, and I use TranslateRocket on every multilingual s
 
 = Do I need an AI key? =
 
-No, and nothing is limited without one. With no provider configured you can still click any text on the live page and type its translation, edit it again later, and publish it — translations are stored in your own database either way. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
+No — and without one you are not limited to typing by hand. **Chrome and Edge on a computer carry a translator that runs on the device itself, and one button puts it to work on your whole site.** It costs nothing, needs no account and no signup, and the text never leaves your machine. Quality sits below DeepL and the AI models, so it is the quickest way to a translated site rather than the finest one — but everything it translates is kept, so adding a provider later never repeats the work.
+
+Beyond that you can click any text on the live page and type its translation, edit it again later, and publish it. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
 
 = Do my translations stay on my site? =
 
@@ -103,7 +106,7 @@ Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store e
 
 Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. Wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is picked up automatically the first time such an email is sent and filed under "WooCommerce emails" in the translation screens, so you can translate it like anything else. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
 
-= Can I move from TranslatePress, Polylang, WPML, Weglot, qTranslate, WPGlobus or WP Multilang? =
+= Which plugins can I import my translations from? =
 
 Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated. Coming from Weglot (a hosted service)? Export your translations from the Weglot dashboard as a CSV and upload the file on the same Import screen — the columns are detected automatically and mapped to your target languages.
 
@@ -121,7 +124,7 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 4. Pick the language your site is written in and the languages to translate it into. Each one gets its own /xx/ URL.
 5. Every page at a glance, with how much of it is translated and what is still missing.
 6. Bring your own key — OpenAI, Anthropic, Gemini, DeepL or Google. You pay the provider directly, and a key is optional.
-7. Coming from another plugin? WPML, Polylang and TranslatePress are detected automatically; Weglot imports from its CSV export.
+7. Coming from another plugin? WPML, Polylang, TranslatePress, qTranslate, WPGlobus, WP Multilang, Bogo, Multilanguage and Loco Translate are all detected automatically; Weglot imports from its CSV export.
 8. Design the language switcher with a live preview — dropdown or list, flags, colours, corners and position.
 9. SEO for each page and language: the translated URL slug, the title Google shows and the meta description.
 10. Translation memory: the same phrase is never paid for twice, and you can see what that has saved you.
@@ -129,6 +132,17 @@ Open the page and use the "Language visibility" box to redirect it, show a custo
 
 
 == Changelog ==
+
+= 1.0.0 =
+* New: import from **Bogo**. It keeps one post per language, linked by two post meta values, so the pairing is exact — title, excerpt and body all come across.
+* New: import from **Multilanguage by BestWebSoft**, read straight from its two tables, including category and tag names.
+* New: import the translations you wrote **by hand with Loco Translate** — the `.po`/`.mo` files in `wp-content/languages/loco/`. Only your own work is read, not the language packs WordPress downloads by itself: those are thousands of strings nobody on your site chose, and they would bury the useful ones. Entries still marked "fuzzy" are skipped, because nobody has checked them yet.
+* New: **a different image for each language.** In the visual editor every picture carries a small button: click it and choose another image from the media library for that language. The picture is swapped on the translated page, `srcset` included — without that the browser quietly reloads the original and the change looks broken. Image addresses are kept apart from the text and are never sent to a translator: a URL comes back mangled and the picture disappears from the page.
+* Fix: the Import screen no longer scans every post each time it is opened. It asked each importer whether it had anything, and the qTranslate one had to look inside the posts to answer — on a large site that made the screen crawl. The answer is now remembered for an hour.
+* Fix: in the switcher's live preview the dropdown was stuck open. You could see the menu's colours, but never how it opens — which is half of what a dropdown does. The preview now uses the same markup and CSS as the real switcher, so it opens and closes on click exactly like the one on your site.
+* Fix: the three settings that only apply to the dropdown layout — how it opens, the arrow, the opening animation — are now switched off when you choose the inline or list layout, instead of looking live while doing nothing. Their values are kept, so changing layout no longer resets them.
+* Fix: the live preview now follows you as you scroll the switcher settings, instead of scrolling away after the first section.
+* With this release the plugin imports from ten other plugins, plus CSV and TMX.
 
 = 0.10.0 =
 * New: import from the qTranslate family — qTranslate-X, qTranslate-XT, WPGlobus and WP Multilang. These keep every language inside the post itself, separated by markers, so the translations are read from your posts and not from the other plugin's tables: the import works even on sites whose plugin was deactivated or deleted years ago, which is the usual case for qTranslate. All four marker styles are recognised, including the HTML-escaped one. Titles, excerpts and body text come across; a post with no section in your source language is left alone rather than guessed at.

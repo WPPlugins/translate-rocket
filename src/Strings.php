@@ -393,7 +393,8 @@ class Strings {
 				"SELECT COUNT(*)
 				 FROM {$strings} st
 				 LEFT JOIN {$translations} tr ON tr.string_id = st.id AND tr.language = %s
-				 WHERE tr.id IS NULL OR tr.status = 0 OR tr.translation IS NULL OR tr.translation = ''",
+				 WHERE st.type <> 'image'
+				   AND ( tr.id IS NULL OR tr.status = 0 OR tr.translation IS NULL OR tr.translation = '' )",
 				$lang
 			)
 		); // phpcs:ignore WordPress.DB
@@ -416,7 +417,12 @@ class Strings {
 				"SELECT st.id AS string_id, st.original
 				 FROM {$strings} st
 				 LEFT JOIN {$translations} tr ON tr.string_id = st.id AND tr.language = %s
-				 WHERE tr.id IS NULL OR tr.status = 0 OR tr.translation IS NULL OR tr.translation = ''
+				 -- Le immagini restano fuori: il loro 'testo' e' un indirizzo di
+				 -- file, e mandarlo a un traduttore lo storpierebbe facendo
+				 -- sparire l'immagine dalla pagina. Si cambiano a mano, con il
+				 -- selettore nell'editor visuale.
+				 WHERE st.type <> 'image'
+				   AND ( tr.id IS NULL OR tr.status = 0 OR tr.translation IS NULL OR tr.translation = '' )
 				 ORDER BY st.id ASC
 				 LIMIT %d",
 				$lang,

@@ -73,7 +73,11 @@
 		if ( rpx )   { ddbox += 'border-radius:0 0 ' + rpx + ' ' + rpx + ';'; }
 		if ( shadows[ sh ] ) { ddbox += 'box-shadow:' + shadows[ sh ] + ';'; }
 		if ( ddbox ) { out += '#trr-sw-preview .trrocket-dd-menu{' + ddbox + '}'; }
-		if ( rpx )   { out += '#trr-sw-preview .trr-prev-dd .trrocket-dd-toggle{border-bottom-left-radius:0;border-bottom-right-radius:0;}'; }
+		// Gli angoli in basso si appiattiscono SOLO da aperto, come fa il sito
+		// (.trrocket-dd.is-open .trrocket-dd-toggle). Prima erano piatti sempre,
+		// perche' nell'anteprima il menu era sempre aperto: da chiuso si vedeva un
+		// pulsante con due angoli quadrati che sul sito non esistono.
+		if ( rpx )   { out += '#trr-sw-preview .trr-prev-dd.is-open .trrocket-dd-toggle{border-bottom-left-radius:0;border-bottom-right-radius:0;}'; }
 		if ( text ) { out += '#trr-sw-preview .trrocket-switcher a,#trr-sw-preview .trrocket-switcher .trrocket-current span,#trr-sw-preview .trrocket-switcher-select,#trr-sw-preview .trrocket-dd-toggle,#trr-sw-preview .trrocket-dd-menu a{color:' + text + ';}'; }
 		if ( hv )   { out += '#trr-sw-preview .trrocket-switcher a:hover,#trr-sw-preview .trrocket-dd-menu a:hover,#trr-sw-preview .trrocket-dd-toggle:hover{color:' + hv + ';}'; }
 
@@ -97,7 +101,9 @@
 
 		var anim = el( 'sw_animation' ) ? el( 'sw_animation' ).value : 'fade';
 		if ( [ 'fade', 'slide', 'scale' ].indexOf( anim ) !== -1 ) {
-			out += '#trr-sw-preview .trr-prev-dd.is-open .trrocket-dd-menu,#trr-sw-preview .trr-prev-dd:hover .trrocket-dd-menu{animation:trr-anim-' + anim + ' .2s ease;}';
+			// Solo su .is-open: col :hover l'animazione ripartiva ogni volta che il
+			// mouse passava sopra al menu gia' aperto.
+			out += '#trr-sw-preview .trr-prev-dd.is-open .trrocket-dd-menu{animation:trr-anim-' + anim + ' .2s ease;}';
 		}
 		var hfx   = el( 'sw_hover_fx' ) ? el( 'sw_hover_fx' ).value : 'none';
 		var lk    = '#trr-sw-preview .trrocket-switcher a,#trr-sw-preview .trrocket-dd-menu a';
@@ -111,6 +117,107 @@
 		}
 
 		live.textContent = out;
+		// La larghezza, il bordo o il testo appena cambiati spostano il fondo del
+		// menu: lo spazio va rimisurato dopo che il browser ha riapplicato il CSS.
+		setTimeout( spazio, 0 );
+	}
+
+	/* -----------------------------------------------------------------------
+	   Il menu a tendina si apre e si chiude col clic, come sul sito.
+	   Prima il menu era inchiodato aperto da uno stile scritto nel markup: si
+	   vedevano i colori, ma non si poteva provare l'apertura — che e' meta' di
+	   quello che fa un selettore a tendina.
+	   Ora il markup e il CSS sono gli stessi del front-end, quindi qui basta
+	   ripetere quello che fa switcher.js sul sito.
+	   ----------------------------------------------------------------------- */
+	var dd = preview.querySelector( '.trr-prev-dd' );
+
+	// Il menu aperto e' fuori dal flusso (position:absolute), come sul sito:
+	// senza fargli spazio uscirebbe dal riquadro tratteggiato e finirebbe sopra
+	// ai comandi qui sotto.
+	function spazio() {
+		if ( ! dd || ! dd.classList.contains( 'is-open' ) ) {
+			preview.style.minHeight = '';
+			return;
+		}
+		var menu = dd.querySelector( '.trrocket-dd-menu' );
+		if ( ! menu ) { return; }
+		var p = preview.getBoundingClientRect();
+		var m = menu.getBoundingClientRect();
+		preview.style.minHeight = Math.ceil( m.bottom - p.top + 24 ) + 'px';
+	}
+
+	function apri( aperto ) {
+		if ( ! dd ) { return; }
+		dd.classList.toggle( 'is-open', aperto );
+		var t = dd.querySelector( '.trrocket-dd-overlay .trrocket-dd-toggle' );
+		if ( t ) { t.setAttribute( 'aria-expanded', aperto ? 'true' : 'false' ); }
+		spazio();
+	}
+
+	preview.addEventListener( 'click', function ( e ) {
+		if ( ! dd || ! e.target.closest ) { return; }
+		// Solo il pulsante vero: quello dentro all'ancora e' nascosto e serve
+		// unicamente a dare la larghezza.
+		var t = e.target.closest( '.trrocket-dd-overlay .trrocket-dd-toggle' );
+		if ( t && dd.contains( t ) ) {
+			apri( ! dd.classList.contains( 'is-open' ) );
+			return;
+		}
+		// Una voce del menu non porta da nessuna parte qui dentro: si chiude, come
+		// farebbe la pagina cambiando lingua.
+		if ( e.target.closest( '.trrocket-dd-menu a' ) ) { apri( false ); }
+	} );
+
+	// Fuori dall'anteprima e Escape chiudono, esattamente come sul sito.
+	document.addEventListener( 'click', function ( e ) {
+		if ( dd && ! preview.contains( e.target ) ) { apri( false ); }
+	} );
+	document.addEventListener( 'keyup', function ( e ) {
+		if ( 'Escape' === e.key ) { apri( false ); }
+	} );
+
+	/* -----------------------------------------------------------------------
+	   Tre opzioni valgono SOLO per la tendina: come si apre, la freccia e
+	   l'animazione di apertura. Con "inline" o "list" non fanno niente, e un
+	   comando che non fa niente ma sembra acceso e' peggio di uno spento: si
+	   prova, non succede nulla e si pensa che sia rotto.
+	   ----------------------------------------------------------------------- */
+	var SOLO_TENDINA = [ 'sw_dd_trigger', 'sw_dd_caret', 'sw_animation' ];
+
+	function soloTendina() {
+		var tendina = el( 'sw_type' ) && 'dropdown' === el( 'sw_type' ).value;
+		SOLO_TENDINA.forEach( function ( id ) {
+			var e = el( id );
+			if ( ! e ) { return; }
+			e.disabled = ! tendina;
+			var riga = e.closest ? e.closest( 'tr' ) : null;
+			if ( riga ) { riga.classList.toggle( 'trr-off', ! tendina ); }
+
+			// ⚠️ Un campo disabilitato NON viene inviato dal modulo: salvando con la
+			// tendina spenta, chi legge il POST non troverebbe niente e rimetterebbe
+			// il valore di partenza (dd_trigger torna "click", la freccia si
+			// spegne, l'animazione torna "fade"). Cioe' cambiare tipo cancellerebbe
+			// di nascosto delle impostazioni gia' scelte. Finche' e' spento il
+			// valore viaggia in un campo nascosto.
+			var cella = e.parentNode;
+			if ( ! cella ) { return; }
+			var eco = cella.querySelector( 'input.trr-eco[data-per="' + id + '"]' );
+			var serve = ! tendina && ( 'checkbox' !== e.type || e.checked );
+			if ( serve && ! eco ) {
+				eco = document.createElement( 'input' );
+				eco.type = 'hidden';
+				eco.className = 'trr-eco';
+				eco.setAttribute( 'data-per', id );
+				eco.name = e.name;
+				cella.appendChild( eco );
+			}
+			if ( serve ) { eco.value = ( 'checkbox' === e.type ) ? '1' : e.value; }
+			else if ( eco && eco.parentNode ) { eco.parentNode.removeChild( eco ); }
+		} );
+		// Niente scritte aggiunte qui: le tre righe dicono gia' nel loro testo che
+		// valgono solo per la tendina, e quel testo passa dalle traduzioni. Una
+		// frase inglese scritta a mano nel JavaScript non si tradurrebbe.
 	}
 
 	/* Layout / show / names (live). */
@@ -121,7 +228,6 @@
 		var eng  = el( 'sw_english' ) ? el( 'sw_english' ).checked : false;
 
 		var ul = preview.querySelector( '.trr-prev-ul' );
-		var dd = preview.querySelector( '.trr-prev-dd' );
 
 		if ( ul ) {
 			ul.style.display = ( 'dropdown' === type ) ? 'none' : '';
@@ -132,7 +238,12 @@
 			}
 		}
 		if ( dd ) {
+			var eraTendina = 'inline-block' === dd.style.display;
 			dd.style.display = ( 'dropdown' === type ) ? 'inline-block' : 'none';
+			// Scegliendo "dropdown" si apre da solo, se no i colori del menu non si
+			// vedrebbero finche' non ci si clicca sopra. Poi comanda il clic.
+			if ( 'dropdown' === type && ! eraTendina ) { apri( true ); }
+			if ( 'dropdown' !== type ) { apri( false ); }
 		}
 
 		Array.prototype.forEach.call( preview.querySelectorAll( '.trrocket-flag-wrap' ), function ( e ) {
@@ -149,6 +260,7 @@
 		if ( caretEl ) {
 			caretEl.style.display = ( el( 'sw_dd_caret' ) && ! el( 'sw_dd_caret' ).checked ) ? 'none' : '';
 		}
+		soloTendina();
 		applyTextStyle();
 	}
 
@@ -254,6 +366,12 @@
 	if ( noBdEl ) {
 		noBdEl.addEventListener( 'change', update );
 	}
+	// Se si cambia una di queste mentre e' spenta non si puo' (e' disabilitata),
+	// ma il valore puo' cambiare da un preset: l'eco si riallinea.
+	SOLO_TENDINA.forEach( function ( id ) {
+		var e = el( id );
+		if ( e ) { e.addEventListener( 'change', soloTendina ); }
+	} );
 	var shEl = el( 'sw_shadow' );
 	if ( shEl ) {
 		shEl.addEventListener( 'change', update );
@@ -263,13 +381,14 @@
 		if ( e ) {
 			e.addEventListener( 'change', function () {
 				update();
-				// Replay the open animation in the preview so the choice is visible.
-				var dd = preview.querySelector( '.trr-prev-dd' );
+				// Si rigioca l'animazione di apertura, cosi' la scelta si vede.
+				// Prima richiudeva da sola dopo 900ms: adesso che il menu si apre e
+				// si chiude davvero, richiuderlo vorrebbe dire chiudere quello che
+				// l'utente aveva aperto apposta. Resta aperto.
 				if ( dd ) {
 					dd.classList.remove( 'is-open' );
 					void dd.offsetWidth;
-					dd.classList.add( 'is-open' );
-					setTimeout( function () { dd.classList.remove( 'is-open' ); }, 900 );
+					apri( true );
 				}
 			} );
 		}

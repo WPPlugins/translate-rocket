@@ -1307,6 +1307,198 @@
 		} );
 	}
 
+	// ---------------------------------------------------------------------
+	// Un'immagine diversa per questa lingua.
+	//
+	// Il "testo" di un'immagine e' l'indirizzo del file, quindi si salva con
+	// lo stesso meccanismo di tutto il resto: origine = indirizzo originale,
+	// traduzione = indirizzo scelto. Cambia solo il modo di sceglierla, che
+	// qui e' la libreria di WordPress e non una casella dove scrivere.
+	// ---------------------------------------------------------------------
+	var popImg = null;
+
+	// Accanto all'elemento se c'e' spazio, se no sotto, e comunque sempre
+	// dentro allo schermo. Stessa logica di position(), ma quella lavora sulle
+	// variabili del popup di testo e riusarla sposterebbe l'altro pannello.
+	function accanto( pannello, el ) {
+		var r   = el.getBoundingClientRect();
+		var vh  = window.innerHeight || document.documentElement.clientHeight;
+		var vw  = document.documentElement.clientWidth;
+		var ph  = pannello.offsetHeight;
+		var pw  = pannello.offsetWidth;
+		var gap = 10;
+		var left;
+		var top;
+
+		if ( r.right + gap + pw <= vw - 8 ) {
+			left = r.right + gap;
+			top  = Math.max( 8, Math.min( r.top, vh - ph - 8 ) );
+		} else if ( r.left - gap - pw >= 8 ) {
+			left = r.left - gap - pw;
+			top  = Math.max( 8, Math.min( r.top, vh - ph - 8 ) );
+		} else {
+			left = Math.max( 8, Math.min( r.left, vw - pw - 10 ) );
+			top  = ( r.bottom + gap + ph <= vh - 8 ) ? ( r.bottom + gap ) : ( r.top - gap - ph );
+			top  = Math.max( 8, Math.min( top, vh - ph - 8 ) );
+		}
+		pannello.style.left = left + 'px';
+		pannello.style.top  = top + 'px';
+	}
+
+	function chiudiImg() {
+		if ( popImg && popImg.parentNode ) { popImg.parentNode.removeChild( popImg ); }
+		popImg = null;
+	}
+
+	function apriImg( el ) {
+		chiudiImg();
+		closePop();
+
+		var originale = decode( el.getAttribute( 'data-trr-img' ) );
+		var attuale   = el.getAttribute( 'src' ) || originale;
+
+		popImg = document.createElement( 'div' );
+		popImg.className = 'trrocket-ve-pop trrocket-ve-imgpop';
+		popImg.innerHTML =
+			'<div class="trrocket-ve-head">' +
+				'<span class="trrocket-ve-drag">✥</span>' +
+				'<b class="trrocket-ve-imgtit"></b>' +
+				'<span class="trrocket-ve-close">✕</span>' +
+			'</div>' +
+			'<p class="trrocket-ve-imgtxt"></p>' +
+			'<div class="trrocket-ve-imgprev"><img alt=""><span class="trrocket-ve-imglab"></span></div>' +
+			'<input type="url" class="trrocket-ve-imgurl" spellcheck="false">' +
+			'<div class="trrocket-ve-imgbtns">' +
+				'<button type="button" class="trrocket-ve-imgpick"></button>' +
+				'<button type="button" class="trrocket-ve-imgreset"></button>' +
+				'<button type="button" class="trrocket-ve-imgsave"></button>' +
+			'</div>' +
+			'<div class="trrocket-ve-msg"></div>';
+
+		popImg.querySelector( '.trrocket-ve-imgtit' ).textContent  = VE.i18n.imgTit || '';
+		popImg.querySelector( '.trrocket-ve-imgtxt' ).textContent  = VE.i18n.imgTxt || '';
+		popImg.querySelector( '.trrocket-ve-imgpick' ).textContent = VE.i18n.imgPick || '';
+		popImg.querySelector( '.trrocket-ve-imgreset' ).textContent = VE.i18n.imgReset || '';
+		popImg.querySelector( '.trrocket-ve-imgsave' ).textContent = VE.i18n.save || 'Save';
+
+		var anteprima = popImg.querySelector( '.trrocket-ve-imgprev img' );
+		var etichetta = popImg.querySelector( '.trrocket-ve-imglab' );
+		var casella   = popImg.querySelector( '.trrocket-ve-imgurl' );
+		var msg       = popImg.querySelector( '.trrocket-ve-msg' );
+
+		function mostra( url ) {
+			anteprima.src = url;
+			casella.value = url;
+			etichetta.textContent = ( url === originale )
+				? ( VE.i18n.imgOriginal || '' )
+				: ( VE.i18n.imgNow || '' );
+		}
+		mostra( attuale );
+
+		document.body.appendChild( popImg );
+		accanto( popImg, el );
+
+		// La libreria di WordPress. Se per qualsiasi motivo non c'e', resta la
+		// casella dell'indirizzo: meglio una strada in meno che un pulsante
+		// che non fa niente.
+		popImg.querySelector( '.trrocket-ve-imgpick' ).addEventListener( 'click', function () {
+			if ( ! window.wp || ! window.wp.media ) {
+				msg.textContent = VE.i18n.imgNoMedia || '';
+				casella.focus();
+				return;
+			}
+			var telaio = window.wp.media( {
+				title: VE.i18n.imgPickTit || '',
+				button: { text: VE.i18n.imgPickUse || '' },
+				library: { type: 'image' },
+				multiple: false,
+			} );
+			telaio.on( 'select', function () {
+				var scelta = telaio.state().get( 'selection' ).first();
+				if ( scelta ) { mostra( scelta.toJSON().url ); }
+			} );
+			telaio.open();
+		} );
+
+		popImg.querySelector( '.trrocket-ve-imgreset' ).addEventListener( 'click', function () {
+			mostra( originale );
+		} );
+
+		popImg.querySelector( '.trrocket-ve-imgsave' ).addEventListener( 'click', function () {
+			var scelto = trimEdge( casella.value );
+			if ( '' === scelto ) { return; }
+			var bottone = this;
+			setBusy( bottone, true );
+			// Tornare all'originale vuol dire salvare una traduzione uguale
+			// all'originale: il motore non sostituisce piu' niente.
+			api( 'trrocket_ve_save', { src: originale, translation: scelto, type: 'image' }, function ( res ) {
+				setBusy( bottone, false );
+				if ( res && res.success ) {
+					el.setAttribute( 'src', scelto );
+					// Anche qui: srcset resterebbe quello di prima e il browser
+					// ricaricherebbe la foto originale.
+					el.removeAttribute( 'srcset' );
+					el.removeAttribute( 'sizes' );
+					chiudiImg();
+				} else {
+					msg.textContent = '⚠';
+				}
+			} );
+		} );
+
+		popImg.querySelector( '.trrocket-ve-close' ).addEventListener( 'click', chiudiImg );
+	}
+
+	// Un pulsantino su ogni immagine marcata.
+	//
+	// Senza, un'immagine coperta da qualcosa non si puo' aprire: nelle hero a
+	// tutta larghezza il titolo sta SOPRA alla foto, quindi il clic arriva al
+	// testo e l'immagine sotto e' irraggiungibile. E non si puo' dirottare il
+	// clic sul contenitore: quel testo e' a sua volta da tradurre, ed e' il
+	// bersaglio piu' probabile.
+	function segnaImmagini() {
+		var viste = document.querySelectorAll( 'img.trrocket-ed-img' );
+		if ( ! viste.length ) { return; }
+
+		var strato = document.getElementById( 'trrocket-ve-imgbadges' );
+		if ( ! strato ) {
+			strato = document.createElement( 'div' );
+			strato.id = 'trrocket-ve-imgbadges';
+			document.body.appendChild( strato );
+		}
+		strato.innerHTML = '';
+
+		Array.prototype.forEach.call( viste, function ( img ) {
+			var r = img.getBoundingClientRect();
+			// Fuori schermo o troppo piccola per meritarsi un pulsante.
+			if ( r.width < 60 || r.height < 40 || r.bottom < 0 || r.top > window.innerHeight ) { return; }
+
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'trrocket-ve-imgbadge';
+			b.textContent = VE.i18n.imgPick || 'Image';
+			b.style.left = Math.round( r.left + 8 ) + 'px';
+			b.style.top  = Math.round( r.top + 8 ) + 'px';
+			b.addEventListener( 'click', function ( ev ) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				commit( function () { apriImg( img ); } );
+			} );
+			strato.appendChild( b );
+		} );
+	}
+
+	// I pulsantini seguono la pagina: le posizioni sono in coordinate dello
+	// schermo, quindi vanno rifatte quando si scorre o si ridimensiona.
+	var attesaBadge = null;
+	function ridisegnaBadge() {
+		if ( attesaBadge ) { clearTimeout( attesaBadge ); }
+		attesaBadge = setTimeout( segnaImmagini, 120 );
+	}
+	window.addEventListener( 'scroll', ridisegnaBadge, { passive: true } );
+	window.addEventListener( 'resize', ridisegnaBadge );
+	setTimeout( segnaImmagini, 600 );
+
 	// Click a wrapped text -> open its editor (saving any unsaved edit first).
 	document.addEventListener( 'click', function ( e ) {
 		if ( e.target.closest && e.target.closest( '.trrocket-ve-close' ) ) {
@@ -1352,6 +1544,16 @@
 					openPop( el );
 				}
 			} );
+			return;
+		}
+		// Le immagini si guardano PRIMA degli attributi: un <img> ha quasi
+		// sempre anche un alt tradotto, e finirebbe nel ramo sbagliato aprendo
+		// l'editor del testo alternativo invece del selettore.
+		var imgEl = e.target.closest ? e.target.closest( '.trrocket-ed-img' ) : null;
+		if ( imgEl ) {
+			e.preventDefault();
+			e.stopPropagation();
+			commit( function () { apriImg( imgEl ); } );
 			return;
 		}
 		var attrEl = e.target.closest ? e.target.closest( '.trrocket-ed-attr' ) : null;

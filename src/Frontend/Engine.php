@@ -407,6 +407,12 @@ class Engine {
 		foreach ( self::ATTRIBUTES as $attr ) {
 			$attr_nodes[ $attr ] = iterator_to_array( $xpath->query( "//*[@{$attr}][not({$skip_el})][not(self::link)]" ) );
 		}
+		// Le immagini: il loro `src` si tratta come tutto il resto, cioe' come una
+		// cosa che puo' avere una versione per lingua. Serve a chi ha una foto con
+		// del testo dentro, una locandina, un banner: tradurre la didascalia non
+		// basta se l'immagine stessa parla un'altra lingua.
+		$img_nodes = iterator_to_array( $xpath->query( "//img[@src][not({$skip_el})]" ) );
+
 		$desc_nodes   = iterator_to_array( $xpath->query( '//meta[@name="description"]/@content' ) );
 		$social_nodes = iterator_to_array( $xpath->query( '//meta[@property="og:title" or @property="og:description" or @name="twitter:title" or @name="twitter:description"]/@content' ) );
 		$title_nodes  = iterator_to_array( $xpath->query( '//head/title' ) );
@@ -421,6 +427,9 @@ class Engine {
 				foreach ( $els as $el ) {
 					$candidates[] = trim( (string) $el->getAttribute( $attr ) );
 				}
+			}
+			foreach ( $img_nodes as $img ) {
+				$candidates[] = trim( (string) $img->getAttribute( 'src' ) );
 			}
 			foreach ( $desc_nodes as $meta ) {
 				$candidates[] = trim( (string) $meta->nodeValue );
@@ -512,6 +521,50 @@ class Engine {
 					}
 					$changed = true;
 				}
+			}
+		}
+
+		// Immagini. Il "testo" qui e' l'indirizzo del file, e si comporta come una
+		// stringa qualunque: si raccoglie, si cerca una versione per questa lingua,
+		// e se c'e' si sostituisce.
+		foreach ( $img_nodes as $img ) {
+			$src = trim( (string) $img->getAttribute( 'src' ) );
+			// Un'immagine incorporata nella pagina (data:) non ha un indirizzo da
+			// sostituire, e ficcarla nell'elenco delle stringhe lo riempirebbe di
+			// migliaia di caratteri illeggibili.
+			if ( '' === $src || 0 === stripos( $src, 'data:' ) ) {
+				continue;
+			}
+
+			if ( $this->do_collect ) {
+				$collected[] = array(
+					// Il tipo e' 'image' e non 'attribute' apposta: cosi' la
+					// traduzione automatica sa che qui non c'e' niente da tradurre.
+					// Mandare un indirizzo a DeepL o all'AI non e' solo inutile:
+					// tornerebbe indietro storpiato, e l'immagine sparirebbe.
+					'original' => $src,
+					'type'     => 'image',
+					'context'  => 'src',
+				);
+			}
+
+			if ( isset( $map[ $src ] ) ) {
+				$img->setAttribute( 'src', $map[ $src ] );
+				// srcset e sizes vanno tolti: restano quelli dell'immagine di
+				// partenza, e il browser sceglierebbe da li' ignorando il src
+				// appena messo. Sembrerebbe che la sostituzione non funzioni.
+				$img->removeAttribute( 'srcset' );
+				$img->removeAttribute( 'sizes' );
+				$changed = true;
+			}
+
+			if ( $editing ) {
+				$img->setAttribute( 'data-trr-img', rawurlencode( $src ) );
+				$cls = (string) $img->getAttribute( 'class' );
+				if ( false === strpos( ' ' . $cls . ' ', ' trrocket-ed-img ' ) ) {
+					$img->setAttribute( 'class', '' === $cls ? 'trrocket-ed-img' : $cls . ' trrocket-ed-img' );
+				}
+				$changed = true;
 			}
 		}
 

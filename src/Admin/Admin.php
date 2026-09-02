@@ -1495,6 +1495,7 @@ class Admin {
 		$items  = '';
 		$toggle = '';
 		$menu   = '';
+		$widest = '';
 		foreach ( $langs as $code ) {
 			$flag = \TranslateRocket\Flags::svg( $code );
 			if ( '' === $flag ) {
@@ -1511,12 +1512,31 @@ class Admin {
 				$items .= '<li><a role="link" tabindex="0">' . $label . '</a></li>';
 				$menu  .= '<li><a role="link" tabindex="0">' . $label . '</a></li>';
 			}
+			// The widest name decides the control's width, exactly as on the front-end.
+			if ( mb_strlen( Languages::label( $code ) ) > mb_strlen( $widest ) ) {
+				$widest = Languages::label( $code );
+			}
 		}
+
+		$caret = '<span class="trrocket-dd-caret" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+		// Same structure as render_dropdown() on the front-end: an invisible in-flow
+		// ANCHOR sized to the widest item, plus the interactive OVERLAY on top. The
+		// preview used to be a simplified box whose menu was nailed open with an
+		// inline "display:block": you could see the menu's colours but never how it
+		// opens, which is half of what a switcher does. Now it opens and closes for
+		// real, on the same markup and the same CSS as the site.
+		$anchor = '<div class="trrocket-dd-anchor" aria-hidden="true">'
+			. '<span class="trrocket-dd-toggle"><span class="trrocket-flag-wrap">' . \TranslateRocket\Flags::svg( $current ) . '</span> <span class="trrocket-name">' . esc_html( $widest ) . '</span>' . $caret . '</span>'
+			. '</div>';
 
 		return '<ul class="trrocket-switcher trr-prev-ul">' . $items . '</ul>'
 			. '<div class="trrocket-dd trr-prev-dd" style="display:none">'
-			. '<button type="button" class="trrocket-dd-toggle">' . $toggle . ' <span class="trrocket-dd-caret">&#9662;</span></button>'
-			. '<ul class="trrocket-dd-menu" style="position:static;display:block;margin-top:0">' . $menu . '</ul>'
+			. $anchor
+			. '<div class="trrocket-dd-overlay">'
+			. '<button type="button" class="trrocket-dd-toggle" aria-haspopup="true" aria-expanded="false">' . $toggle . $caret . '</button>'
+			. '<ul class="trrocket-dd-menu">' . $menu . '</ul>'
+			. '</div>'
 			. '</div>';
 	}
 
@@ -1629,6 +1649,7 @@ class Admin {
 							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Arrow', 'translate-rocket' ); ?></th><td>
 								<label><input type="checkbox" id="sw_dd_caret" name="sw_dd_caret" value="1" <?php checked( ! empty( $g( 'dd_caret' ) ) ); ?> /> <?php esc_html_e( 'Show an arrow that flips when the dropdown opens', 'translate-rocket' ); ?></label>
+								<p class="description"><?php esc_html_e( 'Only for the “Dropdown” layout.', 'translate-rocket' ); ?></p>
 							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Flag corners', 'translate-rocket' ); ?></th><td>
 								<div class="trr-corner-pad">
@@ -1721,6 +1742,7 @@ class Admin {
 									<option value="slide" <?php selected( $g( 'animation' ), 'slide' ); ?>><?php esc_html_e( 'Slide down', 'translate-rocket' ); ?></option>
 									<option value="scale" <?php selected( $g( 'animation' ), 'scale' ); ?>><?php esc_html_e( 'Scale', 'translate-rocket' ); ?></option>
 								</select>
+								<p class="description"><?php esc_html_e( 'Only for the “Dropdown” layout.', 'translate-rocket' ); ?></p>
 							</td></tr>
 							<tr><th scope="row"><?php esc_html_e( 'Hover effect', 'translate-rocket' ); ?> <?php $this->info( __( 'A subtle effect on each language when the visitor hovers it.', 'translate-rocket' ) ); ?></th><td>
 								<select id="sw_hover_fx" name="sw_hover_fx">
@@ -1824,8 +1846,8 @@ class Admin {
 					<?php submit_button( __( 'Save switcher', 'translate-rocket' ) ); ?>
 				</form>
 
-				<div style="flex:1 1 300px;min-width:280px">
-					<div class="trrocket-card" style="position:sticky;top:40px">
+				<div class="trr-sw-side">
+					<div class="trrocket-card trr-sw-sticky">
 						<h2><?php esc_html_e( 'Live preview', 'translate-rocket' ); ?></h2>
 						<div id="trr-sw-preview" style="padding:24px;border:1px dashed #ccd0d4;border-radius:8px;background:#fff;text-align:center">
 							<?php echo wp_kses( $this->switcher_preview() , \TranslateRocket\Kses::html_rules() ); ?>

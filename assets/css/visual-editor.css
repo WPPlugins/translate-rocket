@@ -1192,3 +1192,98 @@ body {
 	cursor: pointer;
 }
 .trrocket-solopc-card button:hover { background: #4338ca; }
+
+/* --- un'immagine diversa per lingua ---------------------------------------
+   Il pannello che si apre cliccando una foto in modalita' editor. Stessa
+   veste degli altri, ma con l'anteprima: si sceglie un'immagine guardandola,
+   non leggendo un indirizzo. */
+.trrocket-ve-imgpop { width: 320px; }
+.trrocket-ve-imgtxt {
+	margin: 0 0 10px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #50575e;
+}
+.trrocket-ve-imgprev {
+	position: relative;
+	margin-bottom: 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow: hidden;
+	background: repeating-conic-gradient(#f0f0f1 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+.trrocket-ve-imgprev img {
+	display: block;
+	width: 100%;
+	max-height: 190px;
+	object-fit: contain;
+}
+.trrocket-ve-imglab {
+	position: absolute;
+	left: 8px;
+	bottom: 8px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: rgba(12, 10, 32, .78);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+}
+.trrocket-ve-imgurl {
+	width: 100%;
+	margin-bottom: 10px;
+	padding: 7px 9px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	font-size: 12px;
+	font-family: Consolas, Monaco, monospace;
+}
+.trrocket-ve-imgbtns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.trrocket-ve-imgbtns button {
+	flex: 1 1 auto;
+	padding: 8px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.trrocket-ve-imgbtns .trrocket-ve-imgsave {
+	border-color: #4f46e5;
+	background: #4f46e5;
+	color: #fff;
+}
+.trrocket-ve-imgbtns button:hover { filter: brightness(.96); }
+
+/* In modalita' editor le immagini si fanno riconoscere come cliccabili, come
+   gia' fanno i testi. */
+.trrocket-ed-img {
+	cursor: pointer;
+	outline: 2px dashed rgba(79, 70, 229, .45);
+	outline-offset: 2px;
+}
+.trrocket-ed-img:hover { outline-color: rgba(79, 70, 229, .9); }
+
+/* Il pulsantino che apre il selettore, appoggiato sull'immagine.
+   Serve perche' un'immagine coperta da un testo (le hero con il titolo sopra)
+   non si potrebbe cliccare: il clic arriverebbe al testo. */
+#trrocket-ve-imgbadges { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+.trrocket-ve-imgbadge {
+	position: fixed;
+	pointer-events: auto;
+	padding: 5px 11px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(79, 70, 229, .95);
+	color: #fff;
+	font: 600 11px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: .01em;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.trrocket-ve-imgbadge:hover { background: #4338ca; }

@@ -172,6 +172,13 @@ class VisualEditor {
 	 * Editor assets + config.
 	 */
 	public function assets(): void {
+		// Il selettore di immagini di WordPress: serve per scegliere una foto
+		// diversa per una lingua. Si accoda solo in modalita' editor, che gia'
+		// e' riservata a chi amministra: i visitatori non se lo portano dietro.
+		if ( function_exists( 'wp_enqueue_media' ) ) {
+			wp_enqueue_media();
+		}
+
 		wp_enqueue_style(
 			'trrocket-visual-editor',
 			TRROCKET_URL . 'assets/css/visual-editor.css',
@@ -234,6 +241,18 @@ class VisualEditor {
 					'soloPcTit'      => __( 'This one needs a computer', 'translate-rocket' ),
 					'soloPcTxt'      => __( 'Chrome and Edge carry a translator that runs on the device itself, but only on a desktop computer — on phones and tablets it does not exist. Open this page on a computer to translate with no key. Everything else here works on a phone as usual.', 'translate-rocket' ),
 					'soloPcOk'       => __( 'Got it', 'translate-rocket' ),
+					// Un'immagine per lingua: una locandina, una foto col testo
+					// dentro, un banner. Tradurre la didascalia non basta se
+					// l'immagine stessa parla un'altra lingua.
+					'imgTit'         => __( 'Image for this language', 'translate-rocket' ),
+					'imgTxt'         => __( 'Show a different image to readers of this language. The original is untouched, and every other language keeps it.', 'translate-rocket' ),
+					'imgPick'        => __( 'Choose image', 'translate-rocket' ),
+					'imgPickTit'     => __( 'Choose the image for this language', 'translate-rocket' ),
+					'imgPickUse'     => __( 'Use this image', 'translate-rocket' ),
+					'imgReset'       => __( 'Back to the original', 'translate-rocket' ),
+					'imgOriginal'    => __( 'Original', 'translate-rocket' ),
+					'imgNow'         => __( 'Shown in this language', 'translate-rocket' ),
+					'imgNoMedia'     => __( 'The media library did not load, so paste an image address instead.', 'translate-rocket' ),
 					'bulkPasteHead'  => __( 'Or: copy → translate → paste back', 'translate-rocket' ),
 					'bulkStep1'      => __( '1. Copy the source text', 'translate-rocket' ),
 					'bulkStep2'      => __( '2. Paste it back, keeping the 1. 2. 3. numbers on each line', 'translate-rocket' ),
@@ -605,8 +624,23 @@ class VisualEditor {
 		$trans = isset( $_POST['translation'] ) ? sanitize_textarea_field( wp_unslash( $_POST['translation'] ) ) : '';
 		$lang  = isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '';
 		// Optional: editing an attribute (alt/title/…) instead of page text.
-		$type = isset( $_POST['type'] ) && 'attribute' === $_POST['type'] ? 'attribute' : 'text';
-		$ctx  = ( 'attribute' === $type && isset( $_POST['ctx'] ) ) ? sanitize_key( wp_unslash( $_POST['ctx'] ) ) : null;
+		// 'image' e' un tipo a se': serve a tenere gli indirizzi delle immagini
+		// FUORI dalla traduzione automatica. Salvarli come 'text' vanificherebbe
+		// l'esclusione, e un traduttore restituirebbe un indirizzo storpiato
+		// facendo sparire l'immagine dalla pagina.
+		$type = 'text';
+		if ( isset( $_POST['type'] ) ) {
+			$chiesto = sanitize_key( wp_unslash( $_POST['type'] ) );
+			if ( in_array( $chiesto, array( 'attribute', 'image' ), true ) ) {
+				$type = $chiesto;
+			}
+		}
+		$ctx = null;
+		if ( 'attribute' === $type && isset( $_POST['ctx'] ) ) {
+			$ctx = sanitize_key( wp_unslash( $_POST['ctx'] ) );
+		} elseif ( 'image' === $type ) {
+			$ctx = 'src';
+		}
 		if ( '' === $src || '' === $lang || ! Languages::exists( $lang ) ) {
 			wp_send_json_error( 'invalid' );
 		}

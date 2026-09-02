@@ -1374,3 +1374,47 @@ textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overfl
 	filter: grayscale(1);
 	cursor: not-allowed;
 }
+
+/* A setting that does nothing for the current layout is shown switched off, not
+   just annotated: the three dropdown-only options (how it opens, the arrow, the
+   opening animation) do nothing with the "inline" and "list" layouts. A control
+   that looks live but isn't reads as broken. */
+.trrocket-wrap tr.trr-off th,
+.trrocket-wrap tr.trr-off td {
+	opacity: 0.45;
+}
+
+.trrocket-wrap tr.trr-off td .description {
+	font-style: italic;
+}
+
+/* Live preview that stays in view while you scroll the settings.
+   It was already position:sticky and it still scrolled away: sticky only works
+   INSIDE its own container, and the row uses align-items:flex-start, so this
+   column was only as tall as its content (287px against a 3900px page). Once
+   you scrolled past those 287px the card left with it. Stretching the column
+   to the full height of the row gives the card the whole page to travel. */
+.trr-sw-side {
+	flex: 1 1 300px;
+	min-width: 280px;
+	align-self: stretch;
+}
+
+.trr-sw-sticky {
+	position: sticky;
+	top: 40px;
+	/* On a short window the card could be taller than the screen, and a sticky
+	   box taller than the viewport still hides its top: it scrolls inside instead. */
+	max-height: calc( 100vh - 60px );
+	overflow: auto;
+}
+
+/* Stacked layout (narrow screens): the preview sits above the settings, so
+   pinning it would just eat the screen. */
+@media ( max-width: 782px ) {
+	.trr-sw-sticky {
+		position: static;
+		max-height: none;
+		overflow: visible;
+	}
+}

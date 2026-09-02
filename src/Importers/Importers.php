@@ -25,6 +25,9 @@ class Importers {
 			new PolylangImporter(),
 			new WpmlImporter(),
 			new InlineImporter(),
+			new BogoImporter(),
+			new MultilanguageImporter(),
+			new LocoImporter(),
 		);
 	}
 
