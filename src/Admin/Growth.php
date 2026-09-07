@@ -306,9 +306,9 @@ class Growth {
 			<p class="trrocket-tagline"><?php esc_html_e( 'Need a hand, want a feature, or just want to say hi? Here’s how.', 'translate-rocket' ); ?></p>
 
 			<div class="trrocket-card">
-				<h2>🛠️ <?php esc_html_e( 'Request a custom setup', 'translate-rocket' ); ?></h2>
-				<p><?php esc_html_e( 'Want a professional multilingual setup, reviewed translations, or a custom feature? I can help as a service.', 'translate-rocket' ); ?></p>
-				<a class="button button-primary" href="<?php echo esc_url( $this->link( 'support' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Request customization', 'translate-rocket' ); ?></a>
+				<h2>🛠️ <?php esc_html_e( 'Want a hand with your site? I can do it for you', 'translate-rocket' ); ?></h2>
+				<p><?php esc_html_e( 'I wrote this plugin, and building WordPress sites is my day job — that is how it stays free, and how I make a living. A site built from scratch, a design put right, a multilingual setup done properly, custom development, reviewed translations, or a migration away from a plugin that charges you every month: tell me what you need and I will tell you honestly whether I am the right person for it.', 'translate-rocket' ); ?></p>
+				<a class="button button-primary" href="<?php echo esc_url( $this->link( 'support' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Ask me about your site', 'translate-rocket' ); ?></a>
 			</div>
 
 			<div class="trrocket-card">

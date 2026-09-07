@@ -296,6 +296,10 @@ class VisualEditor {
 					'blockMarkers' => __( '⚠ Keep all the [1] [2] markers so the bold/links can be restored.', 'translate-rocket' ),
 					'allDone' => __( 'Already translated', 'translate-rocket' ),
 					'saved'   => __( 'Saved', 'translate-rocket' ),
+					// Quando un salvataggio non va: un simbolo muto non dice se il
+					// sito ha risposto male o non ha risposto affatto.
+					'saveFailed' => __( '⚠ Not saved — your site refused the request. Your text is still here: try again.', 'translate-rocket' ),
+					'noAnswer'   => __( '⚠ Your site did not answer. The text is still here — check your connection, then try again.', 'translate-rocket' ),
 					'done'    => __( 'Done', 'translate-rocket' ),
 					'hint'    => __( 'Click any text to translate it', 'translate-rocket' ),
 					'working' => __( 'Working…', 'translate-rocket' ),

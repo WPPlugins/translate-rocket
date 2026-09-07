@@ -689,6 +689,10 @@ class Engine {
 			$url    = $qid > 0 ? $router->canonical_path( $qid ) : $router->current_clean_path();
 			$title  = function_exists( 'wp_get_document_title' ) ? wp_strip_all_tags( wp_get_document_title() ) : '';
 			Strings::remember_batch( $collected, $this->secondary, $url, $title );
+			// This page has just been read: it is no longer waiting for a scan.
+			if ( $qid > 0 ) {
+				\TranslateRocket\Rescan::forget( $qid );
+			}
 		}
 
 		if ( ! $changed ) {

@@ -2321,3 +2321,22 @@ msgstr "title、プレースホルダー、ARIA ラベル: 画面には見えま
 
 msgid "Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page."
 msgstr "%s で検索エンジンが読むものすべてを順に: アドレス、タイトルと説明、SNS プレビュー、そしてページ内の画像と属性。"
+
+msgid "A language you add now starts offline: nobody sees it while you translate it. Flip its switch to green when it is ready."
+msgstr "今追加した言語は非公開から始まります。翻訳しているあいだは誰にも見えません。準備ができたらスイッチを緑にしてください。"
+
+msgid "%d page changed since TranslateRocket last read it."
+msgid_plural "%d pages changed since TranslateRocket last read them."
+msgstr[0] "TranslateRocket が最後に読んでから %d ページが変わりました。"
+
+msgid "Any new text on them has not been detected yet, so it is not in your list of strings to translate — and on the translated pages it is still showing in your source language."
+msgstr "そこに増えた文章はまだ検出されていないため、翻訳するテキストの一覧に入っていません。翻訳済みのページでは、元の言語のまま表示されたままです。"
+
+msgid "Scan them now"
+msgstr "今すぐスキャン"
+
+msgid "⚠ Not saved — your site refused the request. Your text is still here: try again."
+msgstr "⚠ 保存できませんでした。サイトがリクエストを拒否しました。入力した文章はそのまま残っています。もう一度お試しください。"
+
+msgid "⚠ Your site did not answer. The text is still here — check your connection, then try again."
+msgstr "⚠ サイトから応答がありませんでした。入力した文章はそのまま残っています。接続を確認して、もう一度お試しください。"

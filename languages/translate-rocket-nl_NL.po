@@ -2321,3 +2321,23 @@ msgstr "Titles, placeholders en ARIA-labels: onzichtbaar op het scherm, maar gel
 
 msgid "Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page."
 msgstr "Alles wat zoekmachines in %s lezen, op volgorde: het adres, de titel en beschrijving, de social preview, en dan de afbeeldingen en attributen in de pagina."
+
+msgid "A language you add now starts offline: nobody sees it while you translate it. Flip its switch to green when it is ready."
+msgstr "Een taal die je nu toevoegt begint offline: niemand ziet hem terwijl je hem vertaalt. Zet zijn schakelaar op groen als hij klaar is."
+
+msgid "%d page changed since TranslateRocket last read it."
+msgid_plural "%d pages changed since TranslateRocket last read them."
+msgstr[0] "%d pagina is gewijzigd sinds TranslateRocket hem las."
+msgstr[1] "%d pagina’s zijn gewijzigd sinds TranslateRocket ze las."
+
+msgid "Any new text on them has not been detected yet, so it is not in your list of strings to translate — and on the translated pages it is still showing in your source language."
+msgstr "De nieuwe tekst erop is nog niet gedetecteerd en staat dus niet in je lijst met te vertalen teksten — en op de vertaalde pagina’s is hij nog in je brontaal te zien."
+
+msgid "Scan them now"
+msgstr "Scan ze nu"
+
+msgid "⚠ Not saved — your site refused the request. Your text is still here: try again."
+msgstr "⚠ Niet opgeslagen: je site heeft het verzoek geweigerd. Je tekst staat er nog, probeer het opnieuw."
+
+msgid "⚠ Your site did not answer. The text is still here — check your connection, then try again."
+msgstr "⚠ Je site gaf geen antwoord. De tekst staat er nog — controleer je verbinding en probeer het opnieuw."

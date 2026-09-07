@@ -57,6 +57,7 @@ class Admin {
 		// Standing reminder while translations are in admin-only preview mode.
 		add_action( 'admin_notices', array( $this, 'preview_mode_notice' ) );
 		add_action( 'admin_notices', array( $this, 'provider_down_notice' ) );
+		add_action( 'admin_notices', array( $this, 'changed_pages_notice' ) );
 		add_action( 'admin_init', array( $this, 'maybe_dismiss_provider_notice' ) );
 	}
 
@@ -74,6 +75,52 @@ class Admin {
 			esc_html__( 'Only administrators can see the translations — visitors get the default language. When you are happy with the result, switch visibility back to "Everyone" to publish.', 'translate-rocket' ),
 			esc_url( admin_url( 'admin.php?page=translate-rocket' ) ),
 			esc_html__( 'Open settings', 'translate-rocket' )
+		);
+	}
+
+	/**
+	 * Pages edited after the engine last read them.
+	 *
+	 * Text is detected while a logged-in administrator looks at a page. Edit a
+	 * page in the block editor, never open it again, and its new sentences are
+	 * never collected: they do not show up among the strings to translate, and
+	 * on the translated pages that text quietly stays in the source language.
+	 * Nothing used to say so. Now it does.
+	 */
+	public function changed_pages_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$quante = \TranslateRocket\Rescan::count();
+		if ( $quante < 1 ) {
+			return;
+		}
+		$nomi = array();
+		foreach ( array_slice( \TranslateRocket\Rescan::pending_alive(), 0, 3 ) as $id ) {
+			$nomi[] = get_the_title( $id );
+		}
+		$elenco = implode( ', ', array_filter( $nomi ) );
+		if ( $quante > count( $nomi ) ) {
+			$elenco .= ' …';
+		}
+		printf(
+			'<div class="notice notice-warning"><p><strong>%s</strong> %s<br><em>%s</em> <a href="%s">%s</a></p></div>',
+			esc_html(
+				sprintf(
+					/* translators: %d: how many pages were edited. */
+					_n(
+						'%d page changed since TranslateRocket last read it.',
+						'%d pages changed since TranslateRocket last read them.',
+						$quante,
+						'translate-rocket'
+					),
+					$quante
+				)
+			),
+			esc_html__( 'Any new text on them has not been detected yet, so it is not in your list of strings to translate — and on the translated pages it is still showing in your source language.', 'translate-rocket' ),
+			esc_html( $elenco ),
+			esc_url( admin_url( 'admin.php?page=translate-rocket-strings' ) ),
+			esc_html__( 'Scan them now', 'translate-rocket' )
 		);
 	}
 
@@ -3861,6 +3908,8 @@ JS;
 							esc_html( trim( Languages::flag( $source ) . ' ' . Languages::label( $source ) ) )
 						);
 						?>
+						<br>
+						<?php esc_html_e( 'A language you add now starts offline: nobody sees it while you translate it. Flip its switch to green when it is ready.', 'translate-rocket' ); ?>
 					</p>
 
 					<?php
@@ -3879,7 +3928,7 @@ JS;
 							$scelta = in_array( $code, $targets, true );
 							$spenta = in_array( (string) $code, $offline_ora, true );
 							?>
-							<div class="trrocket-lang-item<?php echo $scelta ? ' is-chosen' : ''; ?><?php echo $spenta ? ' is-offline' : ''; ?>" data-code="<?php echo esc_attr( (string) $code ); ?>">
+							<div class="trrocket-lang-item<?php echo $scelta ? ' is-chosen' : ''; ?><?php echo $spenta ? ' is-offline' : ''; ?>" data-code="<?php echo esc_attr( (string) $code ); ?>"<?php echo $scelta ? ' data-era-scelta="1"' : ''; ?> data-era-spenta="<?php echo $spenta ? '1' : '0'; ?>">
 								<label class="trrocket-lang-pick">
 									<input type="checkbox" name="target_languages[]" value="<?php echo esc_attr( $code ); ?>" <?php checked( $scelta ); ?> />
 									<span class="trrocket-flag"><?php echo wp_kses( \TranslateRocket\Flags::html( (string) $code, (string) ( $info[2] ?? '' ) ) , \TranslateRocket\Kses::html_rules() ); ?></span>
@@ -3931,7 +3980,13 @@ JS;
 									<td class="trr-lang-state-prog">
 										<?php if ( $totale > 0 ) : ?>
 											<div class="trr-prog" title="<?php echo esc_attr( sprintf( /* translators: 1: translated strings, 2: total strings. */ __( '%1$d of %2$d translated', 'translate-rocket' ), $fatte, $totale ) ); ?>">
-												<div class="trr-prog-bar"><div class="trr-prog-fill" style="width:<?php echo (int) $perc; ?>%"></div></div>
+												<?php
+												// Il colore va scritto qui: .trr-prog-fill non ne ha uno suo, e
+												// senza questo la barra restava una vaschetta grigia vuota anche
+												// al 98%. Rosso -> giallo -> verde, come le altre barre.
+												$tinta = self::hsl_to_hex( (int) round( $perc * 1.2 ), 72, 45 );
+												?>
+												<div class="trr-prog-bar"><div class="trr-prog-fill" style="width:<?php echo (int) $perc; ?>%;background:<?php echo esc_attr( $tinta ); ?>"></div></div>
 											</div>
 											<span class="trr-lang-state-pc"><?php echo (int) $perc; ?>%</span>
 										<?php else : ?>

@@ -46,7 +46,7 @@
 	var blockMode = 'markers'; // Block-editor view: 'markers' ([1][2]) or 'html' (raw tags). Sticks across popups.
 	var cur = null;       // { ta, initial, save } of the open popup, for auto-save.
 	var downInPopup = false; // Whether the last mousedown started inside the popup.
-	var dragging = false, dragOX, dragOY, dragSX, dragSY; // Popup drag state.
+	var dragging = null, dragOX, dragOY, dragSX, dragSY; // Quale riquadro si sta trascinando (null = nessuno).
 	var locked = false, lockPos = null; // When locked, the popup stays put across navigation.
 	var currentBlock = null; // The block element when the popup is in whole-paragraph mode.
 	var currentAttr  = null; // The attribute name when the popup edits an attribute (alt/title…).
@@ -273,7 +273,7 @@
 			ta.focus();
 		} ).catch( function () {
 			setBusy( bottone, false );
-			msg.textContent = '⚠';
+			msg.textContent = perche( res );
 		} );
 	}
 
@@ -378,30 +378,84 @@
 		pop.style.top  = top + 'px';
 	}
 
+	// Ogni chiamata al server passa da qui.
+	//
+	// ⚠️ Con un tempo massimo, apposta. Una richiesta che non risponde mai
+	// lasciava i pulsanti a girare all'infinito, senza niente sullo schermo che
+	// dicesse cos'era successo: si restava a guardare due rotelline finche' non
+	// ci si arrendeva, perdendo la frase appena scritta. Adesso l'attesa
+	// finisce, il testo resta nella casella, e il messaggio dice se il sito ha
+	// risposto oppure no.
+	var API_ATTESA = 30000;
+
 	function api( action, data, cb ) {
 		var body = 'action=' + action + '&nonce=' + encodeURIComponent( VE.nonce ) + '&lang=' + encodeURIComponent( VE.lang );
 		Object.keys( data ).forEach( function ( k ) {
 			body += '&' + k + '=' + encodeURIComponent( data[ k ] );
 		} );
-		fetch( VE.ajax, {
+
+		var chiuso = false;
+		var ctrl   = ( 'undefined' !== typeof AbortController ) ? new AbortController() : null;
+
+		function rispondi( res ) {
+			if ( chiuso ) {
+				return;
+			}
+			chiuso = true;
+			window.clearTimeout( timer );
+			cb( res );
+		}
+
+		var timer = window.setTimeout( function () {
+			if ( ctrl ) {
+				try { ctrl.abort(); } catch ( e ) {}
+			}
+			rispondi( { success: false, muto: true } );
+		}, API_ATTESA );
+
+		var opz = {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 			body: body,
-		} ).then( function ( r ) {
-			return r.text();
-		} ).then( function ( t ) {
+		};
+		if ( ctrl ) {
+			opz.signal = ctrl.signal;
+		}
+
+		fetch( VE.ajax, opz ).then( function ( r ) {
+			return r.text().then( function ( t ) { return { stato: r.status, testo: t }; } );
+		} ).then( function ( o ) {
 			var res;
 			try {
-				res = JSON.parse( t );
+				res = JSON.parse( o.testo );
 			} catch ( e ) {
-				var m = t.match( /\{[\s\S]*\}/ ); // tolerate a stray notice / trailing 0
-				res = m ? JSON.parse( m[ 0 ] ) : { success: false };
+				var m = o.testo.match( /\{[\s\S]*\}/ ); // tolerate a stray notice / trailing 0
+				try {
+					res = m ? JSON.parse( m[ 0 ] ) : { success: false };
+				} catch ( e2 ) {
+					res = { success: false };
+				}
 			}
-			cb( res );
+			if ( res && ! res.success && ! res.stato ) {
+				res.stato = o.stato;
+			}
+			rispondi( res );
 		} ).catch( function () {
-			cb( { success: false } );
+			rispondi( { success: false, muto: true } );
 		} );
+	}
+
+	// Che cosa scrivere quando un salvataggio non e' andato a buon fine: un '⚠'
+	// muto non dice se il sito ha risposto male o non ha risposto affatto.
+	function perche( res ) {
+		if ( res && res.muto ) {
+			return VE.i18n.noAnswer || '⚠';
+		}
+		if ( res && res.stato && 200 !== res.stato ) {
+			return ( VE.i18n.saveFailed || '⚠' ) + ' (' + res.stato + ')';
+		}
+		return VE.i18n.saveFailed || '⚠';
 	}
 
 	// All on-page editable texts, in document order, that are actually visible.
@@ -841,7 +895,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = '⚠';
+					msg.textContent = perche( res );
 				}
 			} );
 		}
@@ -1067,7 +1121,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = '⚠';
+					msg.textContent = perche( res );
 				}
 			} );
 		}
@@ -1253,7 +1307,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = '⚠';
+					msg.textContent = perche( res );
 				}
 			} );
 		}
@@ -1345,6 +1399,16 @@
 		pannello.style.top  = top + 'px';
 	}
 
+	// In mezzo allo schermo, ma mai fuori dai bordi.
+	function centra( pannello ) {
+		var vw = document.documentElement.clientWidth;
+		var vh = window.innerHeight || document.documentElement.clientHeight;
+		var pw = pannello.offsetWidth;
+		var ph = pannello.offsetHeight;
+		pannello.style.left = Math.max( 8, Math.round( ( vw - pw ) / 2 ) ) + 'px';
+		pannello.style.top  = Math.max( 8, Math.min( Math.round( ( vh - ph ) / 2 ), vh - ph - 8 ) ) + 'px';
+	}
+
 	function chiudiImg() {
 		if ( popImg && popImg.parentNode ) { popImg.parentNode.removeChild( popImg ); }
 		popImg = null;
@@ -1359,11 +1423,17 @@
 
 		popImg = document.createElement( 'div' );
 		popImg.className = 'trrocket-ve-pop trrocket-ve-imgpop';
+		// La stessa barra del riquadro di testo: sfondo colorato, maniglia per
+		// trascinare, bandiere e pulsante di chiusura. Prima questa finestra si
+		// costruiva un'intestazione tutta sua (.trrocket-ve-head) per cui non
+		// esisteva nemmeno una riga di CSS: si vedevano il simbolo e la ✕
+		// appiccicati al titolo, senza barra.
 		popImg.innerHTML =
-			'<div class="trrocket-ve-head">' +
-				'<span class="trrocket-ve-drag">✥</span>' +
-				'<b class="trrocket-ve-imgtit"></b>' +
-				'<span class="trrocket-ve-close">✕</span>' +
+			'<div class="trrocket-ve-bar">' +
+				'<span class="trrocket-ve-grip" aria-hidden="true">' + ICONS.move + '</span>' +
+				flagPair() +
+				'<span class="trrocket-ve-bartitle trrocket-ve-imgtit"></span>' +
+				'<button type="button" class="trrocket-ve-close" aria-label="' + esc( VE.i18n.close ) + '" title="' + esc( VE.i18n.close ) + ' (Esc)">' + ICONS.close + '</button>' +
 			'</div>' +
 			'<p class="trrocket-ve-imgtxt"></p>' +
 			'<div class="trrocket-ve-imgprev"><img alt=""><span class="trrocket-ve-imglab"></span></div>' +
@@ -1396,7 +1466,10 @@
 		mostra( attuale );
 
 		document.body.appendChild( popImg );
-		accanto( popImg, el );
+		// In mezzo allo schermo, non appiccicata alla foto: le immagini grandi
+		// stanno spesso in cima alla pagina, e la finestra finiva schiacciata
+		// contro il bordo di sopra. Da li' si trascina dove si vuole.
+		centra( popImg );
 
 		// La libreria di WordPress. Se per qualsiasi motivo non c'e', resta la
 		// casella dell'indirizzo: meglio una strada in meno che un pulsante
@@ -1441,7 +1514,7 @@
 					el.removeAttribute( 'sizes' );
 					chiudiImg();
 				} else {
-					msg.textContent = '⚠';
+					msg.textContent = perche( res );
 				}
 			} );
 		} );
@@ -1583,33 +1656,37 @@
 	// Also: pressing the popup header (not a control) starts dragging it.
 	document.addEventListener( 'mousedown', function ( e ) {
 		downInPopup = !! ( pop && e.target.closest && e.target.closest( '.trrocket-ve-pop' ) );
-		var handle = pop && e.target.closest ? e.target.closest( '.trrocket-ve-bar' ) : null;
-		if ( handle && ! e.target.closest( 'button, a, input, select, label' ) ) {
-			var r = pop.getBoundingClientRect();
-			dragging = true;
+		// Si trascina QUALSIASI riquadro, non solo quello del testo: prima
+		// questo guardava la sola variabile `pop`, e la finestra dell'immagine
+		// restava inchiodata dove nasceva.
+		var handle = e.target.closest ? e.target.closest( '.trrocket-ve-bar' ) : null;
+		var quale  = handle ? handle.closest( '.trrocket-ve-pop' ) : null;
+		if ( quale && ! e.target.closest( 'button, a, input, select, label' ) ) {
+			var r = quale.getBoundingClientRect();
+			dragging = quale;
 			dragOX = r.left; dragOY = r.top; dragSX = e.clientX; dragSY = e.clientY;
-			pop._dragged = true;
-			pop.style.left = r.left + 'px';
-			pop.style.top = r.top + 'px';
+			quale._dragged = true;
+			quale.style.left = r.left + 'px';
+			quale.style.top = r.top + 'px';
 			e.preventDefault();
 		}
 	}, true );
 
 	document.addEventListener( 'mousemove', function ( e ) {
-		if ( ! dragging || ! pop ) {
+		if ( ! dragging ) {
 			return;
 		}
 		var vw = document.documentElement.clientWidth;
 		var vh = window.innerHeight || document.documentElement.clientHeight;
-		pop.style.left = Math.max( 4, Math.min( dragOX + ( e.clientX - dragSX ), vw - pop.offsetWidth - 4 ) ) + 'px';
-		pop.style.top  = Math.max( 4, Math.min( dragOY + ( e.clientY - dragSY ), vh - pop.offsetHeight - 4 ) ) + 'px';
+		dragging.style.left = Math.max( 4, Math.min( dragOX + ( e.clientX - dragSX ), vw - dragging.offsetWidth - 4 ) ) + 'px';
+		dragging.style.top  = Math.max( 4, Math.min( dragOY + ( e.clientY - dragSY ), vh - dragging.offsetHeight - 4 ) ) + 'px';
 	} );
 	document.addEventListener( 'mouseup', function () {
-		if ( dragging && locked && pop ) {
+		if ( dragging && locked && dragging === pop ) {
 			var r = pop.getBoundingClientRect();
 			lockPos = { left: r.left, top: r.top };
 		}
-		dragging = false;
+		dragging = null;
 	} );
 
 	document.addEventListener( 'keydown', function ( e ) {

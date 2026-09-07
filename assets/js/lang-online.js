@@ -52,15 +52,21 @@
 		// The language itself was ticked or unticked.
 		var scelta = input.checked;
 		item.classList.toggle( 'is-chosen', scelta );
-		if ( ! scelta ) {
-			// A language you just removed cannot be "offline": clear the switch
-			// so it goes back to green if you tick the language again.
-			var off = item.querySelector( '.trr-onoff-in' );
-			if ( off && off.checked ) {
-				off.checked = false;
-				aggiorna( item );
-			}
+		var off = item.querySelector( '.trr-onoff-in' );
+		if ( ! off ) {
+			return;
 		}
+		if ( scelta ) {
+			// A language added now starts OFFLINE. Otherwise the moment you save,
+			// a language with nothing translated in it is already public — in the
+			// switcher, in the sitemap, in the hreflang tags. A language that was
+			// already on the site when the page loaded keeps the state it had.
+			off.checked = item.hasAttribute( 'data-era-scelta' ) ? ( '1' === item.getAttribute( 'data-era-spenta' ) ) : true;
+		} else {
+			// A language you just removed cannot be "offline" either.
+			off.checked = false;
+		}
+		aggiorna( item );
 	} );
 
 	// Clicking the switch must not toggle anything else in the row.

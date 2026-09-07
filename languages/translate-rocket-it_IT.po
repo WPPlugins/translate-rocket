@@ -2518,3 +2518,23 @@ msgstr "Title, placeholder ed etichette ARIA: invisibili sullo schermo, ma letti
 
 msgid "Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page."
 msgstr "Tutto quello che i motori di ricerca leggono in %s, in ordine: l’indirizzo, il titolo e la descrizione, l’anteprima social, poi le immagini e gli attributi dentro la pagina."
+
+msgid "A language you add now starts offline: nobody sees it while you translate it. Flip its switch to green when it is ready."
+msgstr "Una lingua che aggiungi adesso nasce offline: nessuno la vede mentre la traduci. Metti il suo interruttore sul verde quando è pronta."
+
+msgid "%d page changed since TranslateRocket last read it."
+msgid_plural "%d pages changed since TranslateRocket last read them."
+msgstr[0] "%d pagina è cambiata da quando TranslateRocket l’ha letta."
+msgstr[1] "%d pagine sono cambiate da quando TranslateRocket le ha lette."
+
+msgid "Any new text on them has not been detected yet, so it is not in your list of strings to translate — and on the translated pages it is still showing in your source language."
+msgstr "Il testo nuovo che c’è sopra non è ancora stato rilevato, quindi non è nell’elenco delle stringhe da tradurre — e sulle pagine tradotte si vede ancora nella lingua di partenza."
+
+msgid "Scan them now"
+msgstr "Scansionale adesso"
+
+msgid "⚠ Not saved — your site refused the request. Your text is still here: try again."
+msgstr "⚠ Non salvato: il tuo sito ha rifiutato la richiesta. Il testo è ancora qui, riprova."
+
+msgid "⚠ Your site did not answer. The text is still here — check your connection, then try again."
+msgstr "⚠ Il tuo sito non ha risposto. Il testo è ancora qui: controlla la connessione e riprova."

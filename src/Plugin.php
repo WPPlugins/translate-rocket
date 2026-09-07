@@ -79,6 +79,12 @@ final class Plugin {
 		// Optional "Powered by TranslateRocket" badge (shortcode + opt-in footer).
 		( new \TranslateRocket\Frontend\PoweredBy() )->boot();
 
+		// Which pages changed after the engine last read them. Booted here and
+		// not in the admin branch on purpose: the block editor saves over the
+		// REST API, where is_admin() is false — hooking it there would miss
+		// exactly the edits people make most.
+		\TranslateRocket\Rescan::boot();
+
 		// Schema upgrades must run before any code path that writes strings — the
 		// front-end collection pass included (an admin can browse the site before
 		// ever opening wp-admin after an update). The check is one autoloaded
