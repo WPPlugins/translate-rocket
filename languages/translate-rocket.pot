@@ -3094,3 +3094,9 @@ msgstr ""
 
 msgid "Translate in this browser"
 msgstr ""
+
+msgid "Everyone who helps out is named on the Contributors page."
+msgstr ""
+
+msgid "See who they are"
+msgstr ""

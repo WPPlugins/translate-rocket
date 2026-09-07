@@ -1287,3 +1287,113 @@ body {
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }
 .trrocket-ve-imgbadge:hover { background: #4338ca; }
+
+/* --- The SEO panel's page lists: images and translatable attributes -------
+   Built from the live page, so what you read here is what is really served. */
+#trrocket-ve-seopanel .trrocket-ve-seocount {
+	font-weight: 400;
+	color: #6b6b80;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seogroup {
+	margin: 8px 0 3px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	color: #6b6b80;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seoitem {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 0;
+	border-top: 1px solid #f1f1f7;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seothumb {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	object-fit: cover;
+	border-radius: 5px;
+	background: #f4f4f9;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seoitxt {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 12px;
+	line-height: 1.35;
+	color: #40405a;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seoitxt > span:not( .trrocket-ve-seobadge ) {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seoitxt .is-empty {
+	color: #a3603c;
+	font-style: italic;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seobadge {
+	display: inline-block;
+	margin-top: 2px;
+	padding: 0 6px;
+	border-radius: 8px;
+	font-size: 10px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seobadge.is-done {
+	background: #e7f5ec;
+	color: #1a7f37;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seobadge.is-todo {
+	background: #fdf3e3;
+	color: #8a6d3b;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seoacts {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seogo {
+	border: 1px solid #c8c8d8;
+	border-radius: 5px;
+	background: #fff;
+	color: #35357a;
+	font: 600 11px/1.6 inherit;
+	padding: 0 7px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+#trrocket-ve-seopanel .trrocket-ve-seogo:hover {
+	background: #f0f0fa;
+	border-color: #9a9ac8;
+}
+
+/* A short flash on the element you were sent to, so you can see where you landed. */
+.trrocket-ve-seoflash {
+	outline: 3px solid #7b5cff !important;
+	outline-offset: 2px;
+	animation: trrocket-ve-seoflash 1.4s ease-out;
+}
+
+@keyframes trrocket-ve-seoflash {
+	0%   { outline-color: #7b5cff; }
+	70%  { outline-color: #7b5cff; }
+	100% { outline-color: rgba( 123, 92, 255, 0 ); }
+}

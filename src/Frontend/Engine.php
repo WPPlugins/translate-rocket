@@ -414,7 +414,12 @@ class Engine {
 		$img_nodes = iterator_to_array( $xpath->query( "//img[@src][not({$skip_el})]" ) );
 
 		$desc_nodes   = iterator_to_array( $xpath->query( '//meta[@name="description"]/@content' ) );
-		$social_nodes = iterator_to_array( $xpath->query( '//meta[@property="og:title" or @property="og:description" or @name="twitter:title" or @name="twitter:description"]/@content' ) );
+		// Social e parole chiave. ⚠️ Prima questi venivano SOLO tradotti se il
+		// testo capitava di essere gia' in mappa, e non venivano mai raccolti: su
+		// un sito con Yoast o Rank Math, che mettono un titolo social diverso da
+		// quello della pagina, l'anteprima su Facebook e LinkedIn restava nella
+		// lingua di partenza per sempre. Adesso si raccolgono come tutto il resto.
+		$social_nodes = iterator_to_array( $xpath->query( '//meta[@property="og:title" or @property="og:description" or @property="og:site_name" or @property="og:image:alt" or @name="twitter:title" or @name="twitter:description" or @name="twitter:image:alt" or @name="keywords"]/@content' ) );
 		$title_nodes  = iterator_to_array( $xpath->query( '//head/title' ) );
 
 		$map = array();
@@ -589,11 +594,30 @@ class Engine {
 			}
 		}
 
-		// Social meta (Open Graph / Twitter) mirror the title & description — translate
-		// them too (reusing the map; they're never collected separately).
+		// Social meta (Open Graph / Twitter) and keywords. Often these repeat the
+		// page title and description, and then they are already in the map; but an
+		// SEO plugin can set a social title of its own, and that one has to be
+		// collected like any other string or it never gets translated at all.
 		foreach ( $social_nodes as $social ) {
 			$value = trim( (string) $social->nodeValue );
-			if ( '' !== $value && isset( $map[ $value ] ) && $social->ownerElement instanceof \DOMElement ) {
+			if ( '' === $value || ! ( $social->ownerElement instanceof \DOMElement ) ) {
+				continue;
+			}
+			if ( $this->do_collect ) {
+				$el   = $social->ownerElement;
+				$quale = $el->getAttribute( 'property' );
+				if ( '' === $quale ) {
+					$quale = $el->getAttribute( 'name' );
+				}
+				$collected[] = array(
+					'original' => $value,
+					'type'     => 'meta',
+					// Il contesto e' il nome del tag ("og:title", "keywords"...):
+					// serve a mostrarli uno per uno nel pannello SEO.
+					'context'  => (string) $quale,
+				);
+			}
+			if ( isset( $map[ $value ] ) ) {
 				$social->ownerElement->setAttribute( $social->nodeName, $map[ $value ] );
 				$changed = true;
 			}

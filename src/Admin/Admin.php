@@ -286,9 +286,17 @@ class Admin {
 			true
 		);
 
-		// The Languages page lets you upload a custom flag image (wp.media).
+		// The Languages page lets you upload a custom flag image (wp.media), and
+		// carries the green/grey online switch beside every language.
 		if ( false !== strpos( $hook, 'toplevel_page_translate-rocket' ) ) {
 			wp_enqueue_media();
+			wp_enqueue_script(
+				'trrocket-lang-online',
+				TRROCKET_URL . 'assets/js/lang-online.js',
+				array(),
+				\TranslateRocket\Plugin::asset_ver( 'assets/js/lang-online.js' ),
+				true
+			);
 		}
 
 		if ( false !== strpos( $hook, 'translate-rocket-switcher' ) ) {
@@ -555,6 +563,21 @@ class Admin {
 		}
 
 		$settings['target_languages'] = array_values( array_unique( $targets ) );
+
+		// Lingue tenute offline mentre le si traduce. Si accettano solo codici
+		// che sono davvero fra le lingue scelte: togliendo una lingua, smette
+		// da sola di essere "offline" e non resta a sporcare le impostazioni.
+		$offline = array();
+		if ( isset( $_POST['offline_languages'] ) && is_array( $_POST['offline_languages'] ) ) {
+			foreach ( wp_unslash( $_POST['offline_languages'] ) as $code ) { // phpcs:ignore
+				$code = strtolower( sanitize_text_field( $code ) );
+				if ( in_array( $code, $settings['target_languages'], true ) ) {
+					$offline[] = $code;
+				}
+			}
+		}
+		$settings['offline_languages'] = array_values( array_unique( $offline ) );
+
 		$settings['serve_mode']          = ( isset( $_POST['serve_mode'] ) && 'admins' === sanitize_text_field( wp_unslash( $_POST['serve_mode'] ) ) ) ? 'admins' : 'everyone';
 		$settings['translate_meta']      = ! empty( $_POST['translate_meta'] );
 		$settings['translate_interface'] = ! empty( $_POST['translate_interface'] );
@@ -3840,20 +3863,91 @@ JS;
 						?>
 					</p>
 
-					<div class="trrocket-lang-grid">
+					<?php
+					// Ogni lingua scelta si porta accanto il suo interruttore: verde
+					// quando i visitatori la vedono, grigio finche' la si traduce.
+					$offline_ora = (array) ( $settings['offline_languages'] ?? array() );
+					$testo_on    = __( 'Online: your visitors see this language. Click to hide it while you work on it.', 'translate-rocket' );
+					$testo_off   = __( 'Offline: only you see this language. Click to publish it.', 'translate-rocket' );
+					?>
+					<div class="trrocket-lang-grid trr-lang-grid">
 						<?php
 						foreach ( Languages::all() as $code => $info ) :
 							if ( $code === $source ) {
 								continue;
 							}
+							$scelta = in_array( $code, $targets, true );
+							$spenta = in_array( (string) $code, $offline_ora, true );
 							?>
-							<label class="trrocket-lang-item">
-								<input type="checkbox" name="target_languages[]" value="<?php echo esc_attr( $code ); ?>" <?php checked( in_array( $code, $targets, true ) ); ?> />
-								<span class="trrocket-flag"><?php echo wp_kses( \TranslateRocket\Flags::html( (string) $code, (string) ( $info[2] ?? '' ) ) , \TranslateRocket\Kses::html_rules() ); ?></span>
-								<span><?php echo esc_html( $info[0] ); ?></span>
-							</label>
+							<div class="trrocket-lang-item<?php echo $scelta ? ' is-chosen' : ''; ?><?php echo $spenta ? ' is-offline' : ''; ?>" data-code="<?php echo esc_attr( (string) $code ); ?>">
+								<label class="trrocket-lang-pick">
+									<input type="checkbox" name="target_languages[]" value="<?php echo esc_attr( $code ); ?>" <?php checked( $scelta ); ?> />
+									<span class="trrocket-flag"><?php echo wp_kses( \TranslateRocket\Flags::html( (string) $code, (string) ( $info[2] ?? '' ) ) , \TranslateRocket\Kses::html_rules() ); ?></span>
+									<span class="trrocket-lang-name"><?php echo esc_html( $info[0] ); ?></span>
+								</label>
+								<label class="trr-onoff" data-on="<?php echo esc_attr( $testo_on ); ?>" data-off="<?php echo esc_attr( $testo_off ); ?>" title="<?php echo esc_attr( $spenta ? $testo_off : $testo_on ); ?>">
+									<input type="checkbox" class="trr-onoff-in" name="offline_languages[]" value="<?php echo esc_attr( (string) $code ); ?>" <?php checked( $spenta ); ?> />
+									<span class="trr-onoff-track" aria-hidden="true"><span class="trr-onoff-dot"></span></span>
+									<span class="trr-onoff-tag trr-onoff-yes"><?php esc_html_e( 'online', 'translate-rocket' ); ?></span>
+									<span class="trr-onoff-tag trr-onoff-no"><?php esc_html_e( 'offline', 'translate-rocket' ); ?></span>
+								</label>
+							</div>
 						<?php endforeach; ?>
 					</div>
+
+					<?php
+					// Quali fra le lingue scelte sono ancora in lavorazione.
+					// La sezione compare solo se una lingua c'e' davvero: su un
+					// sito appena installato non serve a niente. L'interruttore vero
+					// sta sopra, accanto alla lingua: qui si legge soltanto com'e'
+					// messo, insieme a quanto manca da tradurre.
+					$scelte = array_values( array_filter( (array) $targets, static function ( $c ) use ( $source ) {
+						return $c !== $source;
+					} ) );
+					if ( ! empty( $scelte ) ) :
+						?>
+					<div class="trr-lang-state">
+						<h3><?php esc_html_e( 'Published, or still being translated?', 'translate-rocket' ); ?>
+							<?php $this->info( __( 'A language kept offline is invisible to visitors: it is left out of the language switcher, out of your sitemap and out of the hreflang tags, and anyone landing on one of its URLs is sent to your default language. You keep working on it normally — and you can see it on the real pages, because whoever can preview still sees everything. Put it online when you are happy with it.', 'translate-rocket' ) ); ?>
+						</h3>
+						<p class="description"><?php esc_html_e( 'Add a language today, publish it when it is ready. Nothing half-translated ever reaches your visitors or Google.', 'translate-rocket' ); ?></p>
+						<table class="trr-lang-state-table">
+							<tbody>
+							<?php
+							foreach ( $scelte as $code ) :
+								$nome    = Languages::label( (string) $code );
+								$manca   = \TranslateRocket\Strings::untranslated_count( (string) $code );
+								$fatte   = \TranslateRocket\Strings::translated_count( (string) $code );
+								$totale  = $manca + $fatte;
+								$perc    = $totale > 0 ? (int) round( 100 * $fatte / $totale ) : 0;
+								$is_off  = in_array( (string) $code, $offline_ora, true );
+								?>
+								<tr class="<?php echo $is_off ? 'is-offline' : ''; ?>" data-code="<?php echo esc_attr( (string) $code ); ?>">
+									<th scope="row">
+										<span class="trrocket-flag"><?php echo wp_kses( \TranslateRocket\Flags::html( (string) $code, '' ), \TranslateRocket\Kses::html_rules() ); ?></span>
+										<strong><?php echo esc_html( $nome ); ?></strong>
+										<code>/<?php echo esc_html( (string) $code ); ?>/</code>
+									</th>
+									<td class="trr-lang-state-prog">
+										<?php if ( $totale > 0 ) : ?>
+											<div class="trr-prog" title="<?php echo esc_attr( sprintf( /* translators: 1: translated strings, 2: total strings. */ __( '%1$d of %2$d translated', 'translate-rocket' ), $fatte, $totale ) ); ?>">
+												<div class="trr-prog-bar"><div class="trr-prog-fill" style="width:<?php echo (int) $perc; ?>%"></div></div>
+											</div>
+											<span class="trr-lang-state-pc"><?php echo (int) $perc; ?>%</span>
+										<?php else : ?>
+											<span class="description"><?php esc_html_e( 'nothing collected yet', 'translate-rocket' ); ?></span>
+										<?php endif; ?>
+									</td>
+									<td class="trr-lang-state-switch">
+										<span class="trr-state-pill trr-state-yes"><?php esc_html_e( 'online', 'translate-rocket' ); ?></span>
+										<span class="trr-state-pill trr-state-no"><?php esc_html_e( 'offline', 'translate-rocket' ); ?></span>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<?php endif; ?>
 
 					<?php
 					$customs = ( isset( $settings['custom_languages'] ) && is_array( $settings['custom_languages'] ) ) ? $settings['custom_languages'] : array();
@@ -4017,6 +4111,17 @@ JS;
 				<h2>❤️ <?php esc_html_e( 'Support the project', 'translate-rocket' ); ?></h2>
 				<p><?php esc_html_e( 'TranslateRocket is 100% free. If it helps you, a small donation keeps it alive and updated.', 'translate-rocket' ); ?></p>
 				<a class="button button-primary" href="https://translaterocket.com/donate" target="_blank" rel="noopener"><?php esc_html_e( 'Make a donation', 'translate-rocket' ); ?></a>
+				<?php
+				// One line, not a screen of its own: everyone who helps - a bug report,
+				// a translation, a donation - is named on the site. A whole admin page
+				// for this would cost every user a menu entry forever, and the list
+				// would either be frozen in the code until the next release or fetched
+				// from a server nobody asked us to call.
+				?>
+				<p class="description trr-thanks-line">
+					<?php esc_html_e( 'Everyone who helps out is named on the Contributors page.', 'translate-rocket' ); ?>
+					<a href="https://translaterocket.com/contributors/" target="_blank" rel="noopener"><?php esc_html_e( 'See who they are', 'translate-rocket' ); ?></a>
+				</p>
 			</div>
 		</div>
 		<?php

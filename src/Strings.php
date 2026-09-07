@@ -401,6 +401,34 @@ class Strings {
 	}
 
 	/**
+	 * How many strings already have a usable translation in this language.
+	 *
+	 * The exact mirror of untranslated_count(): same exclusions, same idea of
+	 * "usable", so the two add up to the total and a percentage built from them
+	 * cannot go over 100.
+	 *
+	 * @param string $lang Language code.
+	 */
+	public static function translated_count( string $lang ): int {
+		global $wpdb;
+		$strings      = Database::strings_table();
+		$translations = Database::translations_table();
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*)
+				 FROM {$strings} st
+				 INNER JOIN {$translations} tr ON tr.string_id = st.id AND tr.language = %s
+				 WHERE st.type <> 'image'
+				   AND tr.status <> 0
+				   AND tr.translation IS NOT NULL
+				   AND tr.translation <> ''",
+				$lang
+			)
+		); // phpcs:ignore WordPress.DB
+	}
+
+	/**
 	 * Source rows still without a usable translation in this language.
 	 *
 	 * @param string $lang  Language code.

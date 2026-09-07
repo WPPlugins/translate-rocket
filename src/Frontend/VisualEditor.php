@@ -279,6 +279,14 @@ class VisualEditor {
 						'placeholder' => __( 'Placeholder', 'translate-rocket' ),
 						'aria-label'  => __( 'ARIA label', 'translate-rocket' ),
 					),
+					// L'elenco SEO dentro il pannello: immagini e attributi della pagina.
+					'seoNoAlt'   => __( '(no alt text)', 'translate-rocket' ),
+					'seoNoText'  => __( '(empty)', 'translate-rocket' ),
+					'seoEditAlt' => __( 'Alt text', 'translate-rocket' ),
+					'seoEditImg' => __( 'Change the photo', 'translate-rocket' ),
+					'seoEdit'    => __( 'Edit', 'translate-rocket' ),
+					'seoDone'    => __( 'translated', 'translate-rocket' ),
+					'seoTodo'    => __( 'to translate', 'translate-rocket' ),
 					'close'   => __( 'Close', 'translate-rocket' ),
 					'lock'    => __( 'Lock the window here (it stays put while you navigate)', 'translate-rocket' ),
 					'unlock'  => __( 'Unlock — follow the selected text again', 'translate-rocket' ),
@@ -500,6 +508,7 @@ class VisualEditor {
 		$hash   = Strings::url_hash( $router->canonical_path( $post_id ) );
 		$title  = null;
 		$desc   = null;
+		$altri = array();
 		foreach ( Strings::for_page_language( $hash, $lang ) as $row ) {
 			if ( 'meta' !== $row->type ) {
 				continue;
@@ -508,6 +517,11 @@ class VisualEditor {
 				$title = $row;
 			} elseif ( 'description' === $row->context ) {
 				$desc = $row;
+			} else {
+				// Social e parole chiave: og:title, og:description, twitter:*,
+				// keywords. Si tengono per contesto, cosi' il pannello li mostra
+				// uno per uno invece di lasciarli invisibili.
+				$altri[ (string) $row->context ] = $row;
 			}
 		}
 
@@ -534,15 +548,53 @@ class VisualEditor {
 			. $this->seo_panel_row( __( 'SEO title', 'translate-rocket' ), __( 'Shown in the browser tab and as the clickable title in Google results.', 'translate-rocket' ), $title, 'title' )
 			. $this->seo_panel_row( __( 'Meta description', 'translate-rocket' ), __( 'The short summary under the title in Google results.', 'translate-rocket' ), $desc, 'description' );
 
+		// Quello che mette un plugin SEO: il titolo e il testo che si vedono
+		// quando la pagina viene condivisa, e le parole chiave. Compaiono solo se
+		// la pagina li ha davvero — su un sito senza plugin SEO il pannello resta
+		// come prima invece di riempirsi di caselle vuote.
+		$etichette = array(
+			'og:title'          => array( __( 'Social title (Open Graph)', 'translate-rocket' ), __( 'The headline people see when the page is shared on Facebook, LinkedIn or WhatsApp.', 'translate-rocket' ) ),
+			'og:description'    => array( __( 'Social description (Open Graph)', 'translate-rocket' ), __( 'The text under that headline in the shared preview.', 'translate-rocket' ) ),
+			'twitter:title'     => array( __( 'Title for X / Twitter', 'translate-rocket' ), __( 'Used when the page is shared on X.', 'translate-rocket' ) ),
+			'twitter:description' => array( __( 'Description for X / Twitter', 'translate-rocket' ), __( 'The summary in the X preview card.', 'translate-rocket' ) ),
+			'og:image:alt'      => array( __( 'Alt text of the shared image', 'translate-rocket' ), __( 'Describes the preview image for people using a screen reader.', 'translate-rocket' ) ),
+			'twitter:image:alt' => array( __( 'Alt text of the X image', 'translate-rocket' ), __( 'Describes the preview image on X.', 'translate-rocket' ) ),
+			'og:site_name'      => array( __( 'Site name in shares', 'translate-rocket' ), __( 'The name of your site as it appears in the shared preview.', 'translate-rocket' ) ),
+			'keywords'          => array( __( 'Meta keywords', 'translate-rocket' ), __( 'Google has ignored these since 2009, but some other engines and directories still read them.', 'translate-rocket' ) ),
+		);
+		foreach ( $etichette as $ctx => $testi ) {
+			if ( isset( $altri[ $ctx ] ) ) {
+				$rows .= $this->seo_panel_row( $testi[0], $testi[1], $altri[ $ctx ], $ctx );
+			}
+		}
+
+		// Il resto della SEO non sta nella testata ma dentro la pagina: il testo
+		// alternativo delle immagini e gli attributi tradotti. L'elenco lo riempie
+		// il JS leggendo la pagina vera, cosi' rispecchia sempre cio' che si vede,
+		// e ogni voce ha il collegamento che porta all'elemento giusto.
+		$elenco = '<div class="trrocket-ve-seolist">'
+			. '<div class="trrocket-ve-seorow trrocket-ve-seoimgrow" hidden>'
+			. '<label class="trrocket-ve-seolabel">' . esc_html__( 'Images on this page', 'translate-rocket' ) . ' <span class="trrocket-ve-seocount"></span></label>'
+			. '<div class="trrocket-ve-seohint">' . esc_html__( 'The alt text is what search engines read instead of the picture. Click a line to jump to that photo in the page and edit it.', 'translate-rocket' ) . '</div>'
+			. '<div class="trrocket-ve-seoimgs"></div>'
+			. '</div>'
+			. '<div class="trrocket-ve-seorow trrocket-ve-seoattrrow" hidden>'
+			. '<label class="trrocket-ve-seolabel">' . esc_html__( 'Other HTML attributes', 'translate-rocket' ) . ' <span class="trrocket-ve-seocount"></span></label>'
+			. '<div class="trrocket-ve-seohint">' . esc_html__( 'Titles, placeholders and ARIA labels: invisible on screen, but read by search engines and screen readers.', 'translate-rocket' ) . '</div>'
+			. '<div class="trrocket-ve-seoattrs"></div>'
+			. '</div>'
+			. '</div>';
+
 		// translate="no" keeps the engine out of the panel's own chrome (see visibility_panel).
 		return '<div id="trrocket-ve-seopanel" data-post="' . esc_attr( (string) $post_id ) . '" translate="no" hidden>'
 			. '<div class="trrocket-ve-vishead">' . esc_html__( 'SEO for this page', 'translate-rocket' ) . '</div>'
 			. '<div class="trrocket-ve-visdesc">' . esc_html( sprintf(
 				/* translators: %s: language name, e.g. "Italiano". */
-				__( 'What search engines see in %s: the translated URL slug, the page title and the meta description.', 'translate-rocket' ),
+				__( 'Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page.', 'translate-rocket' ),
 				Languages::label( $lang )
 			) ) . '</div>'
 			. $rows
+			. $elenco
 			. '<div class="trrocket-ve-visfoot"><span class="trrocket-ve-vismsgout"></span>'
 			. '<button type="button" class="trrocket-ve-vissave trrocket-ve-seosave">' . esc_html__( 'Save SEO', 'translate-rocket' ) . '</button></div>'
 			. '</div>';
@@ -599,7 +651,22 @@ class VisualEditor {
 				}
 				$src = isset( $it['src'] ) ? sanitize_textarea_field( (string) $it['src'] ) : '';
 				$tr  = isset( $it['translation'] ) ? sanitize_textarea_field( (string) $it['translation'] ) : '';
-				$ctx = ( isset( $it['ctx'] ) && in_array( $it['ctx'], array( 'title', 'description' ), true ) ) ? (string) $it['ctx'] : '';
+				// ⚠️ L'elenco dei contesti ammessi deve stare al passo con le righe
+				// che il pannello disegna: un campo che si vede ma che il
+				// salvataggio scarta in silenzio e' peggio di un campo assente.
+				$ammessi = array(
+					'title',
+					'description',
+					'og:title',
+					'og:description',
+					'og:site_name',
+					'og:image:alt',
+					'twitter:title',
+					'twitter:description',
+					'twitter:image:alt',
+					'keywords',
+				);
+				$ctx = ( isset( $it['ctx'] ) && in_array( $it['ctx'], $ammessi, true ) ) ? (string) $it['ctx'] : '';
 				if ( '' === $src || '' === $ctx ) {
 					continue;
 				}

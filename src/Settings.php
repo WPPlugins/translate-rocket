@@ -28,6 +28,10 @@ class Settings {
 		return array(
 			'source_language'           => 'it',
 			'target_languages'         => array(),
+			// Languages added but not published yet: hidden from the switcher,
+			// the sitemap and hreflang, and their URLs send visitors to the
+			// default language, while the owner keeps translating them.
+			'offline_languages'        => array(),
 			'custom_languages'         => array(),
 			'active_provider'          => '',
 			'provider_order'           => array(),

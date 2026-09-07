@@ -487,7 +487,9 @@ class Switcher {
 	 */
 	private function build( array $atts, bool $english ): string {
 		$router = Plugin::instance()->router();
-		$langs  = $router->active_languages();
+		// Le lingue ancora in lavorazione non compaiono nel selettore: chi le
+		// sta traducendo (di norma l'amministratore) le vede lo stesso.
+		$langs  = $router->public_languages();
 		if ( count( $langs ) < 2 ) {
 			return '';
 		}

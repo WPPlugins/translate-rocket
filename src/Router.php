@@ -106,6 +106,62 @@ class Router {
 	}
 
 	/**
+	 * Languages the owner has added but not published yet.
+	 *
+	 * A language can be switched off while it is being translated: it stays
+	 * fully usable in the admin (so you can work on it and preview it on the
+	 * real pages) but visitors never see it.
+	 *
+	 * @return string[]
+	 */
+	public function offline_languages(): array {
+		$default = $this->default_language();
+		$out     = array();
+		foreach ( (array) ( Settings::get()['offline_languages'] ?? array() ) as $code ) {
+			$code = strtolower( (string) $code );
+			// The source language can never be offline: it is the site itself.
+			if ( $code !== $default && in_array( $code, $this->secondary_languages(), true ) ) {
+				$out[] = $code;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Is this language still being worked on, and therefore hidden?
+	 *
+	 * @param string $code Language code.
+	 */
+	public function is_offline( string $code ): bool {
+		return in_array( strtolower( $code ), $this->offline_languages(), true );
+	}
+
+	/**
+	 * The languages visitors are allowed to see (default first).
+	 *
+	 * Everything public goes through this one - the switcher, the sitemap,
+	 * hreflang and og:locale - so a language that is still being translated is
+	 * never advertised anywhere. Whoever can preview (administrators by
+	 * default) keeps seeing them all, otherwise there would be no way to check
+	 * the work before publishing it.
+	 *
+	 * @return string[]
+	 */
+	public function public_languages(): array {
+		$tutte = $this->active_languages();
+		$giu   = $this->offline_languages();
+		if ( empty( $giu ) ) {
+			return $tutte;
+		}
+		/** This filter is documented in src/Frontend/Preview.php */
+		$cap = apply_filters( 'trrocket_preview_capability', 'manage_options' );
+		if ( function_exists( 'current_user_can' ) && current_user_can( $cap ) ) {
+			return $tutte;
+		}
+		return array_values( array_diff( $tutte, $giu ) );
+	}
+
+	/**
 	 * All active languages (default first).
 	 *
 	 * @return string[]
@@ -360,7 +416,9 @@ class Router {
 		if ( \TranslateRocket\Frontend\Preview::hidden() ) {
 			return;
 		}
-		$langs = $this->active_languages();
+		// Solo le lingue pubblicate: una lingua ancora in lavorazione non va
+		// annunciata ai motori di ricerca, se no la indicizzano mezza tradotta.
+		$langs = $this->public_languages();
 		if ( count( $langs ) < 2 ) {
 			return;
 		}
@@ -409,7 +467,7 @@ class Router {
 		if ( \TranslateRocket\Frontend\Preview::hidden() ) {
 			return;
 		}
-		$langs = $this->active_languages();
+		$langs = $this->public_languages();
 		if ( count( $langs ) < 2 ) {
 			return;
 		}

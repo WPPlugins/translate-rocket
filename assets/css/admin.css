@@ -1418,3 +1418,192 @@ textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overfl
 		overflow: visible;
 	}
 }
+
+/* "Published, or still being translated?" — one row per chosen language, with
+   how far along it is and the switch that keeps it out of the public site. */
+.trr-lang-state {
+	margin-top: 26px;
+}
+
+.trr-lang-state-table {
+	width: 100%;
+	max-width: 720px;
+	border-collapse: collapse;
+}
+
+.trr-lang-state-table th,
+.trr-lang-state-table td {
+	padding: 10px 12px;
+	border-bottom: 1px solid #e6e7f0;
+	text-align: left;
+	font-weight: 400;
+	vertical-align: middle;
+}
+
+.trr-lang-state-table th code {
+	margin-left: 6px;
+	font-size: 12px;
+	color: #6b7089;
+}
+
+.trr-lang-state-prog {
+	width: 190px;
+	white-space: nowrap;
+}
+
+.trr-lang-state-prog .trr-prog {
+	display: inline-block;
+	width: 120px;
+	vertical-align: middle;
+}
+
+.trr-lang-state-pc {
+	margin-left: 8px;
+	font-variant-numeric: tabular-nums;
+	color: #6b7089;
+}
+
+/* An offline language is dimmed, so a glance at the table tells you which
+   languages your visitors can actually see. */
+.trr-lang-state-table tr.is-offline th,
+.trr-lang-state-table tr.is-offline .trr-lang-state-prog {
+	opacity: 0.5;
+}
+
+/* --- The green/grey switch beside every chosen language ------------------
+   Federico asked for it right there in the language list: green means your
+   visitors see the language, grey means only you do while you translate it. */
+.trr-lang-grid {
+	grid-template-columns: repeat( auto-fill, minmax( 240px, 1fr ) );
+}
+
+.trr-lang-grid .trrocket-lang-item {
+	justify-content: space-between;
+	border: 1px solid transparent;
+}
+
+.trr-lang-grid .trrocket-lang-item.is-chosen {
+	border-color: #dbe6f0;
+	background: #f8fbfe;
+}
+
+.trrocket-lang-pick {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	cursor: pointer;
+}
+
+.trrocket-lang-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.trrocket-lang-item.is-offline .trrocket-lang-name {
+	color: #787c82;
+}
+
+/* The switch only appears once the language is actually enabled: there is
+   nothing to publish or hide until then. */
+.trr-onoff {
+	position: relative;
+	display: none;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+	cursor: pointer;
+}
+
+.trrocket-lang-item.is-chosen .trr-onoff {
+	display: flex;
+}
+
+.trr-onoff-in {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+}
+
+.trr-onoff-track {
+	position: relative;
+	display: block;
+	width: 34px;
+	height: 18px;
+	border-radius: 9px;
+	background: #22a05b;
+	transition: background 0.15s ease;
+}
+
+.trr-onoff-dot {
+	position: absolute;
+	top: 2px;
+	left: 18px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba( 0, 0, 0, 0.25 );
+	transition: left 0.15s ease;
+}
+
+.trr-onoff-in:checked ~ .trr-onoff-track {
+	background: #a7aaad;
+}
+
+.trr-onoff-in:checked ~ .trr-onoff-track .trr-onoff-dot {
+	left: 2px;
+}
+
+.trr-onoff-in:focus ~ .trr-onoff-track {
+	box-shadow: 0 0 0 2px #2271b1;
+}
+
+.trr-onoff-tag {
+	font-size: 11px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: #1d6b3f;
+}
+
+.trr-onoff-no {
+	display: none;
+	color: #787c82;
+}
+
+.trr-onoff-in:checked ~ .trr-onoff-yes {
+	display: none;
+}
+
+.trr-onoff-in:checked ~ .trr-onoff-no {
+	display: inline;
+}
+
+/* Same state, read-only, in the progress table below. */
+.trr-state-pill {
+	display: inline-block;
+	padding: 1px 9px;
+	border-radius: 10px;
+	font-size: 11px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	background: #e6f4ec;
+	color: #1d6b3f;
+}
+
+.trr-state-no {
+	display: none;
+	background: #eef0f1;
+	color: #646970;
+}
+
+.trr-lang-state-table tr.is-offline .trr-state-yes {
+	display: none;
+}
+
+.trr-lang-state-table tr.is-offline .trr-state-no {
+	display: inline-block;
+}

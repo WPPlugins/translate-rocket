@@ -1706,7 +1706,184 @@
 			panel.hidden = ! panel.hidden;
 			btn.classList.toggle( 'is-open', ! panel.hidden );
 			btn.setAttribute( 'aria-expanded', panel.hidden ? 'false' : 'true' );
+			if ( ! panel.hidden ) {
+				// Read the page again every time: an alt text saved a minute ago
+				// must show as done without reloading anything.
+				elencoSeo();
+			}
 		} );
+
+		// --- Everything else search engines read, listed in the panel ---------
+		//
+		// Federico: «tutta la parte SEO … dev'essere tutta visibile in ordine e
+		// sistematica, e per le immagini un link che mi porta dentro l'editor
+		// visuale con la foto che sto modificando».
+		//
+		// The header fields above come from the database; these two lists come
+		// from the page itself, so they always match what is really on screen.
+
+		function estratto( t, n ) {
+			t = ( t || '' ).replace( /\s+/g, ' ' ).trim();
+			return t.length > n ? t.slice( 0, n - 1 ) + '…' : t;
+		}
+
+		// Jumps to the element and opens the right editor on it.
+		function vaiA( el, apri ) {
+			panel.hidden = true;
+			btn.classList.remove( 'is-open' );
+			btn.setAttribute( 'aria-expanded', 'false' );
+			commit( function () {
+				el.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+				el.classList.add( 'trrocket-ve-seoflash' );
+				setTimeout( function () { el.classList.remove( 'trrocket-ve-seoflash' ); }, 1400 );
+				apri();
+			} );
+		}
+
+		function bollino( fatto ) {
+			var b = document.createElement( 'span' );
+			b.className = 'trrocket-ve-seobadge ' + ( fatto ? 'is-done' : 'is-todo' );
+			b.textContent = fatto ? ( VE.i18n.seoDone || '' ) : ( VE.i18n.seoTodo || '' );
+			return b;
+		}
+
+		function bottone( testo, onclick ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'trrocket-ve-seogo';
+			b.textContent = testo;
+			b.addEventListener( 'click', onclick );
+			return b;
+		}
+
+		function elencoSeo() {
+			var visibile = function ( e ) { return e.offsetParent !== null; };
+
+			// --- images ------------------------------------------------------
+			var imgs = Array.prototype.filter.call(
+				document.querySelectorAll( 'img.trrocket-ed-img, img.trrocket-ed-attr' ),
+				visibile
+			);
+			var boxI  = panel.querySelector( '.trrocket-ve-seoimgs' );
+			var rigaI = panel.querySelector( '.trrocket-ve-seoimgrow' );
+			if ( boxI && rigaI ) {
+				boxI.textContent = '';
+				imgs.forEach( function ( im ) {
+					var attrs   = ( im.getAttribute( 'data-trr-attrs' ) || '' ).split( ',' ).filter( Boolean );
+					var haAlt   = attrs.indexOf( 'alt' ) !== -1;
+					var haFoto  = im.classList.contains( 'trrocket-ed-img' );
+					var riga    = document.createElement( 'div' );
+					riga.className = 'trrocket-ve-seoitem';
+
+					var mini = document.createElement( 'img' );
+					mini.className = 'trrocket-ve-seothumb';
+					mini.src = im.getAttribute( 'src' ) || '';
+					mini.alt = '';
+					riga.appendChild( mini );
+
+					var testo = document.createElement( 'div' );
+					testo.className = 'trrocket-ve-seoitxt';
+					var alt = document.createElement( 'span' );
+					alt.className = 'trrocket-ve-seoalt';
+					var valAlt = trimEdge( im.getAttribute( 'alt' ) || '' );
+					alt.textContent = valAlt ? estratto( valAlt, 60 ) : ( VE.i18n.seoNoAlt || '' );
+					if ( ! valAlt ) {
+						alt.classList.add( 'is-empty' );
+					}
+					testo.appendChild( alt );
+					if ( haAlt ) {
+						testo.appendChild( bollino( ! unitTodo( { type: 'attr', el: im, attr: 'alt' } ) ) );
+					}
+					riga.appendChild( testo );
+
+					var azioni = document.createElement( 'div' );
+					azioni.className = 'trrocket-ve-seoacts';
+					if ( haAlt ) {
+						azioni.appendChild( bottone( VE.i18n.seoEditAlt || 'Alt', function () {
+							vaiA( im, function () { openAttrPop( im, 'alt' ); } );
+						} ) );
+					}
+					if ( haFoto ) {
+						azioni.appendChild( bottone( VE.i18n.seoEditImg || '', function () {
+							vaiA( im, function () { apriImg( im ); } );
+						} ) );
+					}
+					riga.appendChild( azioni );
+					boxI.appendChild( riga );
+				} );
+				rigaI.hidden = ( 0 === imgs.length );
+				var contaI = rigaI.querySelector( '.trrocket-ve-seocount' );
+				if ( contaI ) {
+					contaI.textContent = imgs.length ? '(' + imgs.length + ')' : '';
+				}
+			}
+
+			// --- the other attributes, grouped and always in the same order ---
+			var ordine = [ 'title', 'placeholder', 'aria-label' ];
+			var gruppi = {};
+			Array.prototype.filter.call( document.querySelectorAll( '.trrocket-ed-attr' ), visibile )
+				.forEach( function ( el ) {
+					( el.getAttribute( 'data-trr-attrs' ) || '' ).split( ',' ).filter( Boolean ).forEach( function ( a ) {
+						// The alt text of an image is listed with its photo above.
+						if ( 'alt' === a && 'IMG' === el.tagName ) {
+							return;
+						}
+						if ( ! gruppi[ a ] ) {
+							gruppi[ a ] = [];
+							if ( ordine.indexOf( a ) === -1 ) {
+								ordine.push( a );
+							}
+						}
+						gruppi[ a ].push( el );
+					} );
+				} );
+
+			var boxA  = panel.querySelector( '.trrocket-ve-seoattrs' );
+			var rigaA = panel.querySelector( '.trrocket-ve-seoattrrow' );
+			if ( ! boxA || ! rigaA ) {
+				return;
+			}
+			boxA.textContent = '';
+			var quanti = 0;
+			ordine.forEach( function ( a ) {
+				var lista = gruppi[ a ];
+				if ( ! lista || ! lista.length ) {
+					return;
+				}
+				var tit = document.createElement( 'div' );
+				tit.className = 'trrocket-ve-seogroup';
+				tit.textContent = attrLabel( a ) + ' (' + lista.length + ')';
+				boxA.appendChild( tit );
+				lista.forEach( function ( el ) {
+					quanti++;
+					var riga = document.createElement( 'div' );
+					riga.className = 'trrocket-ve-seoitem';
+					var testo = document.createElement( 'div' );
+					testo.className = 'trrocket-ve-seoitxt';
+					var t = document.createElement( 'span' );
+					var val = trimEdge( el.getAttribute( a ) || '' );
+					t.textContent = val ? estratto( val, 60 ) : ( VE.i18n.seoNoText || '' );
+					if ( ! val ) {
+						t.classList.add( 'is-empty' );
+					}
+					testo.appendChild( t );
+					testo.appendChild( bollino( ! unitTodo( { type: 'attr', el: el, attr: a } ) ) );
+					riga.appendChild( testo );
+					var azioni = document.createElement( 'div' );
+					azioni.className = 'trrocket-ve-seoacts';
+					azioni.appendChild( bottone( VE.i18n.seoEdit || '', function () {
+						vaiA( el, function () { openAttrPop( el, a ); } );
+					} ) );
+					riga.appendChild( azioni );
+					boxA.appendChild( riga );
+				} );
+			} );
+			rigaA.hidden = ( 0 === quanti );
+			var contaA = rigaA.querySelector( '.trrocket-ve-seocount' );
+			if ( contaA ) {
+				contaA.textContent = quanti ? '(' + quanti + ')' : '';
+			}
+		}
 		// Close on a genuine outside click.
 		document.addEventListener( 'click', function ( e ) {
 			if ( panel.hidden ) {

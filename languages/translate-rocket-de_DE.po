@@ -2217,3 +2217,111 @@ msgstr "Summen werden aktualisiert…"
 
 msgid "Translate in this browser"
 msgstr "In diesem Browser übersetzen"
+
+msgid "Everyone who helps out is named on the Contributors page."
+msgstr "Wer mithilft, wird auf der Contributors-Seite genannt."
+
+msgid "See who they are"
+msgstr "Sieh, wer das ist"
+
+msgid "Online: your visitors see this language. Click to hide it while you work on it."
+msgstr "Online: Ihre Besucher sehen diese Sprache. Klicken Sie, um sie auszublenden, während Sie daran arbeiten."
+
+msgid "Offline: only you see this language. Click to publish it."
+msgstr "Offline: nur Sie sehen diese Sprache. Klicken Sie, um sie zu veröffentlichen."
+
+msgid "online"
+msgstr "online"
+
+msgid "offline"
+msgstr "offline"
+
+msgid "Published, or still being translated?"
+msgstr "Veröffentlicht oder noch in Übersetzung?"
+
+msgid "A language kept offline is invisible to visitors: it is left out of the language switcher, out of your sitemap and out of the hreflang tags, and anyone landing on one of its URLs is sent to your default language. You keep working on it normally — and you can see it on the real pages, because whoever can preview still sees everything. Put it online when you are happy with it."
+msgstr "Eine offline gehaltene Sprache ist für Besucher unsichtbar: Sie bleibt aus der Sprachumschaltung, aus Ihrer Sitemap und aus den hreflang-Tags heraus, und wer eine ihrer URLs aufruft, landet in Ihrer Standardsprache. Sie arbeiten ganz normal weiter — und sehen sie auf den echten Seiten, denn wer die Vorschau nutzen darf, sieht weiterhin alles. Stellen Sie sie online, wenn Sie zufrieden sind."
+
+msgid "Add a language today, publish it when it is ready. Nothing half-translated ever reaches your visitors or Google."
+msgstr "Fügen Sie heute eine Sprache hinzu und veröffentlichen Sie sie, wenn sie fertig ist. Nichts halb Übersetztes erreicht Ihre Besucher oder Google."
+
+msgid "nothing collected yet"
+msgstr "noch nichts erfasst"
+
+msgid "(no alt text)"
+msgstr "(kein Alt-Text)"
+
+msgid "(empty)"
+msgstr "(leer)"
+
+msgid "Alt text"
+msgstr "Alt-Text"
+
+msgid "Change the photo"
+msgstr "Foto ändern"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Social title (Open Graph)"
+msgstr "Social-Titel (Open Graph)"
+
+msgid "The headline people see when the page is shared on Facebook, LinkedIn or WhatsApp."
+msgstr "Die Überschrift, die man sieht, wenn die Seite auf Facebook, LinkedIn oder WhatsApp geteilt wird."
+
+msgid "Social description (Open Graph)"
+msgstr "Social-Beschreibung (Open Graph)"
+
+msgid "The text under that headline in the shared preview."
+msgstr "Der Text unter dieser Überschrift in der geteilten Vorschau."
+
+msgid "Title for X / Twitter"
+msgstr "Titel für X / Twitter"
+
+msgid "Used when the page is shared on X."
+msgstr "Wird verwendet, wenn die Seite auf X geteilt wird."
+
+msgid "Description for X / Twitter"
+msgstr "Beschreibung für X / Twitter"
+
+msgid "The summary in the X preview card."
+msgstr "Die Zusammenfassung in der X-Vorschaukarte."
+
+msgid "Alt text of the shared image"
+msgstr "Alt-Text des geteilten Bildes"
+
+msgid "Describes the preview image for people using a screen reader."
+msgstr "Beschreibt das Vorschaubild für Menschen, die einen Screenreader nutzen."
+
+msgid "Alt text of the X image"
+msgstr "Alt-Text des Bildes auf X"
+
+msgid "Describes the preview image on X."
+msgstr "Beschreibt das Vorschaubild auf X."
+
+msgid "Site name in shares"
+msgstr "Website-Name beim Teilen"
+
+msgid "The name of your site as it appears in the shared preview."
+msgstr "Der Name Ihrer Website, wie er in der geteilten Vorschau erscheint."
+
+msgid "Meta keywords"
+msgstr "Meta-Keywords"
+
+msgid "Google has ignored these since 2009, but some other engines and directories still read them."
+msgstr "Google ignoriert sie seit 2009, einige andere Suchmaschinen und Verzeichnisse lesen sie aber noch."
+
+msgid "Images on this page"
+msgstr "Bilder auf dieser Seite"
+
+msgid "The alt text is what search engines read instead of the picture. Click a line to jump to that photo in the page and edit it."
+msgstr "Der Alt-Text ist das, was Suchmaschinen anstelle des Bildes lesen. Klicken Sie auf eine Zeile, um zu diesem Foto auf der Seite zu springen und es zu bearbeiten."
+
+msgid "Other HTML attributes"
+msgstr "Weitere HTML-Attribute"
+
+msgid "Titles, placeholders and ARIA labels: invisible on screen, but read by search engines and screen readers."
+msgstr "Titles, Platzhalter und ARIA-Labels: auf dem Bildschirm unsichtbar, aber von Suchmaschinen und Screenreadern gelesen."
+
+msgid "Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page."
+msgstr "Alles, was Suchmaschinen auf %s lesen, der Reihe nach: die Adresse, Titel und Beschreibung, die Social-Vorschau, dann die Bilder und Attribute in der Seite."

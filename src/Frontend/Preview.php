@@ -20,6 +20,12 @@ defined( 'ABSPATH' ) || exit;
  * redirect to their default-language equivalent, the switcher and the
  * hreflang/sitemap signals are withheld. Flipping the setting back to
  * "everyone" publishes the translations instantly.
+ *
+ * The same machinery serves a second, narrower case: a language the owner has
+ * added but not published yet. That one language behaves exactly like preview
+ * mode - hidden from the switcher, the sitemap and hreflang, its URLs sending
+ * visitors to the default language - while the rest of the site is public as
+ * usual.
  */
 class Preview {
 
@@ -39,6 +45,30 @@ class Preview {
 		 *
 		 * @param string $capability Defaults to 'manage_options'.
 		 */
+		$cap = apply_filters( 'trrocket_preview_capability', 'manage_options' );
+		return ! current_user_can( $cap );
+	}
+
+	/**
+	 * Is the language of THIS request one the viewer is not allowed to see?
+	 *
+	 * Two different things end up here:
+	 *  - preview mode, which hides every translation from everyone but the
+	 *    reviewer;
+	 *  - a single language switched off while it is being translated.
+	 *
+	 * Both mean the same for a visitor: this page is not published yet.
+	 */
+	public static function language_blocked(): bool {
+		if ( self::hidden() ) {
+			return true;
+		}
+		$router = Plugin::instance()->router();
+		$lang   = $router->current_language();
+		if ( $router->is_default( $lang ) || ! $router->is_offline( $lang ) ) {
+			return false;
+		}
+		/** This filter is documented above. */
 		$cap = apply_filters( 'trrocket_preview_capability', 'manage_options' );
 		return ! current_user_can( $cap );
 	}
@@ -67,7 +97,9 @@ class Preview {
 	 * Send hidden viewers from a language URL to its default-language page.
 	 */
 	public function enforce(): void {
-		if ( ! self::hidden() ) {
+		// Non solo la modalita' anteprima: anche una singola lingua tenuta
+		// offline mentre la si traduce.
+		if ( ! self::language_blocked() ) {
 			return;
 		}
 		$router = Plugin::instance()->router();

@@ -112,7 +112,9 @@ class Sitemap {
 	private function render(): void {
 		$router    = Plugin::instance()->router();
 		$source    = $router->default_language();
-		$langs     = array_merge( array( $source ), $router->secondary_languages() );
+		// Una lingua non ancora pubblicata non entra nella sitemap: invitare
+		// Google su pagine mezze tradotte e' peggio che non invitarlo affatto.
+		$langs     = $router->public_languages();
 		$home      = rtrim( (string) home_url( '/' ), '/' );
 
 		if ( ! headers_sent() ) {

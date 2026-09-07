@@ -2213,3 +2213,111 @@ msgstr "集計を更新しています…"
 
 msgid "Translate in this browser"
 msgstr "このブラウザーで翻訳"
+
+msgid "Everyone who helps out is named on the Contributors page."
+msgstr "協力してくれた方は Contributors ページでご紹介しています。"
+
+msgid "See who they are"
+msgstr "誰なのか見る"
+
+msgid "Online: your visitors see this language. Click to hide it while you work on it."
+msgstr "公開中: 訪問者にこの言語が表示されます。作業中に隠すにはクリックしてください。"
+
+msgid "Offline: only you see this language. Click to publish it."
+msgstr "非公開: この言語はあなただけに表示されます。公開するにはクリックしてください。"
+
+msgid "online"
+msgstr "公開中"
+
+msgid "offline"
+msgstr "非公開"
+
+msgid "Published, or still being translated?"
+msgstr "公開済みですか、まだ翻訳中ですか?"
+
+msgid "A language kept offline is invisible to visitors: it is left out of the language switcher, out of your sitemap and out of the hreflang tags, and anyone landing on one of its URLs is sent to your default language. You keep working on it normally — and you can see it on the real pages, because whoever can preview still sees everything. Put it online when you are happy with it."
+msgstr "非公開にした言語は訪問者には見えません。言語切り替え、サイトマップ、hreflang タグから外れ、その URL を開いた人は既定の言語に案内されます。作業はそのまま続けられます — プレビューできる人には実際のページでも見えるからです。納得できたら公開してください。"
+
+msgid "Add a language today, publish it when it is ready. Nothing half-translated ever reaches your visitors or Google."
+msgstr "今日言語を追加して、準備ができたら公開しましょう。中途半端な翻訳が訪問者や Google に届くことはありません。"
+
+msgid "nothing collected yet"
+msgstr "まだ何も収集されていません"
+
+msgid "(no alt text)"
+msgstr "(代替テキストなし)"
+
+msgid "(empty)"
+msgstr "(空)"
+
+msgid "Alt text"
+msgstr "代替テキスト"
+
+msgid "Change the photo"
+msgstr "写真を変更"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Social title (Open Graph)"
+msgstr "SNS 用タイトル (Open Graph)"
+
+msgid "The headline people see when the page is shared on Facebook, LinkedIn or WhatsApp."
+msgstr "Facebook や LinkedIn、WhatsApp でページが共有されたときに表示される見出しです。"
+
+msgid "Social description (Open Graph)"
+msgstr "SNS 用の説明 (Open Graph)"
+
+msgid "The text under that headline in the shared preview."
+msgstr "共有プレビューでその見出しの下に出る文章です。"
+
+msgid "Title for X / Twitter"
+msgstr "X / Twitter 用タイトル"
+
+msgid "Used when the page is shared on X."
+msgstr "X でページが共有されたときに使われます。"
+
+msgid "Description for X / Twitter"
+msgstr "X / Twitter 用の説明"
+
+msgid "The summary in the X preview card."
+msgstr "X のプレビューカードに出る要約です。"
+
+msgid "Alt text of the shared image"
+msgstr "共有画像の代替テキスト"
+
+msgid "Describes the preview image for people using a screen reader."
+msgstr "スクリーンリーダーを使う人にプレビュー画像を説明します。"
+
+msgid "Alt text of the X image"
+msgstr "X の画像の代替テキスト"
+
+msgid "Describes the preview image on X."
+msgstr "X のプレビュー画像を説明します。"
+
+msgid "Site name in shares"
+msgstr "共有時のサイト名"
+
+msgid "The name of your site as it appears in the shared preview."
+msgstr "共有プレビューに表示されるサイト名です。"
+
+msgid "Meta keywords"
+msgstr "メタキーワード"
+
+msgid "Google has ignored these since 2009, but some other engines and directories still read them."
+msgstr "Google は 2009 年から無視していますが、ほかの検索エンジンやディレクトリでは今も読まれています。"
+
+msgid "Images on this page"
+msgstr "このページの画像"
+
+msgid "The alt text is what search engines read instead of the picture. Click a line to jump to that photo in the page and edit it."
+msgstr "代替テキストは、画像の代わりに検索エンジンが読む文章です。行をクリックすると、ページ内のその写真に移動して編集できます。"
+
+msgid "Other HTML attributes"
+msgstr "その他の HTML 属性"
+
+msgid "Titles, placeholders and ARIA labels: invisible on screen, but read by search engines and screen readers."
+msgstr "title、プレースホルダー、ARIA ラベル: 画面には見えませんが、検索エンジンやスクリーンリーダーが読み取ります。"
+
+msgid "Everything search engines read in %s, in order: the address, the title and description, the social preview, then the images and attributes inside the page."
+msgstr "%s で検索エンジンが読むものすべてを順に: アドレス、タイトルと説明、SNS プレビュー、そしてページ内の画像と属性。"
