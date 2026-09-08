@@ -1399,6 +1399,20 @@
 		pannello.style.top  = top + 'px';
 	}
 
+	// Toglie di mezzo (o rimette) tutto quello che l'editor disegna sopra la
+	// pagina: la finestra dell'immagine e i pulsantini sulle foto. Serve quando
+	// si apre la libreria media di WordPress, che sta a un piano piu' basso e
+	// se li ritroverebbe addosso.
+	function scena( visibile ) {
+		var strato = document.getElementById( 'trrocket-ve-imgbadges' );
+		if ( strato ) {
+			strato.style.display = visibile ? '' : 'none';
+		}
+		if ( popImg ) {
+			popImg.style.display = visibile ? '' : 'none';
+		}
+	}
+
 	// In mezzo allo schermo, ma mai fuori dai bordi.
 	function centra( pannello ) {
 		var vw = document.documentElement.clientWidth;
@@ -1490,6 +1504,15 @@
 				var scelta = telaio.state().get( 'selection' ).first();
 				if ( scelta ) { mostra( scelta.toJSON().url ); }
 			} );
+			// I pulsantini sulle immagini e la finestra dell'editor stanno sopra
+			// tutto: davanti alla libreria di WordPress diventano scarabocchi che
+			// galleggiano sul vuoto. Si tolgono di mezzo finche' la libreria e'
+			// aperta, e tornano appena si chiude — anche se si chiude con Esc o
+			// cliccando fuori, per questo si ascolta 'escape' e 'close'.
+			var indietro = function () { scena( true ); };
+			telaio.on( 'close', indietro );
+			telaio.on( 'escape', indietro );
+			scena( false );
 			telaio.open();
 		} );
 
