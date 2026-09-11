@@ -3099,7 +3099,7 @@ JS
 
 				<div class="trrocket-card">
 					<h2><?php esc_html_e( 'Words &amp; phrases', 'translate-rocket' ); ?> <?php $this->info( __( 'Exact strings that must stay as-is — brand or product names, etc. Never collected, translated or sent to an AI.', 'translate-rocket' ) ); ?></h2>
-					<textarea name="exclude_strings" rows="6" class="large-text code" placeholder="Guest House Scalia&#10;WordPress&#10;WooCommerce"><?php echo esc_textarea( $box( $settings['exclude_strings'] ?? array() ) ); ?></textarea>
+					<textarea name="exclude_strings" rows="6" class="large-text code" placeholder="TranslateRocket&#10;WordPress&#10;WooCommerce"><?php echo esc_textarea( $box( $settings['exclude_strings'] ?? array() ) ); ?></textarea>
 				</div>
 
 				<?php
