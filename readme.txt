@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Translate your whole site with no API key — Chrome and Edge do it on your own 
 
 == Description ==
 
-https://www.youtube.com/watch?v=FgrO7Fqun4U
+https://www.youtube.com/watch?v=WsLpAISB_vo
 
 **TranslateRocket makes your site multilingual, and everything it does is free.** No word limits, no charge per language, and nothing switched off to push you towards an upgrade — it is not a trimmed-down version of a paid plugin.
 
@@ -58,6 +58,22 @@ You translate however you like:
 
 Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is translated into nine languages besides English: Japanese, Spanish, German, French, Brazilian Portuguese, Italian, Dutch, Russian and Polish.
 
+= Works with =
+
+TranslateRocket translates the page your site actually sends to the browser, so it is not tied to a theme or a page builder. Every release is tested on a real site with the plugins below (tested means installed, configured and checked from the visitor's side, not only read about):
+
+* **Page builders:** Elementor and Elementor Pro (theme builder headers and footers included), the block editor. While a builder is editing a page - Elementor, Beaver Builder, Divi, Bricks, Oxygen, Breakdance, Brizy, WPBakery, Thrive Architect, the Customizer - TranslateRocket stays out of its way.
+* **Shops:** WooCommerce - product pages, cart, checkout and the order e-mails, in the customer's language.
+* **Forms:** Forminator, Contact Form 7, WPForms, Gravity Forms, SureForms, Formidable, Ninja Forms.
+* **Cookie and consent banners:** Complianz, CookieYes, GDPR Cookie Compliance, Cookie Notice - the banner text is collected, can be clicked in the visual editor and reaches visitors translated.
+* **SEO:** Yoast SEO, Rank Math - translated titles, descriptions and social tags.
+* **Caching and optimisation:** Cache Enabler, Autoptimize, WP Fastest Cache.
+* **Side by side with, and importing from:** WPML, Polylang, TranslatePress, Weglot, Bogo and others.
+
+The full list, with what was checked and the date of the last test: https://translaterocket.com/compatibility/
+
+Something missing, or not behaving? Tell me from https://translaterocket.com/support/ and I will test it.
+
 = Need a hand with your site? =
 
 **I can do it for you.** I am the developer of TranslateRocket, and I also build and translate WordPress sites for a living: a new multilingual site from scratch, an existing site taken from one language to ten, a migration away from a paid plugin, or a stubborn theme that will not translate. You get the person who wrote the engine, not a support queue.
@@ -86,6 +102,10 @@ This plugin can connect to third-party services, but only with your involvement:
 4. Browse your site to detect content, then translate from **TranslateRocket → Translations** (by hand, copy & paste, or AI).
 5. Add the language switcher anywhere with the `[translaterocket_switcher]` shortcode, the block, or the widget.
 
+First steps, filmed from installation to the first translated page:
+
+https://www.youtube.com/watch?v=FgrO7Fqun4U
+
 == Frequently Asked Questions ==
 
 = Is it really free? =
@@ -106,6 +126,10 @@ It needs Chrome, or Edge 148 or later, on a computer that can run the built-in m
 
 Beyond that you can click any text on the live page and type its translation, edit it again later, and publish it. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
 
+Two minutes, filmed on a real site: translating a page with no key at all.
+
+https://www.youtube.com/watch?v=J0TxlZBKaWc
+
 = Do my translations stay on my site? =
 
 Yes. Translations are stored in your own WordPress database. Text is only sent to the AI provider you configure, at the moment you ask for a translation.
@@ -117,6 +141,10 @@ Yes. Each language lives under its own URL (e.g. `/it/`), so page caches store e
 = Does it work with WooCommerce? =
 
 Yes. Product pages, categories and attributes are translated like any other content, and slugs are translated per language. It also covers the parts WooCommerce renders outside the page HTML, which a page-only engine misses: the AJAX mini-cart fragments, strings passed to JavaScript (such as the "View cart" link), and transactional emails — the order's language is recorded at checkout (classic and block/Store API) and the customer email is rendered in that language. Wording that only ever appears inside an email (WooCommerce's own "Thank you for your order", "Quantity", "Price") is picked up automatically the first time such an email is sent and filed under "WooCommerce emails" in the translation screens, so you can translate it like anything else. Multi-currency is out of scope: TranslateRocket translates, it does not convert prices.
+
+The whole shop translated, from the product page to the order e-mail:
+
+https://www.youtube.com/watch?v=kU0TConiT20
 
 = Does it translate forms (Forminator, Contact Form 7, WPForms…)? =
 
@@ -131,6 +159,10 @@ Yes, for theme and plugin code that needs it (the equivalent of Polylang's `pll_
 Yes — use **TranslateRocket → Import** to bring over your existing translations. The WPML import covers both its string translations and its post-based translations (titles, slugs and matching body text), and reads directly from WPML's tables, so it works even when WPML is already deactivated. Coming from Weglot (a hosted service)? Export your translations from the Weglot dashboard as a CSV and upload the file on the same Import screen — the columns are detected automatically and mapped to your target languages.
 
 To review the result safely, turn on **Preview mode** ("Who sees the translations" in Settings): you browse the fully translated site while visitors keep seeing the default language, and one click publishes it when you are happy.
+
+Safer still: run TranslateRocket next to your current plugin, import, and switch only when you are happy. Two minutes:
+
+https://www.youtube.com/watch?v=K5qmxn3_4po
 
 = What if a page shouldn't exist in another language? =
 
@@ -164,6 +196,21 @@ Yes. Open a page in the visual editor, click "Translate page" and use "Copy with
 
 
 == Changelog ==
+
+And when a machine translation gets a word wrong, fixing it takes ten seconds:
+
+https://www.youtube.com/watch?v=Bc83GXh1NvI
+
+= 1.4.3 =
+* New: in the visual editor, text that JavaScript adds to the page - a consent banner, a pop-up - can now be clicked and translated like the rest of the page. Until now only the text printed by the server could be clicked; the banner had to be translated from the Translations list. Tested with Complianz, CookieYes, GDPR Cookie Compliance and Cookie Notice.
+* Fix: consent banners that build themselves the moment the page is ready (CookieYes among them) are now collected too - the collector was starting a few milliseconds after them. Tested with CookieYes, GDPR Cookie Compliance and Cookie Notice: the banner text reaches the translation screens and visitors see it translated.
+* Fix: page builders at work are left alone. When Elementor, Beaver Builder, Divi, Bricks, Oxygen, Breakdance, Brizy, WPBakery, Thrive Architect or the Customizer load a page to edit or preview it, TranslateRocket no longer collects their interface text ("Edit Header", "Drag widget here"...), no longer translates the canvas and hides the floating switcher there. Header, footer and popup templates opened on their own are not filed as pages either. New filters: `trrocket_builder_request`, `trrocket_builder_template_types`.
+* Fix: text meant for administrators only is no longer collected as page text. Debug panels, page-builder helpers and notes tools (Query Monitor, Elementor's editor helpers and Notes, the admin bar) are left alone, both in the page and in the text JavaScript adds later; and text JavaScript adds while hidden - dialogs, templates, collapsed helpers - is not collected until it is actually shown. The `trrocket_tool_prefixes` filter extends the list.
+* New: the separate pages left by Polylang, WPML or Bogo are now easy to spot. Once that plugin is deactivated, each copy is labelled in Pages and Posts ("Left by Polylang · Français — original: About us"), and a notice on those screens and on the Dashboard counts them and leads to "Review the separate pages".
+* New: "Translate again" for one page. In the Translations list every page now has a Redo button (and an X to remove it from the list): it removes that page's translations and its translated address for the language, so the page is translated from scratch with AI, in the browser or by hand. Nothing is lost: an Undo link puts everything back, and the last ten removals are kept.
+* Change: "Review the separate pages" says clearly that a page restored from the Trash is back at its old address at once.
+* Fix: text that JavaScript adds after the page has loaded - cookie and consent banners, pop-ups, AJAX results - now reaches the translation screens. When an administrator views a page in the source language, that text is filed with the page like the rest, so it can be translated and is then shown translated to visitors. Before, only text already translated elsewhere could be shown, so most cookie banners stayed in the source language.
+* Thanks to Alain, who tested every beta of this release on a real Polylang + Elementor + Forminator site and reported each of these issues with patience and precision.
 
 = 1.4.2 =
 * New: side by side, the preview is one click away. The Languages page shows a Preview panel with a button for each language, the admin bar has a Preview menu that opens the page you are looking at in another language (and a way back to the live site), and every published row in Pages and Posts has a Preview link. Before, the preview meant typing ?trr-preview= into the address.
@@ -256,6 +303,9 @@ plugin and readable at
 https://plugins.svn.wordpress.org/translate-rocket/trunk/changelog.txt
 
 == Upgrade Notice ==
+
+= 1.4.3 =
+Cookie and consent banners (Complianz, CookieYes and others) are now collected and can be clicked in the visual editor; page builders are left alone while you edit; "Translate again" for a single page, with undo; pages left behind by Polylang, WPML or Bogo are labelled.
 
 = 1.4.2 =
 Side by side, the preview is now one click away: a Preview panel on the Languages page, a Preview menu in the admin bar and a Preview link in Pages and Posts.
