@@ -20,6 +20,11 @@ if ( is_array( $trrocket_settings ) && ! empty( $trrocket_settings['delete_data_
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trrocket_translations" );
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trrocket_strings" );
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trrocket_occurrences" );
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trrocket_search" );
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}trrocket_stats" );
+	wp_clear_scheduled_hook( 'trrocket_stats_prune' );
+	delete_option( 'trrocket_search_cursor' );
+	wp_clear_scheduled_hook( 'trrocket_search_index' );
 
 	// Per-post meta: translated slugs (_trrocket_slug_*) and visibility rules (_trrocket_vis*).
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_trrocket_' ) . '%' ) );
@@ -30,6 +35,15 @@ if ( is_array( $trrocket_settings ) && ! empty( $trrocket_settings['delete_data_
 		$wpdb->esc_like( '_transient_trrocket_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_trrocket_' ) . '%'
 	) );
+
+	// Counts kept per language (1.8.24): trrocket_cn*.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'trrocket_cn' ) . '%' ) );
+	// The «next steps» list (1.8.29, an option instead of a transient).
+	delete_option( 'trrocket_passi_elenco' );
+	delete_option( 'trrocket_auto_ritmo' );
+delete_option( 'trrocket_added_props' );
+	delete_option( 'trrocket_auto_moved' );
+	delete_option( 'trrocket_404_miss' ); // 1.8.59: 404 addresses looked up a short time ago
 
 	// Per-term meta: translated term slugs.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_trrocket_' ) . '%' ) );

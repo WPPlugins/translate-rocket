@@ -20,6 +20,12 @@ defined( 'ABSPATH' ) || exit;
 class NoTranslate {
 
 	/**
+	 * Tool classes that are whole class names, not prefixes (16/10/2026): «elementor-hidden» is the editor's
+	 * hidden element; «elementor-hidden-mobile» & co. are the site's per-device visibility and must be translated.
+	 */
+	const EXACT_CLASSES = array( 'elementor-hidden' );
+
+	/**
 	 * Prefixes of ids and classes that belong to administrator tooling shown on the
 	 * front end — debug bars, page-builder helpers, comment/notes apps — never to the
 	 * page itself. Text inside them is neither collected nor translated.
@@ -86,6 +92,32 @@ class NoTranslate {
 	}
 
 	/**
+	 * The site's own address («example.com», also «Example.com»), kept as it is inside every sentence without being
+	 * written in Words & phrases (5/11/2026, Federico: «the domain name automatically among the words to exclude»).
+	 * Hosts without a dot (localhost) and IP addresses are left out.
+	 *
+	 * @return string[]
+	 */
+	public static function site_names(): array {
+		$out = array();
+		foreach ( array( home_url(), site_url() ) as $u ) {
+			$h = strtolower( (string) wp_parse_url( (string) $u, PHP_URL_HOST ) );
+			$h = (string) preg_replace( '/^www\./', '', $h );
+			if ( false === strpos( $h, '.' ) || filter_var( $h, FILTER_VALIDATE_IP ) ) {
+				continue;
+			}
+			$out[] = $h;
+			$out[] = ucfirst( $h );
+		}
+		/**
+		 * Filters the site addresses kept as they are inside sentences. Return an empty array to turn it off.
+		 *
+		 * @param string[] $names Lower-case host and the same with a capital letter.
+		 */
+		return self::clean_list( apply_filters( 'trrocket_keep_site_names', array_values( array_unique( $out ) ) ) );
+	}
+
+	/**
 	 * Whether a clean request path (no language prefix) matches an exclusion
 	 * pattern. "*" is a wildcard; matching is case-insensitive.
 	 */
@@ -108,7 +140,38 @@ class NoTranslate {
 	 */
 	public static function text_excluded( string $text ): bool {
 		$set = self::string_set();
-		return array() !== $set && isset( $set[ trim( $text ) ] );
+		return array() !== $set && isset( $set[ self::fold( $text ) ] );
+	}
+
+	/**
+	 * The same name whichever apostrophe and space it is written with (30/11/2026, reproduced for an art shop: WordPress
+	 * prints D'ART with a curly apostrophe, so the name typed in Words & phrases was not recognised). Capitals still count.
+	 */
+	public static function fold( string $text ): string {
+		return trim(
+			str_replace(
+				array( '&#8217;', '&#8216;', '&rsquo;', '&lsquo;', '&#039;', '&#39;', '&apos;', "\u{2019}", "\u{2018}", "\u{02BC}", '&nbsp;', '&#160;', "\u{00A0}", "\u{202F}" ),
+				array( "'", "'", "'", "'", "'", "'", "'", "'", "'", "'", ' ', ' ', ' ', ' ' ),
+				$text
+			)
+		);
+	}
+
+	/**
+	 * A pattern (no delimiters, for «/u») that finds a name with any of those apostrophes and spaces.
+	 */
+	public static function fold_pattern( string $term ): string {
+		$out = '';
+		foreach ( (array) preg_split( "/(['\\x20])/", self::fold( $term ), -1, PREG_SPLIT_DELIM_CAPTURE ) as $part ) {
+			if ( "'" === $part ) {
+				$out .= "(?:['\\x{2019}\\x{2018}\\x{02BC}]|&#8217;|&#8216;|&rsquo;|&lsquo;|&#0?39;|&apos;)";
+			} elseif ( ' ' === $part ) {
+				$out .= '(?:[ \\x{00A0}\\x{202F}]|&nbsp;|&#160;)';
+			} else {
+				$out .= preg_quote( (string) $part, '/' );
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -156,7 +219,7 @@ class NoTranslate {
 		if ( null === $cache ) {
 			$cache = array();
 			foreach ( self::strings() as $s ) {
-				$cache[ $s ] = true;
+				$cache[ self::fold( $s ) ] = true;
 			}
 		}
 		return $cache;

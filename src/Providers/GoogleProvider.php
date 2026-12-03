@@ -76,7 +76,7 @@ class GoogleProvider extends AbstractProvider {
 
 		$data = json_decode( $result['body'] ?? '', true );
 		if ( ! is_array( $data ) || empty( $data['data']['translations'] ) ) {
-			return TranslationResult::fail( 'Google: unexpected response.' );
+			return TranslationResult::fail( $this->unreadable( (string) ( $result['body'] ?? '' ) ) );
 		}
 
 		$out = array();
@@ -108,6 +108,9 @@ class GoogleProvider extends AbstractProvider {
 			'pt-br' => 'pt',
 			'zh'    => 'zh-CN',
 			'zh-tw' => 'zh-TW',
+			'es-mx' => 'es',
+			'fr-ca' => 'fr',
+			'de-ch' => 'de',
 		);
 		$code = strtolower( $code );
 		return $map[ $code ] ?? substr( $code, 0, 2 );

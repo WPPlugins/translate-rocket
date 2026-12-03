@@ -389,7 +389,7 @@ msgid "Frost"
 msgstr "Escarcha"
 
 msgid "Smooth"
-msgstr "Suave"
+msgstr "Liso"
 
 msgid "Text colour"
 msgstr "Color del texto"
@@ -1483,8 +1483,8 @@ msgstr "Enviar comentarios"
 msgid "Found a bug or have an idea? Tell me — it shapes what gets built next."
 msgstr "¿Encontraste un error o tienes una idea? Dígame: da forma a lo que se construirá a continuación."
 
-msgid "If TranslateRocket helps you, a review on WordPress.org means a lot."
-msgstr "Si TranslateRocket le ayuda, una reseña en WordPress.org significa mucho."
+msgid "If TranslateRocket helps you, a review on Trustpilot means a lot."
+msgstr "Si TranslateRocket le ayuda, una reseña en Trustpilot significa mucho."
 
 msgid "Write a review"
 msgstr "Escribe una reseña"
@@ -1880,7 +1880,7 @@ msgid "Code only (EN, IT…)"
 msgstr "Solo código (EN, IT…)"
 
 msgid "House style"
-msgstr "Estilo de la casa"
+msgstr "Tono y estilo"
 
 msgid "Extra instruction for the AI"
 msgstr "Instrucción adicional para la IA"
@@ -3757,7 +3757,7 @@ msgid "Proposed by %1$s, %2$s. Translations already done stay as they are; new o
 msgstr "Propuesto por %1$s, %2$s. Las traducciones ya hechas se quedan como están; las nuevas siguen el estilo."
 
 msgid "Proposed house style (you can edit it before using it):"
-msgstr "Estilo de la casa propuesto (puedes editarlo antes de usarlo):"
+msgstr "Tono y estilo propuestos (puedes editarlos antes de usarlos):"
 
 msgid "Quality"
 msgstr "Calidad"
@@ -3793,7 +3793,7 @@ msgid "Volume"
 msgstr "Volumen"
 
 msgid "Your house style now:"
-msgstr "Tu estilo de la casa ahora:"
+msgstr "Tu tono y estilo ahora:"
 
 msgid "a translated copy: read from its original"
 msgstr "una copia traducida: se lee desde su original"
@@ -3883,7 +3883,7 @@ msgid "The best model first; when 80% of the day's neurons are used, the volume 
 msgstr "Primero el mejor modelo; cuando se ha usado el 80% de las neuronas del día, el modelo de volumen termina la jornada."
 
 msgid "The new style is in use: it is in House style above, the names in Exclusions."
-msgstr "El nuevo estilo está en uso: está en Estilo de la casa aquí arriba, y los nombres en Exclusiones."
+msgstr "El nuevo estilo está en uso: está en Tono y estilo aquí arriba, y los nombres en Exclusiones."
 
 msgid "TranslateRocket read your site by itself and prepared this proposal."
 msgstr "TranslateRocket ha leído tu sitio por sí solo y ha preparado esta propuesta."
@@ -3991,3 +3991,3584 @@ msgstr[1] "%d traducciones parecen incorrectas. Mantén las que estén bien y qu
 
 msgid "WooCommerce PDF documents"
 msgstr "Documentos PDF de WooCommerce"
+
+msgid "Plugin language"
+msgstr "Idioma del plugin"
+
+msgid "Automatic (your profile)"
+msgstr "Automático (según tu perfil)"
+
+msgid "For the whole dashboard in your language: Users → Profile → Language."
+msgstr "Para tener todo el escritorio en tu idioma: Usuarios → Perfil → Idioma."
+
+msgid "Contact Form 7 e-mails"
+msgstr "Correos de Contact Form 7"
+
+msgid "WPForms e-mails"
+msgstr "Correos de WPForms"
+
+msgid "Fluent Forms e-mails"
+msgstr "Correos de Fluent Forms"
+
+msgid "Ninja Forms e-mails"
+msgstr "Correos de Ninja Forms"
+
+msgid "Formidable e-mails"
+msgstr "Correos de Formidable"
+
+msgid "Everest Forms e-mails"
+msgstr "Correos de Everest Forms"
+
+msgid "SureForms e-mails"
+msgstr "Correos de SureForms"
+
+msgid "Content loaded by the page (maps, sliders…)"
+msgstr "Contenido cargado por la página (mapas, sliders…)"
+
+msgid "GiveWP e-mails"
+msgstr "Correos de GiveWP"
+
+#: src/Admin/Admin.php
+msgid "Their new text is not in your translations yet."
+msgstr "Su texto nuevo aún no está en tus traducciones."
+
+#: src/Admin/Admin.php
+msgid "Find a language…"
+msgstr "Buscar un idioma…"
+
+#: src/Admin/Admin.php
+msgid "No language matches."
+msgstr "Ningún idioma coincide."
+
+#: src/Admin/Admin.php
+msgid "More style options"
+msgstr "Más opciones de estilo"
+
+#: src/Admin/Admin.php
+msgid "colours, size, font, mobile…"
+msgstr "colores, tamaño, fuente, móvil…"
+
+#: src/Admin/Admin.php
+msgid "Only pages still to translate"
+msgstr "Solo páginas aún por traducir"
+
+#: src/Admin/Admin.php
+msgid "More actions"
+msgstr "Más acciones"
+
+#: src/Admin/LabsPromo.php
+msgid "Unlimited languages, each on its own address for Google"
+msgstr "Idiomas ilimitados, cada uno con su propia dirección para Google"
+
+#: src/Admin/LabsPromo.php
+msgid "Translation with your own AI key (free Groq, Cloudflare, OpenRouter; or OpenAI, Claude, Gemini, DeepL, Google)"
+msgstr "Traducción con tu propia clave de IA (gratis Groq, Cloudflare, OpenRouter; o OpenAI, Claude, Gemini, DeepL, Google)"
+
+#: src/Admin/LabsPromo.php
+msgid "Free translation in Chrome and Edge, no key"
+msgstr "Traducción gratuita en Chrome y Edge, sin clave"
+
+#: src/Admin/LabsPromo.php
+msgid "Visual editor: click a sentence on your page and change it"
+msgstr "Editor visual: haz clic en una frase de tu página y cámbiala"
+
+#: src/Admin/LabsPromo.php
+msgid "SEO: translated addresses, hreflang, sitemaps, titles and descriptions"
+msgstr "SEO: direcciones traducidas, hreflang, sitemaps, títulos y descripciones"
+
+#: src/Admin/LabsPromo.php
+msgid "WooCommerce, contact forms and their e-mails in the visitor's language"
+msgstr "WooCommerce, formularios de contacto y sus correos en el idioma del visitante"
+
+#: src/Admin/LabsPromo.php
+msgid "Import from WPML, Polylang, TranslatePress, Weglot and others"
+msgstr "Importación desde WPML, Polylang, TranslatePress, Weglot y otros"
+
+#: src/Admin/LabsPromo.php
+msgid "Translation with no key at all, from any browser and phones"
+msgstr "Traducción sin ninguna clave, desde cualquier navegador y móviles"
+
+#: src/Admin/LabsPromo.php
+msgid "Every page translated by itself when you publish it"
+msgstr "Cada página se traduce sola cuando la publicas"
+
+#: src/Admin/LabsPromo.php
+msgid "Engines in the order you choose: if one stops, the next one translates"
+msgstr "Motores en el orden que elijas: si uno se detiene, traduce el siguiente"
+
+#: src/Admin/LabsPromo.php
+msgid "A second opinion, external collaborators, a weekly report"
+msgstr "Una segunda opinión, colaboradores externos, un informe semanal"
+
+#: src/Admin/LabsPromo.php
+msgid "What is included, and what Labs adds"
+msgstr "Qué está incluido y qué añade Labs"
+
+#: src/Admin/LabsPromo.php
+msgid "TranslateRocket (free)"
+msgstr "TranslateRocket (gratis)"
+
+#: src/Admin/LabsPromo.php
+msgid "Included"
+msgstr "Incluido"
+
+#: src/Admin/LabsPromo.php
+msgid "Labs"
+msgstr "Labs"
+
+#: src/Admin/LabsPromo.php
+msgid "For example:"
+msgstr "Por ejemplo:"
+
+#: src/Admin/NoticeTidy.php
+msgid "%d notice from another plugin"
+msgid_plural "%d notices from other plugins"
+msgstr[0] "%d aviso de otro plugin"
+msgstr[1] "%d avisos de otros plugins"
+
+#: src/Admin/NoticeTidy.php
+msgid "%d is an error"
+msgid_plural "%d are errors"
+msgstr[0] "%d es un error"
+msgstr[1] "%d son errores"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Navigation menu «%s»"
+msgstr "Menú de navegación «%s»"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Automatic: %s"
+msgstr "Automático: %s"
+
+#: src/Admin/Admin.php
+msgid "Automatic: the Navigation block of your header"
+msgstr "Automático: el bloque Navegación de tu cabecera"
+
+#: src/Admin/Admin.php
+msgid "In my header menu (recommended)"
+msgstr "En el menú de mi cabecera (recomendado)"
+
+#: src/Admin/Admin.php
+msgid "In a spot I choose on my page"
+msgstr "En un lugar que elijo en mi página"
+
+#: src/Admin/Admin.php
+msgid "Which menu"
+msgstr "Qué menú"
+
+#: src/Admin/Admin.php
+msgid "Where in the menu"
+msgstr "Dónde en el menú"
+
+#: src/Admin/Admin.php
+msgid "At the end"
+msgstr "Al final"
+
+#: src/Admin/Admin.php
+msgid "At the start"
+msgstr "Al principio"
+
+#: src/Admin/Admin.php
+msgid "The languages become an item of that menu, drawn by your theme like its other items — in the phone menu too, at the top or at the bottom as chosen. With «Dropdown» the other languages open under the current one. On a page without that menu the switcher floats in the corner, so it is never missing."
+msgstr "Los idiomas se convierten en un elemento de ese menú, dibujado por tu tema como los demás — también en el menú del móvil, arriba o abajo según elijas. Con «Menú desplegable» los demás idiomas se abren bajo el actual. En una página sin ese menú, el selector flota en la esquina, así nunca falta."
+
+#: src/Admin/Admin.php
+msgid "Your theme shows no menu yet. Create one in Appearance → Menus (or in the Site Editor) and put it in the header; until then the switcher floats in the corner."
+msgstr "Tu tema aún no muestra ningún menú. Crea uno en Apariencia → Menús (o en el Editor del sitio) y ponlo en la cabecera; hasta entonces el selector flota en la esquina."
+
+#: src/Admin/Admin.php
+msgid "Spot:"
+msgstr "Lugar:"
+
+#: src/Admin/Admin.php
+msgid "not chosen yet — until then the switcher floats in the corner"
+msgstr "aún no elegido — hasta entonces el selector flota en la esquina"
+
+#: src/Admin/Admin.php
+msgid "at the start"
+msgstr "al principio"
+
+#: src/Admin/Admin.php
+msgid "at the end"
+msgstr "al final"
+
+#: src/Admin/Admin.php
+msgid "Choose on my page"
+msgstr "Elegir en mi página"
+
+#: src/Admin/Admin.php
+msgid "or open it in a new tab"
+msgstr "o ábrela en una pestaña nueva"
+
+#: src/Admin/Admin.php
+msgid "Your home page opens with the header, menu and footer outlined: click where the switcher should go, choose the start or the end of it, and you see it there at once. Where that spot is missing or hidden — another page, or the desktop menu on a phone — the switcher floats in the corner, so it is never lost."
+msgstr "Se abre tu página de inicio con la cabecera, el menú y el pie resaltados: haz clic donde debe ir el selector, elige el principio o el final y lo verás allí al instante. Donde ese lugar falte o esté oculto — otra página, o el menú de escritorio en el móvil — el selector flota en la esquina, así nunca se pierde."
+
+#: src/Admin/Admin.php
+msgid "Choose the spot"
+msgstr "Elige el lugar"
+
+#: src/Admin/Admin.php
+msgid "Also a row of languages at the bottom of every page"
+msgstr "También una fila de idiomas al pie de cada página"
+
+#: src/Admin/Admin.php
+msgid "In a line"
+msgstr "En una línea"
+
+#: src/Admin/Admin.php
+msgid "As a table"
+msgstr "Como tabla"
+
+#: src/Admin/Admin.php
+msgid "Flags and names side by side under your footer, as many sites do: handy with many languages, and visitors find them where they look for them."
+msgstr "Banderas y nombres uno al lado del otro bajo tu pie de página, como hacen muchos sitios: práctico con muchos idiomas, y los visitantes los encuentran donde los buscan."
+
+#: src/Admin/Admin.php
+msgid "Grid (a table of languages)"
+msgstr "Cuadrícula (una tabla de idiomas)"
+
+#: src/Admin/Admin.php
+msgid "In my header menu"
+msgstr "En el menú de mi cabecera"
+
+#: src/Admin/Admin.php
+msgid "The languages become the last item of your theme's menu, in its own style — on phones too. Recommended."
+msgstr "Los idiomas se convierten en el último elemento del menú de tu tema, con su estilo — también en el móvil. Recomendado."
+
+#: src/Frontend/Switcher.php
+msgid "Click the place where the switcher should go."
+msgstr "Haz clic en el lugar donde debe ir el selector."
+
+#: src/Frontend/Switcher.php
+msgid "Use this spot"
+msgstr "Usar este lugar"
+
+#: src/Frontend/Switcher.php
+msgid "Chosen. Save the switcher to keep it."
+msgstr "Elegido. Guarda el selector para conservarlo."
+
+#: src/Frontend/Switcher.php
+msgid "Header"
+msgstr "Cabecera"
+
+#: src/Frontend/Switcher.php
+msgid "Menu"
+msgstr "Menú"
+
+#: src/Frontend/Switcher.php
+msgid "Footer"
+msgstr "Pie de página"
+
+#: src/Frontend/Switcher.php
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+#: src/Admin/Admin.php
+msgid "marks a link or formatted words. On your site they stay as they are — same link, same address. Keep the marks, with their numbers, around the words that belong to them."
+msgstr "marca un enlace o palabras con formato. En tu sitio se quedan como están: mismo enlace, misma dirección. Mantén las marcas, con sus números, alrededor de las palabras a las que pertenecen."
+
+#: src/Admin/Admin.php
+msgid "Done: the languages are now an item of your header menu."
+msgstr "Hecho: los idiomas son ahora un elemento del menú de tu cabecera."
+
+#: src/Admin/Admin.php
+msgid "See your site"
+msgstr "Ver tu sitio"
+
+#: src/Admin/MenuNews.php
+msgid "New:"
+msgstr "Novedad:"
+
+#: src/Admin/MenuNews.php
+msgid "your languages can sit in your theme's header menu, drawn like its other items — on phones too — instead of floating in a corner."
+msgstr "tus idiomas pueden estar en el menú de la cabecera de tu tema, dibujados como sus demás elementos — también en el móvil — en lugar de flotar en una esquina."
+
+#: src/Admin/MenuNews.php
+msgid "Put them in my menu"
+msgstr "Ponerlos en mi menú"
+
+#: src/Admin/MenuNews.php
+msgid "Keep the floating switcher"
+msgstr "Mantener el selector flotante"
+
+#: src/Admin/Admin.php
+msgid "This profile shows only where you insert it, with its shortcode or block. The header menu, the spot you chose on your page, the floating switcher and the row at the bottom always use the Default profile."
+msgstr "Este perfil solo aparece donde lo insertas, con su shortcode o bloque. El menú de la cabecera, el punto elegido en tu página, el selector flotante y la fila de abajo usan siempre el perfil Predeterminado."
+
+#: src/Admin/Admin.php
+msgid "Style the Default profile"
+msgstr "Personalizar el perfil Predeterminado"
+
+#: src/Admin/Admin.php
+msgid "Right after:"
+msgstr "Justo después de:"
+
+#: src/Admin/Admin.php
+msgid "Choose «In my header menu» here and the menu shows this profile; only one profile can be in the menu. Floating, the spot on your page and the bottom row are set in the Default profile."
+msgstr "Elige aquí «En el menú de mi cabecera» y el menú mostrará este perfil; solo un perfil puede estar en el menú. Flotante, el punto de tu página y la fila de abajo se configuran en el perfil Predeterminado."
+
+#: src/Admin/Admin.php
+msgid "Your site, live"
+msgstr "Tu sitio, en vivo"
+
+#: src/Admin/Admin.php
+msgid "Your real header, as visitors will see it with the settings on this page — before you save. In the menu your theme draws the languages; the colours and the opening you choose here are applied to them."
+msgstr "Tu cabecera real, como la verán los visitantes con los ajustes de esta página — antes de guardar. En el menú tu tema dibuja los idiomas; los colores y la apertura que elijas aquí se aplican a ellos."
+
+#: src/Admin/Admin.php
+msgid "Columns"
+msgstr "Columnas"
+
+#: src/Admin/Admin.php
+msgid "Columns: as many as fit"
+msgstr "Columnas: las que quepan"
+
+#: src/Admin/Admin.php
+msgid "%d columns"
+msgstr "%d columnas"
+
+#: src/Admin/Admin.php
+msgid "Alignment"
+msgstr "Alineación"
+
+#: src/Admin/Admin.php
+msgid "Left"
+msgstr "Izquierda"
+
+#: src/Admin/Admin.php
+msgid "Centre"
+msgstr "Centro"
+
+#: src/Admin/Admin.php
+msgid "Right"
+msgstr "Derecha"
+
+#: src/Admin/Admin.php
+msgid "Bottom of the page"
+msgstr "Final de la página"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Your header menu shows the «%s» profile, not this one. To style the header with this profile, choose «In my header menu» below and save."
+msgstr "El menú de tu cabecera muestra el perfil «%s», no este. Para dar estilo a la cabecera con este perfil, elige «En el menú de mi cabecera» abajo y guarda."
+
+#: src/Admin/Admin.php
+msgid "Use this profile in the header menu"
+msgstr "Usar este perfil en el menú de la cabecera"
+
+#: src/Admin/Admin.php
+msgid "Loading the preview…"
+msgstr "Cargando la vista previa…"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "«Your site, live» appears when TranslateRocket places this profile by itself: in the header menu, in a spot of your page or as the row at the bottom of every page. Here it is placed by you, with %s or the «Language switcher» block, so the preview below shows it on its own."
+msgstr "«Tu sitio, en vivo» aparece cuando TranslateRocket coloca este perfil por sí solo: en el menú de la cabecera, en un punto de tu página o como fila al final de cada página. Este lo colocas tú, con %s o con el bloque «Selector de idioma», así que la vista previa de abajo lo muestra solo."
+
+#: src/Admin/Admin.php
+msgid "The row of languages at the bottom of every page belongs to the «Default» profile: its look and its on/off are set there."
+msgstr "La fila de idiomas al final de cada página pertenece al perfil «Predeterminado»: su aspecto y su activación se configuran allí."
+
+#: src/Admin/Admin.php
+msgid "Open the «Default» profile"
+msgstr "Abrir el perfil «Predeterminado»"
+
+#: src/Frontend/VisualEditor.php
+msgid "Get a free Groq key — 2 minutes, no card"
+msgstr "Consigue una clave gratuita de Groq — 2 minutos, sin tarjeta"
+
+#: src/Frontend/VisualEditor.php
+msgid "The AI Translation page shows how: sign in with Google, create the key, paste it. Then translate everything with one click."
+msgstr "La página Traducción con IA te guía: entra con Google, crea la clave y pégala. Luego tradúcelo todo con un clic."
+
+#: src/Admin/Farewell.php
+msgid "Nothing got translated"
+msgstr "No se tradujo nada"
+
+#: src/Admin/Farewell.php
+msgid "The language switcher did not show up"
+msgstr "El selector de idioma no aparecía"
+
+#: src/Admin/Farewell.php
+msgid "The AI key did not work"
+msgstr "La clave de IA no funcionaba"
+
+#: src/Admin/Farewell.php
+msgid "A translated page was blank or showed an error"
+msgstr "Una página traducida salía en blanco o con error"
+
+#: src/Admin/Farewell.php
+msgid "I could not find where to start"
+msgstr "No supe por dónde empezar"
+
+#: src/Admin/Farewell.php
+msgid "Some text stayed in the original language"
+msgstr "Algunos textos quedaron en el idioma original"
+
+#: src/Admin/Farewell.php
+msgid "The meaning was wrong"
+msgstr "El significado era incorrecto"
+
+#: src/Admin/Farewell.php
+msgid "The layout or formatting broke"
+msgstr "Se rompía el diseño o el formato"
+
+#: src/Admin/Farewell.php
+msgid "Names or brands got translated"
+msgstr "Se traducían nombres o marcas"
+
+#: src/Admin/Farewell.php
+msgid "The design or layout"
+msgstr "El diseño o la maquetación"
+
+#: src/Admin/Farewell.php
+msgid "My page builder (Elementor, Divi…)"
+msgstr "Mi maquetador (Elementor, Divi…)"
+
+#: src/Admin/Farewell.php
+msgid "The shop or the checkout"
+msgstr "La tienda o el pago"
+
+#: src/Admin/Farewell.php
+msgid "SEO, addresses or redirects"
+msgstr "SEO, direcciones o redirecciones"
+
+#: src/Admin/Farewell.php
+msgid "The site got slow"
+msgstr "El sitio se volvió lento"
+
+#: src/Admin/Farewell.php
+msgid "Errors or a blank page"
+msgstr "Errores o una página en blanco"
+
+#: src/Admin/Farewell.php
+msgid "A language"
+msgstr "Un idioma"
+
+#: src/Admin/Farewell.php
+msgid "Automatic translation of new content"
+msgstr "Traducción automática del contenido nuevo"
+
+#: src/Admin/Farewell.php
+msgid "A domain per language"
+msgstr "Un dominio por idioma"
+
+#: src/Admin/Farewell.php
+msgid "Import from another plugin"
+msgstr "Importar desde otro plugin"
+
+#: src/Admin/Farewell.php
+msgid "Translated images"
+msgstr "Imágenes traducidas"
+
+#: src/Admin/Farewell.php
+msgid "Too many settings"
+msgstr "Demasiados ajustes"
+
+#: src/Admin/Farewell.php
+msgid "The AI keys"
+msgstr "Las claves de IA"
+
+#: src/Admin/Farewell.php
+msgid "Where to start"
+msgstr "Por dónde empezar"
+
+#: src/Admin/Farewell.php
+msgid "Placing the language switcher"
+msgstr "Colocar el selector de idioma"
+
+#: src/Admin/Farewell.php
+msgid "The wording was unclear"
+msgstr "Los textos no eran claros"
+
+#: src/Admin/Farewell.php
+msgid "Another one"
+msgstr "Otro"
+
+#: src/Admin/Farewell.php
+msgid "Want an answer? Your e-mail (optional):"
+msgstr "¿Quieres una respuesta? Tu correo (opcional):"
+
+#: src/Admin/Farewell.php
+msgid "Fast support, free."
+msgstr "Soporte rápido y gratis."
+
+#: src/Admin/Farewell.php
+msgid "If something does not work, the developer answers quickly, usually the same day, and fixes it in the next update."
+msgstr "Si algo no funciona, el desarrollador responde rápido, normalmente el mismo día, y lo corrige en la próxima actualización."
+
+#: src/Admin/Farewell.php
+msgid "Ask for help instead"
+msgstr "Pedir ayuda en su lugar"
+
+#: src/Admin/Farewell.php
+msgid "The reason and the quick answers you picked, what you wrote, your e-mail only if you typed it, your browser type, and these numbers. Nothing else: no site address, no name, no page or translation content. Your IP address is not stored."
+msgstr "El motivo y las respuestas rápidas que elegiste, lo que escribiste, tu correo solo si lo escribiste, tu tipo de navegador y estos números. Nada más: ni la dirección del sitio, ni nombres, ni contenido de páginas o traducciones. Tu dirección IP no se guarda."
+
+#: src/Admin/Overview.php
+msgid "in the header menu"
+msgstr "en el menú de la cabecera"
+
+#: src/Admin/Overview.php
+msgid "in a spot of your page"
+msgstr "en un punto de tu página"
+
+#: src/Admin/Overview.php
+msgid "floating in a corner"
+msgstr "flotante en una esquina"
+
+#: src/Admin/Overview.php
+msgid "Unlimited languages and pages"
+msgstr "Idiomas y páginas ilimitados"
+
+#: src/Admin/Overview.php
+#, php-format
+msgid "Languages added: %d"
+msgstr "Idiomas añadidos: %d"
+
+#: src/Admin/Overview.php
+msgid "Add your first language below"
+msgstr "Añade abajo tu primer idioma"
+
+#: src/Admin/Overview.php
+msgid "One-click AI translation with a free key"
+msgstr "Traducción con IA en un clic, con una clave gratuita"
+
+#: src/Admin/Overview.php
+#, php-format
+msgid "On, with %s"
+msgstr "Activa, con %s"
+
+#: src/Admin/Overview.php
+msgid "Get a free Groq key: 2 minutes, no card"
+msgstr "Consigue una clave gratuita de Groq: 2 minutos, sin tarjeta"
+
+#: src/Admin/Overview.php
+msgid "Translate in your browser, with no key"
+msgstr "Traduce en tu navegador, sin clave"
+
+#: src/Admin/Overview.php
+msgid "Ready in Chrome and Edge on a computer"
+msgstr "Listo en Chrome y Edge en un ordenador"
+
+#: src/Admin/Overview.php
+msgid "Edit any sentence by hand, on the page"
+msgstr "Edita a mano cualquier frase, en la página"
+
+#: src/Admin/Overview.php
+msgid "Ready: «Translate visually» in the admin bar"
+msgstr "Listo: «Traducir visualmente» en la barra superior"
+
+#: src/Admin/Overview.php
+#, php-format
+msgid "On, %s"
+msgstr "Activo, %s"
+
+#: src/Admin/Overview.php
+msgid "Choose where it goes"
+msgstr "Elige dónde va"
+
+#: src/Admin/Overview.php
+msgid "SEO: translated addresses, hreflang, sitemap"
+msgstr "SEO: direcciones traducidas, hreflang, sitemap"
+
+#: src/Admin/Overview.php
+msgid "On by itself"
+msgstr "Activo por sí solo"
+
+#: src/Admin/Overview.php
+msgid "Import from TranslatePress, Weglot, WPML, Polylang"
+msgstr "Importa desde TranslatePress, Weglot, WPML, Polylang"
+
+#: src/Admin/Overview.php
+msgid "Ready when you need it"
+msgstr "Listo cuando lo necesites"
+
+#: src/Admin/Overview.php
+msgid "Translate with no key at all, from your server"
+msgstr "Traduce sin ninguna clave, desde tu servidor"
+
+#: src/Admin/Overview.php
+msgid "The whole site by itself, and every new page as you publish"
+msgstr "Todo el sitio por sí solo, y cada página nueva al publicarla"
+
+#: src/Admin/Overview.php
+msgid "More free AI engines, one after the other when one runs out"
+msgstr "Más motores de IA gratuitos, uno tras otro cuando uno se agota"
+
+#: src/Admin/Overview.php
+msgid "Works from any browser, phones too"
+msgstr "Funciona desde cualquier navegador, también en el móvil"
+
+#: src/Admin/Overview.php
+msgid "A domain of its own for each language"
+msgstr "Un dominio propio para cada idioma"
+
+#: src/Admin/Overview.php
+msgid "Everything you can do — all free"
+msgstr "Todo lo que puedes hacer — todo gratis"
+
+#: src/Admin/Overview.php
+msgid "No paid plan, no word limit. Green is working on your site; click a line to set it up."
+msgstr "Sin plan de pago ni límite de palabras. Lo verde ya funciona en tu sitio; haz clic en una línea para configurarla."
+
+#: src/Admin/Overview.php
+msgid "In TranslateRocket"
+msgstr "En TranslateRocket"
+
+#: src/Admin/Overview.php
+msgid "installed"
+msgstr "instalado"
+
+#: src/Admin/Overview.php
+msgid "free add-on"
+msgstr "complemento gratuito"
+
+#: src/Admin/Overview.php
+msgid "On"
+msgstr "Activo"
+
+#: src/Admin/Overview.php
+msgid "Off — turn it on in Labs"
+msgstr "Desactivado — actívalo en Labs"
+
+#: src/Admin/Overview.php
+msgid "Comes with Labs"
+msgstr "Llega con Labs"
+
+#: src/Admin/Overview.php
+msgid "Get Labs — free"
+msgstr "Consigue Labs — gratis"
+
+#: src/Admin/Overview.php
+msgid "Stuck, or something looks wrong? Write in the forum: the developer answers quickly, usually the same day."
+msgstr "¿Atascado o algo no va bien? Escribe en el foro: el desarrollador responde rápido, normalmente el mismo día."
+
+#: src/Admin/Admin.php
+msgid "Test this text"
+msgstr "Probar este texto"
+
+#: src/Admin/Admin.php
+msgid "Test text"
+msgstr "Texto de prueba"
+
+#: src/Admin/Admin.php
+msgid "Tested"
+msgstr "Probado"
+
+#: src/Admin/Admin.php
+msgid "Uses the saved key and translates only this short text: it costs almost nothing. Save first if you just pasted the key. When it works, the provider gets a green «Tested» tick."
+msgstr "Usa la clave guardada y traduce solo este texto corto: no cuesta casi nada. Si acabas de pegar la clave, guarda primero. Si funciona, el proveedor recibe la marca verde «Probado»."
+
+#: src/Admin/Admin.php
+msgid "The Cloudflare Account ID is not right. It is a code of 32 letters and numbers, shown on the right of the Workers AI page in Cloudflare (not your e-mail address)."
+msgstr "El Account ID de Cloudflare no es correcto. Es un código de 32 letras y números que aparece a la derecha de la página Workers AI de Cloudflare (no es tu correo)."
+
+#: src/Admin/AutoPage.php
+msgid "Automatic translation"
+msgstr "Traducción automática"
+
+#: src/Admin/Admin.php
+msgid "Automatic"
+msgstr "Automática"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Put online by itself, fully translated: %s"
+msgstr "Publicados solos, traducidos por completo: %s"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "about %d days left at today’s pace"
+msgstr "unos %d días al ritmo de hoy"
+
+#: src/Admin/AutoPage.php
+msgid "less than a day left at today’s pace"
+msgstr "menos de un día al ritmo de hoy"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Pages read: %1$d of %2$d"
+msgstr "Páginas leídas: %1$d de %2$d"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "last step %s ago"
+msgstr "último paso hace %s"
+
+#: src/Admin/AutoPage.php
+msgid "Being translated now"
+msgstr "Traduciéndose ahora"
+
+#: src/Admin/AutoPage.php
+msgid "Translate my site by itself"
+msgstr "Traducir mi sitio por sí solo"
+
+#: src/Admin/AutoPage.php
+msgid "Every page, post and product, a few at a time, on your server — and every new page as you publish it. You do not need to keep anything open; while this page is open it goes faster."
+msgstr "Cada página, entrada y producto, unos pocos a la vez, en tu servidor — y cada página nueva al publicarla. No hace falta dejar nada abierto; con esta página abierta va más rápido."
+
+#: src/Admin/AutoPage.php
+msgid "Update TranslateRocket Labs to 0.9 or later"
+msgstr "Actualiza TranslateRocket Labs a la 0.9 o posterior"
+
+#: src/Admin/AutoPage.php
+msgid "then its engines and automatic translation are switched on here. Until then they stay on the Labs page."
+msgstr "después sus motores y la traducción automática se activan aquí. Hasta entonces siguen en la página de Labs."
+
+#: src/Admin/AutoPage.php
+msgid "Plugins"
+msgstr "Plugins"
+
+#: src/Admin/AutoPage.php
+msgid "comes with Labs, the free add-on: the whole site in the background, new pages as you publish, engines that need no key."
+msgstr "llega con Labs, el complemento gratuito: todo el sitio en segundo plano, las páginas nuevas al publicarlas, motores sin clave."
+
+#: src/Admin/AutoPage.php
+msgid "Without it: translate what is missing with your AI key, one language at a time, from"
+msgstr "Sin Labs: traduce lo que falta con tu clave de IA, un idioma a la vez, desde"
+
+#: src/Admin/AutoPage.php
+msgid "Put each language online by itself when it is fully translated"
+msgstr "Publicar cada idioma por sí solo cuando esté traducido por completo"
+
+#: src/Admin/AutoPage.php
+msgid "Until then visitors and Google do not see it. With the whole site running, it waits for every page to be read first."
+msgstr "Hasta entonces, ni los visitantes ni Google lo ven. Con todo el sitio en marcha, espera a que se lean todas las páginas."
+
+#: src/Admin/AutoPage.php
+msgid "live"
+msgstr "en vivo"
+
+#: src/Admin/AutoPage.php
+msgid "Add a language first."
+msgstr "Primero añade un idioma."
+
+#: src/Admin/AutoPage.php
+msgid "The numbers move by themselves every 30 seconds while this page is open. ⏳ marks the languages being translated right now. The total grows as more pages are read."
+msgstr "Las cifras se actualizan solas cada 30 segundos mientras esta página está abierta. ⏳ marca los idiomas que se están traduciendo ahora. El total crece a medida que se leen más páginas."
+
+#: src/Admin/AutoPage.php
+msgid "Engines"
+msgstr "Motores"
+
+#: src/Admin/AutoPage.php
+msgid "They are tried in this order: when one runs out for the day or stops, the next one takes over."
+msgstr "Se prueban en este orden: cuando uno agota su cupo del día o se detiene, toma el relevo el siguiente."
+
+#: src/Admin/AutoPage.php
+msgid "Your AI keys"
+msgstr "Tus claves de IA"
+
+#: src/Admin/AutoPage.php
+msgid "On your server"
+msgstr "En tu servidor"
+
+#: src/Admin/AutoPage.php
+msgid "not complete, skipped"
+msgstr "incompleto, se omite"
+
+#: src/Admin/AutoPage.php
+msgid "Microsoft Edge Translator — from your server"
+msgstr "Microsoft Edge Translator — desde tu servidor"
+
+#: src/Admin/AutoPage.php
+msgid "MyMemory — from your server, daily limit"
+msgstr "MyMemory — desde tu servidor, con límite diario"
+
+#: src/Admin/AutoPage.php
+msgid "The translator built into Chrome and Edge — in your browser"
+msgstr "El traductor integrado en Chrome y Edge — en tu navegador"
+
+#: src/Admin/AutoPage.php
+msgid "Add or change AI keys"
+msgstr "Añadir o cambiar claves de IA"
+
+#: src/Admin/AutoPage.php
+msgid "Change the order"
+msgstr "Cambiar el orden"
+
+#: src/Admin/AutoPage.php
+msgid "I accept the conditions of the unofficial engines I switch on"
+msgstr "Acepto las condiciones de los motores no oficiales que activo"
+
+#: src/Admin/AutoPage.php
+msgid "Read the conditions"
+msgstr "Leer las condiciones"
+
+#: src/Admin/AutoPage.php
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: src/Admin/AutoPage.php
+msgid "Where it runs"
+msgstr "Dónde funciona"
+
+#: src/Admin/AutoPage.php
+msgid "On my server, by itself (recommended)"
+msgstr "En mi servidor, por sí solo (recomendado)"
+
+#: src/Admin/AutoPage.php
+msgid "In my browser, while wp-admin is open"
+msgstr "En mi navegador, mientras wp-admin está abierto"
+
+#: src/Admin/AutoPage.php
+msgid "Both"
+msgstr "Ambos"
+
+#: src/Admin/AutoPage.php
+msgid "Engine order, external collaborators, domains per language, second opinion, weekly report"
+msgstr "Orden de los motores, colaboradores externos, dominios por idioma, segunda opinión, informe semanal"
+
+#: src/Admin/AutoPage.php
+msgid "Prefer that we do it for you?"
+msgstr "¿Prefieres que lo hagamos nosotros?"
+
+#: src/Admin/AutoPage.php
+msgid "Free setup on request: we configure TranslateRocket on your site, start the translation and tell you when it is done. You only give us a temporary administrator account, and remove it afterwards."
+msgstr "Configuración gratuita bajo petición: configuramos TranslateRocket en tu sitio, iniciamos la traducción y te avisamos cuando termine. Solo nos das una cuenta de administrador temporal, que luego eliminas."
+
+#: src/Admin/AutoPage.php
+msgid "Ask for a free setup"
+msgstr "Pedir la configuración gratuita"
+
+#: src/Admin/Admin.php
+msgid "The key is there, but today's free requests are used up. It works again tomorrow; meanwhile the next engine in the order takes over."
+msgstr "La clave está, pero las solicitudes gratuitas de hoy se han agotado. Mañana vuelve a funcionar; mientras tanto toma el relevo el siguiente motor."
+
+#: src/Admin/Ticket.php
+msgid "Free setup request"
+msgstr "Solicitud de configuración gratuita"
+
+#: src/Admin/Ticket.php
+msgid "Hello, please set up TranslateRocket on my site for me.\n\nLanguages I want:\nWhat my site is about:\n\nI can create a temporary administrator account for you, and remove it when you are done."
+msgstr "Hola, por favor configurad TranslateRocket en mi sitio.\n\nIdiomas que quiero:\nDe qué trata mi sitio:\n\nPuedo crearos una cuenta de administrador temporal y eliminarla cuando terminéis."
+
+#: src/Admin/Overview.php
+msgid "Or ask us to set it up for you, free"
+msgstr "O pídenos que lo configuremos gratis"
+
+#: src/Admin/Farewell.php
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "the whole site in about %d days"
+msgstr "todo el sitio en unos %d días"
+
+#: src/Admin/AutoPage.php
+msgid "the whole site in less than a day"
+msgstr "todo el sitio en menos de un día"
+
+#: src/Admin/Overview.php
+msgid "Remote help: we work on your translations, without your password"
+msgstr "Ayuda a distancia: trabajamos en tus traducciones, sin tu contraseña"
+
+#: src/Admin/LabsPromo.php
+msgid "A domain for each language"
+msgstr "Un dominio para cada idioma"
+
+#: src/Admin/LabsPromo.php
+msgid "mysite.de instead of mysite.com/de/: links, switcher, hreflang and sitemap follow, old addresses move with a permanent redirect."
+msgstr "misitio.de en lugar de misitio.com/de/: enlaces, selector, hreflang y sitemap se adaptan, y las direcciones antiguas pasan con una redirección permanente."
+
+#: src/Admin/LabsPromo.php
+msgid "Remote help, without your password"
+msgstr "Ayuda a distancia, sin tu contraseña"
+
+#: src/Admin/LabsPromo.php
+msgid "Let TranslateRocket support set up and fix your translations: only the translation tools, for 1 to 7 days, with a log of what was done and a Revoke button."
+msgstr "Deja que el soporte de TranslateRocket configure y corrija tus traducciones: solo las herramientas de traducción, de 1 a 7 días, con registro de lo hecho y un botón Revocar."
+
+#: src/Admin/Overview.php
+msgid "Remote collaboration: invite a translator or a reviewer with a secret link — no WordPress account, you approve their work"
+msgstr "Colaboración remota: invita a un traductor o revisor con un enlace secreto — sin cuenta de WordPress, tú apruebas su trabajo"
+
+#: src/Admin/Overview.php
+msgid "A free AI rereads the machine translations, flags the doubtful ones and polishes them over time"
+msgstr "Una IA gratuita relee las traducciones automáticas, señala las dudosas y las pule con el tiempo"
+
+#: src/Admin/Overview.php
+msgid "History of every change: who changed a translation, and the way back"
+msgstr "Historial de cada cambio: quién cambió una traducción y cómo volver atrás"
+
+#: src/Admin/Overview.php
+msgid "A weekly e-mail: what was translated and what is still waiting"
+msgstr "Un correo semanal: lo que se tradujo y lo que aún espera"
+
+#: src/Translator.php
+msgid "The engine you chose is not ready: check it on the AI Translation screen, or choose another one."
+msgstr "El motor elegido no está listo: revísalo en la pantalla Traducción con IA o elige otro."
+
+#: src/Admin/Admin.php
+msgid "Automatic: your priority order"
+msgstr "Automático: tu orden de prioridad"
+
+#: src/Admin/Admin.php
+msgid "no AI key yet"
+msgstr "aún sin clave de IA"
+
+#: src/Admin/Admin.php
+msgid "no key yet"
+msgstr "aún sin clave"
+
+#: src/Admin/Admin.php
+msgid "needs TranslateRocket Labs"
+msgstr "requiere TranslateRocket Labs"
+
+#: src/Admin/Admin.php
+msgid "not available on this server"
+msgstr "no disponible en este servidor"
+
+#: src/Admin/Admin.php
+msgid "switched on when you use it"
+msgstr "se activa al usarlo"
+
+#: src/Admin/Admin.php
+msgid "off: switch it on in Automatic translation"
+msgstr "desactivado: actívalo en Traducción automática"
+
+#: src/Admin/Admin.php
+msgid "Your AI providers"
+msgstr "Tus proveedores de IA"
+
+#: src/Admin/Admin.php
+msgid "Free, no key — TranslateRocket Labs"
+msgstr "Gratis, sin clave — TranslateRocket Labs"
+
+#: src/Admin/Admin.php
+msgid "Translate with"
+msgstr "Traducir con"
+
+#: src/Admin/Admin.php
+msgid "This browser (free, no key)"
+msgstr "Este navegador (gratis, sin clave)"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translate all %d missing"
+msgstr "Traducir los %d que faltan"
+
+#: src/Admin/Admin.php
+msgid "I have read this and accept it."
+msgstr "Lo he leído y lo acepto."
+
+#: src/Admin/Admin.php
+msgid "This browser cannot translate by itself: choose another engine."
+msgstr "Este navegador no puede traducir por sí solo: elige otro motor."
+
+#: src/Admin/Overview.php
+msgid "Add as many languages as you like and translate every page, post, menu, product and form. No word limit, no page limit, nothing to pay. A new language can stay offline, visible only to you, until you are happy with it."
+msgstr "Añade todos los idiomas que quieras y traduce cada página, entrada, menú, producto y formulario. Sin límite de palabras ni de páginas, sin nada que pagar. Un idioma nuevo puede quedarse sin publicar, visible solo para ti, hasta que te convenza."
+
+#: src/Admin/Overview.php
+msgid "Paste a free key from Groq, Cloudflare or OpenRouter (or a paid one: DeepL, OpenAI, Google, Anthropic) on AI Translation, then press «Translate all missing». When one provider reaches its daily limit, the next in your order takes over. On Translations you can also pick a single engine."
+msgstr "Pega una clave gratuita de Groq, Cloudflare u OpenRouter (o una de pago: DeepL, OpenAI, Google, Anthropic) en Traducción con IA y pulsa «Traducir todo lo que falta». Cuando un proveedor llega a su límite diario, sigue el siguiente de tu orden. En Traducciones también puedes elegir un solo motor."
+
+#: src/Admin/Overview.php
+msgid "Chrome and Edge on a computer have a translator built in: TranslateRocket uses it on the Translations screen, with no key and nothing sent to an AI company. The first time, the browser downloads its language model. On phones, use a free AI key or the copy-and-paste tool instead."
+msgstr "Chrome y Edge en un ordenador tienen un traductor integrado: TranslateRocket lo usa en la pantalla Traducciones, sin clave y sin enviar nada a una empresa de IA. La primera vez, el navegador descarga su modelo de idioma. En el móvil, usa una clave de IA gratuita o la herramienta de copiar y pegar."
+
+#: src/Admin/Overview.php
+msgid "Open any page of your site with «Translate visually» in the admin bar, click a sentence and type your translation. What you write by hand is kept: machine translation only fills in what is still missing."
+msgstr "Abre cualquier página de tu sitio con «Traducir visualmente» en la barra de administración, haz clic en una frase y escribe tu traducción. Lo que escribes a mano se conserva: la traducción automática solo completa lo que aún falta."
+
+#: src/Admin/Overview.php
+msgid "The menu your visitors use to change language, with flags or names. Put it in your header menu, floating in a corner, or in a spot of your page with a block; colours, size and style are set on the Switcher screen."
+msgstr "El menú que usan tus visitantes para cambiar de idioma, con banderas o nombres. Ponlo en el menú de cabecera, flotando en una esquina o en un punto de la página con un bloque; colores, tamaño y estilo se ajustan en la pantalla Selector."
+
+#: src/Admin/Overview.php
+msgid "Each language has its own addresses (/de/, /fr/…) and you can translate the page addresses too. Hreflang tags tell Google which page is in which language, and the translated pages go into your sitemap. Search engines get real HTML in every language."
+msgstr "Cada idioma tiene sus propias direcciones (/de/, /fr/…) y también puedes traducir las direcciones de las páginas. Las etiquetas hreflang indican a Google qué página está en qué idioma, y las páginas traducidas entran en tu sitemap. Los buscadores reciben HTML real en cada idioma."
+
+#: src/Admin/Overview.php
+msgid "Moving from another plugin? Bring the translations you already have, so you do not translate them again. The import screen shows what it found before anything is saved."
+msgstr "¿Vienes de otro plugin? Trae las traducciones que ya tienes para no volver a traducirlas. La pantalla de importación muestra lo que encontró antes de guardar nada."
+
+#: src/Admin/Overview.php
+msgid "Labs adds free engines that need no key and no account — Microsoft Edge Translator, MyMemory, Yandex — called by your server. Some are unofficial endpoints: you read and accept their conditions before they are switched on."
+msgstr "Labs añade motores gratuitos sin clave ni cuenta —Microsoft Edge Translator, MyMemory, Yandex— a los que llama tu servidor. Algunos son endpoints no oficiales: lees y aceptas sus condiciones antes de activarlos."
+
+#: src/Admin/Overview.php
+msgid "Labs reads every page of your site and translates it in the background, a little at a time, then translates each new or updated page when you publish it. You follow the progress on the Automatic translation screen."
+msgstr "Labs lee todas las páginas de tu sitio y las traduce en segundo plano, poco a poco, y después traduce cada página nueva o actualizada al publicarla. Sigues el avance en la pantalla Traducción automática."
+
+#: src/Admin/Overview.php
+msgid "Set up several free AI providers (Groq, OpenRouter, Cloudflare) and Labs chains them: when one reaches its daily limit, the next continues, so even a large site keeps moving."
+msgstr "Configura varios proveedores de IA gratuitos (Groq, OpenRouter, Cloudflare) y Labs los encadena: cuando uno llega a su límite diario, sigue el siguiente, así incluso un sitio grande avanza."
+
+#: src/Admin/Overview.php
+msgid "The work runs on your server, not in the open browser tab: it goes on while you use a phone, a tablet or any browser, and when nobody is in wp-admin at all."
+msgstr "El trabajo se hace en tu servidor, no en la pestaña abierta del navegador: sigue mientras usas un móvil, una tableta o cualquier navegador, y también cuando nadie está en wp-admin."
+
+#: src/Admin/Overview.php
+msgid "Give a language its own domain (for example yoursite.de for German) instead of a folder like /de/. Labs checks that the domain and its certificate point to your site, and sends the old addresses to the new ones."
+msgstr "Da a un idioma su propio dominio (por ejemplo tusitio.de para el alemán) en lugar de una carpeta como /de/. Labs comprueba que el dominio y su certificado apuntan a tu sitio y redirige las direcciones antiguas a las nuevas."
+
+#: src/Admin/Overview.php
+msgid "Create a secret link for a translator, a colleague or a client: they translate or review your pages in the visual editor, without a WordPress account or your password. Their changes wait for your approval (unless you trust the link), and the link can expire or be revoked with one click."
+msgstr "Crea un enlace secreto para un traductor, un compañero o un cliente: traduce o revisa tus páginas en el editor visual, sin cuenta de WordPress ni tu contraseña. Sus cambios esperan tu aprobación (salvo enlaces de confianza) y el enlace puede caducar o revocarse con un clic."
+
+#: src/Admin/Overview.php
+msgid "A second free AI reads what the machine translated, marks the sentences that look wrong for you to check and, within a daily limit you choose, rewrites them more naturally."
+msgstr "Una segunda IA gratuita lee lo que tradujo la máquina, marca las frases que parecen incorrectas para que las revises y, dentro de un límite diario que eliges, las reescribe de forma más natural."
+
+#: src/Admin/Overview.php
+msgid "Every change to a translation is kept: who made it (a person, a collaborator, the AI, an import), when, and what it said before. Any earlier version can be put back with one click."
+msgstr "Cada cambio en una traducción se guarda: quién lo hizo (una persona, un colaborador, la IA, una importación), cuándo y qué decía antes. Cualquier versión anterior se recupera con un clic."
+
+#: src/Admin/Overview.php
+msgid "Once a week an e-mail tells you what was translated on your site and what is still waiting, so you know where things stand without opening wp-admin."
+msgstr "Una vez por semana, un correo te dice qué se ha traducido en tu sitio y qué sigue pendiente, para saber cómo va sin abrir wp-admin."
+
+#: src/Admin/Admin.php
+msgid "Automatic uses your AI providers in the order set on AI Translation: when one reaches its daily limit, the next one continues. Choose one engine to use only that one — also for the «AI» button of each page. The free engines of Labs need no key: each one is switched on the first time you use it, after you accept its conditions. «This browser» uses the translator built into Chrome or Edge on this computer. Greyed-out engines show what they still need."
+msgstr "Automático usa tus proveedores de IA en el orden fijado en Traducción con IA: cuando uno llega a su límite diario, sigue el siguiente. Elige un motor para usar solo ese, también en el botón «IA» de cada página. Los motores gratuitos de Labs no necesitan clave: cada uno se activa la primera vez que lo usas, tras aceptar sus condiciones. «Este navegador» usa el traductor integrado en Chrome o Edge en este ordenador. Los motores en gris indican lo que aún les falta."
+
+#: src/Admin/Admin.php
+msgid "Header — in my header menu (recommended)"
+msgstr "Cabecera — en el menú de mi cabecera (recomendado)"
+
+#: src/Admin/Admin.php
+msgid "Footer — a row of languages at the bottom of every page"
+msgstr "Pie de página — una fila de idiomas al final de cada página"
+
+#: src/Admin/Admin.php
+msgid "Only where I add it — shortcode / block"
+msgstr "Solo donde lo añada yo — shortcode / bloque"
+
+#: src/Admin/Admin.php
+msgid "Each profile is one switcher in one place. Choose «Header» or «Footer» and this profile goes there; only one profile can be in the header and one in the footer. Floating and a spot on your page are set in the Default profile."
+msgstr "Cada perfil es un selector en un lugar. Elige «Cabecera» o «Pie de página» y este perfil va allí; solo un perfil puede estar en la cabecera y uno en el pie. Flotante y un punto de tu página se configuran en el perfil Por defecto."
+
+#: src/Admin/Admin.php
+msgid "Each profile is one switcher in one place: choose where this one goes. Only one profile can be in the header and one in the footer."
+msgstr "Cada perfil es un selector en un lugar: elige dónde va este. Solo un perfil puede estar en la cabecera y uno en el pie de página."
+
+#: src/Admin/Admin.php
+msgid "For example: a profile «header» with small flags in the header menu, and a profile «footer» with a table of languages at the bottom of every page, each with its own look. Choosing «Header» or «Footer» here moves that place to this profile. «Only where I add it» shows the profile only where you put the [translaterocket_switcher id=\"name\"] shortcode or the «Language switcher» block."
+msgstr "Por ejemplo: un perfil «header» con banderitas en el menú de la cabecera y un perfil «footer» con una tabla de idiomas al final de cada página, cada uno con su aspecto. Si eliges aquí «Cabecera» o «Pie de página», ese lugar pasa a este perfil. «Solo donde lo añada yo» muestra el perfil solo donde pongas el shortcode [translaterocket_switcher id=\"nombre\"] o el bloque «Selector de idiomas»."
+
+#: src/Admin/Admin.php
+msgid "For example: a profile «header» with small flags in the header menu, and a profile «footer» with a table of languages at the bottom of every page, each with its own look. Create more profiles with «Add profile» above. «Only where I add it» shows the profile only where you put the [translaterocket_switcher] shortcode or the «Language switcher» block."
+msgstr "Por ejemplo: un perfil «header» con banderitas en el menú de la cabecera y un perfil «footer» con una tabla de idiomas al final de cada página, cada uno con su aspecto. Crea más perfiles con «Agregar perfil» arriba. «Solo donde lo añada yo» muestra el perfil solo donde pongas el shortcode [translaterocket_switcher] o el bloque «Selector de idiomas»."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "The row of languages at the bottom of every page uses the «%s» profile. Choose «Footer» here to give it this profile instead."
+msgstr "La fila de idiomas al final de cada página usa el perfil «%s». Elige «Pie de página» aquí para dársela a este perfil."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Add it where you want with %s or the “Language switcher” block."
+msgstr "Añádelo donde quieras con %s o con el bloque “Selector de idiomas”."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%s — official service, free daily limit"
+msgstr "%s — servicio oficial, límite diario gratuito"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%s — unofficial endpoint"
+msgstr "%s — endpoint no oficial"
+
+#: src/Admin/Admin.php
+msgid "Your AI providers — official APIs, with your key"
+msgstr "Tus proveedores de IA — API oficiales, con tu clave"
+
+#: src/Admin/Admin.php
+msgid "TranslateRocket Labs, free — official services"
+msgstr "TranslateRocket Labs, gratis — servicios oficiales"
+
+#: src/Admin/Admin.php
+msgid "TranslateRocket Labs, free — unofficial endpoints"
+msgstr "TranslateRocket Labs, gratis — endpoints no oficiales"
+
+#: src/Admin/Admin.php
+msgid "An engine of TranslateRocket Labs: an official, free service with a daily limit. When the limit is used up, go on tomorrow or choose another engine. These are machine translations: review your important pages."
+msgstr "Un motor de TranslateRocket Labs: un servicio oficial y gratuito, con un límite diario. Cuando se agote, sigue mañana o elige otro motor. Son traducciones automáticas: revisa tus páginas importantes."
+
+#: src/Admin/Admin.php
+msgid "An engine of TranslateRocket Labs: an unofficial endpoint, not a public service of its owner. It can change or stop working at any time, and using it is your choice and your responsibility. These are machine translations: review your important pages."
+msgstr "Un motor de TranslateRocket Labs: un endpoint no oficial, no un servicio público de su propietario. Puede cambiar o dejar de funcionar en cualquier momento, y usarlo es tu decisión y tu responsabilidad. Son traducciones automáticas: revisa tus páginas importantes."
+
+#: src/Admin/Admin.php
+msgid "The provider is not available from the country or region where your server is. Use another provider, or ask your host about a server in another region."
+msgstr "El proveedor no está disponible desde el país o la región donde está tu servidor. Usa otro proveedor o pide a tu hosting un servidor en otra región."
+
+#: src/Admin/Admin.php
+msgid "Something between your server and the provider blocked the request (a firewall or a proxy) before it reached the provider. Ask your host to allow it, or use another provider."
+msgstr "Algo entre tu servidor y el proveedor (un firewall o un proxy) bloqueó la solicitud antes de que llegara al proveedor. Pide a tu hosting que la permita o usa otro proveedor."
+
+#: src/Admin/Admin.php
+msgid "The provider refused the request. The key may not have access to this model, or the account needs attention: check it on the provider's site."
+msgstr "El proveedor rechazó la solicitud. Puede que la clave no tenga acceso a este modelo o que la cuenta necesite atención: revísala en el sitio del proveedor."
+
+#: src/Admin/Admin.php
+msgid "The provider, or a gateway on the way, did not answer in time or is overloaded. Try again in a few minutes; if it keeps happening, send fewer sentences per request (AI Translation → Usage & limits)."
+msgstr "El proveedor, o una pasarela en el camino, no respondió a tiempo o está sobrecargado. Inténtalo de nuevo en unos minutos; si sigue pasando, envía menos frases por solicitud (Traducción con IA → Uso y límites)."
+
+#: src/Admin/Admin.php
+msgid "You are not allowed to do this."
+msgstr "No tienes permiso para hacer esto."
+
+#: src/Admin/Admin.php
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+#: src/Admin/Admin.php
+msgid "Sentences per request"
+msgstr "Frases por solicitud"
+
+#: src/Admin/Admin.php
+msgid "How many sentences go to the AI in one request. Automatic uses the size that suits each provider. Choose fewer when the provider is slow or far from your server, or when you see timeouts or gateway errors (502, 504, 524): each request is then shorter. More sentences per request is faster on a quick connection."
+msgstr "Cuántas frases van a la IA en una sola solicitud. Automático usa el tamaño adecuado para cada proveedor. Elige menos cuando el proveedor es lento o está lejos de tu servidor, o cuando ves tiempos de espera o errores de pasarela (502, 504, 524): así cada solicitud es más corta. Más frases por solicitud es más rápido con una conexión rápida."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translating… %1$s done, %2$s still missing. Keep this page open."
+msgstr "Traduciendo… %1$s hechas, %2$s todavía pendientes. Mantén esta página abierta."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translating… %s done. Keep this page open."
+msgstr "Traduciendo… %s hechas. Mantén esta página abierta."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "The connection to your site dropped (%s). What was translated is saved: press the button again to continue."
+msgstr "Se cortó la conexión con tu sitio (%s). Lo traducido está guardado: pulsa el botón otra vez para continuar."
+
+#: src/Admin/Admin.php
+msgid "MyMemory: raise the free limit"
+msgstr "MyMemory: aumenta el límite gratuito"
+
+#: src/Admin/Admin.php
+msgid "Without an e-mail address MyMemory translates about 5,000 characters a day from your server; with one, about 50,000. Write an address you read (yours or the site's): it goes to MyMemory (Translated) with each request, so they can reach you about your use. Nothing else is needed: no account, no key. It is saved when you press the translate button, and you can change it on Labs → Automatic translation."
+msgstr "Sin una dirección de correo, MyMemory traduce unos 5.000 caracteres al día desde tu servidor; con una, unos 50.000. Escribe una dirección que leas (la tuya o la del sitio): se envía a MyMemory (Translated) con cada solicitud, para que puedan contactarte sobre tu uso. No hace falta nada más: ni cuenta ni clave. Se guarda al pulsar el botón de traducir, y puedes cambiarla en Labs → Traducción automática."
+
+#: src/Admin/Admin.php
+msgid "E-mail for MyMemory"
+msgstr "Correo para MyMemory"
+
+#: src/Admin/Admin.php
+msgid "Use the site's e-mail"
+msgstr "Usar el correo del sitio"
+
+#: src/Admin/Admin.php
+msgid "Saved: the higher limit is on."
+msgstr "Guardado: el límite más alto está activo."
+
+#: src/Admin/Admin.php
+msgid "Empty: the lower limit."
+msgstr "Vacío: el límite más bajo."
+
+#: src/Admin/Admin.php
+msgid "Under each page, small labels say who translated it in this language and how many sentences each: an AI provider, a free engine of Labs, this browser, the visual editor, by hand, an import, or a copy of a sentence already translated elsewhere (reuse). A page translated in several ways shows several labels, the largest first. Hover a label for the full name."
+msgstr "Bajo cada página, pequeñas etiquetas indican quién la tradujo en este idioma y cuántas frases cada uno: un proveedor de IA, un motor gratuito de Labs, este navegador, el editor visual, a mano, una importación o la copia de una frase ya traducida en otro sitio (reutilización). Una página traducida de varias formas muestra varias etiquetas, la mayor primero. Pasa el ratón sobre una etiqueta para ver el nombre completo."
+
+#: src/Admin/Admin.php
+msgid "This browser"
+msgstr "Este navegador"
+
+#: src/Admin/Admin.php
+msgid "By hand"
+msgstr "A mano"
+
+#: src/Admin/Admin.php
+msgid "Reused"
+msgstr "Reutilizadas"
+
+#: src/Admin/Admin.php
+msgid "Put together from translated parts"
+msgstr "Compuestas con partes traducidas"
+
+#: src/Admin/Admin.php
+msgid "Not recorded"
+msgstr "No registrado"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translated by %1$s: %2$s sentence"
+msgid_plural "Translated by %1$s: %2$s sentences"
+msgstr[0] "Traducida por %1$s: %2$s frase"
+msgstr[1] "Traducida por %1$s: %2$s frases"
+
+#: src/Admin/Admin.php
+msgid "Without an e-mail address MyMemory translates about 5,000 characters a day from your server; with one, about 50,000. Write an address you read (yours or the site's): it goes to MyMemory (Translated) with each request, so they can reach you about your use. Nothing else is needed: no account, no key. Press Save; you can also change it on Labs → Automatic translation."
+msgstr "Sin una dirección de correo, MyMemory traduce unos 5.000 caracteres al día desde tu servidor; con una, unos 50.000. Escribe una dirección que leas (la tuya o la del sitio): se envía a MyMemory (Translated) con cada solicitud, para que puedan contactarte sobre tu uso. No hace falta nada más: ni cuenta ni clave. Pulsa Guardar; también puedes cambiarla en Labs → Traducción automática."
+
+#: src/Admin/Admin.php
+msgid "This is not a valid e-mail address."
+msgstr "Esta no es una dirección de correo válida."
+
+#: src/Admin/Admin.php
+msgid "Not saved: reload the page and try again."
+msgstr "No se guardó: recarga la página e inténtalo de nuevo."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Your own site did not answer the request (%s): reload the page and try again; if it repeats, ask your host."
+msgstr "Tu propio sitio no respondió a la solicitud (%s): recarga la página e inténtalo de nuevo; si se repite, consulta a tu hosting."
+
+#: src/Admin/Admin.php
+msgid "The provider refused to translate this text because of its safety filter (it judged the content sensitive). Translate this sentence by hand, or with another provider."
+msgstr "El proveedor se negó a traducir este texto por su filtro de seguridad (consideró el contenido delicado). Traduce esta frase a mano o con otro proveedor."
+
+#: src/Admin/Admin.php
+msgid "Instead of the provider's answer, your server received a web page (often a proxy, a firewall or a login page of the network). Ask your host to let your site reach the provider directly."
+msgstr "En lugar de la respuesta del proveedor, tu servidor recibió una página web (a menudo un proxy, un firewall o una página de acceso de la red). Pide a tu hosting que tu sitio llegue al proveedor directamente."
+
+#: src/Admin/Admin.php
+msgid "The provider answered, but not with a translation in the expected form. Try again; if it happens again, choose another model or another provider."
+msgstr "El proveedor respondió, pero no con una traducción en la forma esperada. Inténtalo de nuevo; si vuelve a pasar, elige otro modelo u otro proveedor."
+
+#: src/Admin/Admin.php
+msgid "The provider's account has no credit left, or its free share is used up. Add credit or check the plan on the provider's site, or let the next engine take over."
+msgstr "La cuenta del proveedor no tiene crédito, o su cuota gratuita se agotó. Añade crédito o revisa el plan en el sitio del proveedor, o deja que continúe el siguiente motor."
+
+#: src/Admin/Admin.php
+msgid "The chosen model does not exist or this key cannot use it. Press «Load available models» and pick one from the list."
+msgstr "El modelo elegido no existe o esta clave no puede usarlo. Pulsa «Cargar modelos disponibles» y elige uno de la lista."
+
+#: src/Admin/Admin.php
+msgid "The text sent was too long for this model. Choose fewer sentences per request (AI Translation → Usage & limits), or a model with a larger context."
+msgstr "El texto enviado era demasiado largo para este modelo. Elige menos frases por solicitud (Traducción con IA → Uso y límites) o un modelo con más contexto."
+
+#: src/Admin/Admin.php
+msgid "The provider did not answer within the time limit (timeout). It may be slow or far from your server: try again, or choose fewer sentences per request (AI Translation → Usage & limits)."
+msgstr "El proveedor no respondió dentro del tiempo límite (timeout). Puede ser lento o estar lejos de tu servidor: inténtalo de nuevo o elige menos frases por solicitud (Traducción con IA → Uso y límites)."
+
+#: src/Admin/Admin.php
+msgid "Your server could not find the provider's address (a DNS problem on your server). Ask your host to check the server's DNS."
+msgstr "Tu servidor no encontró la dirección del proveedor (un problema de DNS en tu servidor). Pide a tu hosting que revise el DNS del servidor."
+
+#: src/Admin/Admin.php
+msgid "The secure connection to the provider failed (SSL certificate). Ask your host to update the server's certificates (CA bundle) and OpenSSL."
+msgstr "Falló la conexión segura con el proveedor (certificado SSL). Pide a tu hosting que actualice los certificados del servidor (CA bundle) y OpenSSL."
+
+#: src/Admin/Admin.php
+msgid "Your server could not connect to the provider: the connection was refused or blocked (often an outgoing firewall). Ask your host to allow it."
+msgstr "Tu servidor no pudo conectarse al proveedor: la conexión fue rechazada o bloqueada (a menudo un firewall de salida). Pide a tu hosting que la permita."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%1$s–%2$s of %3$s strings"
+msgstr "%1$s–%2$s de %3$s cadenas"
+
+#: src/Admin/Admin.php
+msgid "Everything is translated in this language."
+msgstr "En este idioma todo está traducido."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "Página %1$s de %2$s"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "More: %s"
+msgstr "Más: %s"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Your source language (%1$s) isn’t listed here — it’s the language you translate from. Change it in “%2$s” above."
+msgstr "Tu idioma de origen (%1$s) no aparece aquí: es el idioma desde el que traduces. Cámbialo arriba en “%2$s”."
+
+#: src/Admin/Admin.php
+msgid "Show all languages (%d)"
+msgstr "Mostrar todos los idiomas (%d)"
+
+#: src/Admin/Admin.php
+msgid "Show only my languages"
+msgstr "Mostrar solo mis idiomas"
+
+#: src/Admin/Admin.php
+msgid "This page's translations and translated address were removed: translate it again below, with AI, in your browser or by hand."
+msgstr "Se quitaron las traducciones y la dirección traducida de esta página: tradúcela de nuevo abajo, con IA, en el navegador o a mano."
+
+#: src/Admin/Admin.php
+msgid "Translate again: remove this page's translations and translated address (undo available)"
+msgstr "Traducir de nuevo: quitar las traducciones y la dirección traducida de esta página (se puede deshacer)"
+
+#: src/Admin/NextSteps.php
+msgid "Edit languages"
+msgstr "Editar idiomas"
+
+#: src/Admin/Overview.php
+msgid "free add-on: no paid plan, no card"
+msgstr "complemento gratuito: sin plan de pago, sin tarjeta"
+
+#: src/Admin/MetaBox.php
+msgid "Publish it first: its translations are tied to its address, which a draft does not have yet."
+msgstr "Publícala primero: sus traducciones están ligadas a su dirección, que un borrador aún no tiene."
+
+#: src/Admin/MetaBox.php
+msgid "Only an administrator can do this."
+msgstr "Solo un administrador puede hacer esto."
+
+#: src/Admin/Admin.php
+msgid "Search in every language"
+msgstr "Búsqueda en todos los idiomas"
+
+#: src/Admin/Admin.php
+msgid "The site search finds pages by their translated text"
+msgstr "La búsqueda del sitio encuentra páginas por su texto traducido"
+
+#: src/Admin/Admin.php
+msgid "Without this, the search box of a translated page finds nothing: WordPress searches the text in your site's own language. With it, a visitor on /it/ who types «colazione» finds your page about breakfast. Only the text you wrote for each page counts — its title, excerpt and content — never menus, buttons, footers or cookie banners, which are on every page. Every word must be on the page, the title weighs most, and the theme's own search box, Elementor's search widget and the Search block work as they are. The index builds by itself in the background and follows every change."
+msgstr "Sin esta opción, el cuadro de búsqueda de una página traducida no encuentra nada: WordPress busca en el texto en el idioma de tu sitio. Con ella, un visitante en /it/ que escribe «colazione» encuentra tu página sobre el desayuno. Solo cuenta el texto que escribiste para cada página — título, extracto y contenido —, nunca menús, botones, pies de página ni banners de cookies, que están en todas las páginas. Cada palabra debe estar en la página, el título pesa más, y el buscador del tema, el widget de búsqueda de Elementor y el bloque Buscar funcionan tal cual. El índice se construye solo en segundo plano y sigue cada cambio."
+
+#: src/Admin/NextSteps.php
+msgid "Automatic updates are off on this site"
+msgstr "Las actualizaciones automáticas están desactivadas en este sitio"
+
+#: src/Admin/NextSteps.php
+msgid "Your host or a setting switched them off for every plugin. Fixes, security ones included, reach your site only when you update by hand: look at Plugins now and then, or ask your host to turn them on."
+msgstr "Tu hosting o un ajuste las desactivó para todos los plugins. Las correcciones, incluidas las de seguridad, llegan a tu sitio solo cuando actualizas a mano: revisa Plugins de vez en cuando o pide a tu hosting que las active."
+
+#: src/Admin/NextSteps.php
+msgid "Turn on automatic updates (recommended)"
+msgstr "Activa las actualizaciones automáticas (recomendado)"
+
+#: src/Admin/NextSteps.php
+msgid "Fixes, security ones above all, reach your site the same day, without you having to remember. Your settings and translations stay as they are; WordPress updates TranslateRocket (and Labs, if you have it) by itself."
+msgstr "Las correcciones, sobre todo las de seguridad, llegan a tu sitio el mismo día, sin que tengas que acordarte. Ajustes y traducciones quedan como están; WordPress actualiza TranslateRocket (y Labs, si lo tienes) por sí solo."
+
+#: src/Admin/NextSteps.php
+msgid "Turn them on"
+msgstr "Activarlas"
+
+#: src/Admin/NextSteps.php
+msgid "Automatic updates are on"
+msgstr "Las actualizaciones automáticas están activadas"
+
+#: src/Admin/NextSteps.php
+msgid "Fixes reach your site by themselves."
+msgstr "Las correcciones llegan a tu sitio solas."
+
+#: src/Admin/UpdateNotice.php
+#, php-format
+msgid "Labs %s available — update"
+msgstr "Labs %s disponible — actualizar"
+
+#: src/Admin/UpdateNotice.php
+#, php-format
+msgid "%s available — update"
+msgstr "%s disponible — actualizar"
+
+#: src/Admin/UpdateNotice.php
+#, php-format
+msgid "Security update: %1$s %2$s."
+msgstr "Actualización de seguridad: %1$s %2$s."
+
+#: src/Admin/UpdateNotice.php
+#, php-format
+msgid "%1$s %2$s is available."
+msgstr "%1$s %2$s está disponible."
+
+#: src/Admin/UpdateNotice.php
+msgid "Please update now: it fixes a security problem."
+msgstr "Actualiza ahora: corrige un problema de seguridad."
+
+#: src/Admin/UpdateNotice.php
+msgid "It takes a few seconds; your settings and translations stay as they are."
+msgstr "Tarda unos segundos; ajustes y traducciones quedan como están."
+
+#: src/Admin/UpdateNotice.php
+msgid "Update now"
+msgstr "Actualizar ahora"
+
+#: src/Admin/Admin.php
+msgid "The provider's daily limit is used up (on its free plan, or the one of your account). It starts again within 24 hours; meanwhile the next engine in your chain carries on, if there is one."
+msgstr "Se agotó el límite diario del proveedor (el de su plan gratuito o el de tu cuenta). Vuelve a empezar en menos de 24 horas; mientras tanto sigue el siguiente motor de tu cadena, si lo hay."
+
+#: src/MenuPerLanguage.php
+#, php-format
+msgid "Navigation «%s»"
+msgstr "Navegación «%s»"
+
+#: src/MenuPerLanguage.php
+msgid "Your theme has no menu places yet."
+msgstr "Tu tema todavía no tiene ubicaciones de menú."
+
+#: src/MenuPerLanguage.php
+msgid "The same, translated"
+msgstr "El mismo, traducido"
+
+#: src/Admin/Admin.php
+msgid "This browser (Chrome or Edge on a computer)"
+msgstr "Este navegador (Chrome o Edge en un ordenador)"
+
+#: src/Admin/Admin.php
+msgid "Fair"
+msgstr "Aceptable"
+
+#: src/Admin/Admin.php
+msgid "Good"
+msgstr "Buena"
+
+#: src/Admin/Admin.php
+msgid "Very good"
+msgstr "Muy buena"
+
+#: src/Admin/Admin.php
+msgid "Excellent"
+msgstr "Excelente"
+
+#: src/Admin/Admin.php
+msgid "On your server, in the background"
+msgstr "En tu servidor, en segundo plano"
+
+#: src/Admin/Admin.php
+msgid "Each provider's own limit"
+msgstr "El límite de cada proveedor"
+
+#: src/Admin/Admin.php
+msgid "At least one AI key on AI Translation"
+msgstr "Al menos una clave de IA en Traducción con IA"
+
+#: src/Admin/Admin.php
+msgid "The providers in your priority order"
+msgstr "Los proveedores en tu orden de prioridad"
+
+#: src/Admin/Admin.php
+msgid "No limit"
+msgstr "Sin límite"
+
+#: src/Admin/Admin.php
+msgid "Nothing: Chrome or Edge on a computer (the first time it downloads its language model)"
+msgstr "Nada: Chrome o Edge en un ordenador (la primera vez descarga su modelo de idioma)"
+
+#: src/Admin/Admin.php
+msgid "In this browser, while this page is open"
+msgstr "En este navegador, mientras esta página está abierta"
+
+#: src/Admin/Admin.php
+msgid "Nowhere: the text stays on this computer"
+msgstr "A ningún sitio: el texto se queda en este ordenador"
+
+#: src/Admin/Admin.php
+msgid "No fixed daily limit"
+msgstr "Sin límite diario fijo"
+
+#: src/Admin/Admin.php
+msgid "TranslateRocket Labs (free); you accept its conditions once"
+msgstr "TranslateRocket Labs (gratis); aceptas sus condiciones una vez"
+
+#: src/Admin/Admin.php
+msgid "Microsoft, through an unofficial endpoint"
+msgstr "Microsoft, a través de un endpoint no oficial"
+
+#: src/Admin/Admin.php
+msgid "Yandex (Russia), through an unofficial endpoint"
+msgstr "Yandex (Rusia), a través de un endpoint no oficial"
+
+#: src/Admin/Admin.php
+msgid "About 1,000 requests a day"
+msgstr "Unas 1.000 solicitudes al día"
+
+#: src/Admin/Admin.php
+msgid "A free Groq key: 2 minutes, no card"
+msgstr "Una clave gratuita de Groq: 2 minutos, sin tarjeta"
+
+#: src/Admin/Admin.php
+msgid "Groq (USA)"
+msgstr "Groq (EE. UU.)"
+
+#: src/Admin/Admin.php
+msgid "10,000 neurons a day (a few thousand sentences)"
+msgstr "10.000 neuronas al día (unos miles de frases)"
+
+#: src/Admin/Admin.php
+msgid "A free Cloudflare account and its API token"
+msgstr "Una cuenta gratuita de Cloudflare y su token de API"
+
+#: src/Admin/Admin.php
+msgid "Cloudflare"
+msgstr "Cloudflare"
+
+#: src/Admin/Admin.php
+msgid "50 requests a day with the free models (1,000 after a one-off $10 of credit)"
+msgstr "50 solicitudes al día con los modelos gratuitos (1.000 tras una recarga única de 10 $)"
+
+#: src/Admin/Admin.php
+msgid "A free OpenRouter key"
+msgstr "Una clave gratuita de OpenRouter"
+
+#: src/Admin/Admin.php
+msgid "OpenRouter and the provider of the model"
+msgstr "OpenRouter y el proveedor del modelo"
+
+#: src/Admin/Admin.php
+msgid "About 5,000 characters a day, 50,000 with an e-mail address"
+msgstr "Unos 5.000 caracteres al día, 50.000 con una dirección de correo"
+
+#: src/Admin/Admin.php
+msgid "TranslateRocket Labs (free)"
+msgstr "TranslateRocket Labs (gratis)"
+
+#: src/Admin/Admin.php
+msgid "MyMemory / Translated (it may keep it in its public translation memory)"
+msgstr "MyMemory / Translated (puede guardarlo en su memoria de traducción pública)"
+
+#: src/Admin/Admin.php
+msgid "Free plan with a monthly character allowance, then paid"
+msgstr "Plan gratuito con una cuota mensual de caracteres; después, de pago"
+
+#: src/Admin/Admin.php
+msgid "A DeepL key"
+msgstr "Una clave de DeepL"
+
+#: src/Admin/Admin.php
+msgid "DeepL (EU)"
+msgstr "DeepL (UE)"
+
+#: src/Admin/Admin.php
+msgid "Paid per use"
+msgstr "De pago según el uso"
+
+#: src/Admin/Admin.php
+msgid "An OpenAI key with credit"
+msgstr "Una clave de OpenAI con saldo"
+
+#: src/Admin/Admin.php
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#: src/Admin/Admin.php
+msgid "An Anthropic key with credit"
+msgstr "Una clave de Anthropic con saldo"
+
+#: src/Admin/Admin.php
+msgid "Anthropic"
+msgstr "Anthropic"
+
+#: src/Admin/Admin.php
+msgid "Free tier with limits (not for sites aimed at the EU, Switzerland or the UK), then paid per use"
+msgstr "Nivel gratuito con límites (no para sitios dirigidos a la UE, Suiza o el Reino Unido); después, de pago según el uso"
+
+#: src/Admin/Admin.php
+msgid "A Gemini key"
+msgstr "Una clave de Gemini"
+
+#: src/Admin/Admin.php
+msgid "Google"
+msgstr "Google"
+
+#: src/Admin/Admin.php
+msgid "About 500,000 characters a month free, then paid per use"
+msgstr "Unos 500.000 caracteres al mes gratis; después, de pago según el uso"
+
+#: src/Admin/Admin.php
+msgid "A Google Cloud key"
+msgstr "Una clave de Google Cloud"
+
+#: src/Admin/Admin.php
+msgid "Google Cloud"
+msgstr "Google Cloud"
+
+#: src/Admin/Admin.php
+msgid "A key"
+msgstr "Una clave"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "The languages visitors can switch to. Each gets its own URL prefix (e.g. /it/) and its own set of translations. Your source language (%1$s) is not in this list: it is the language you translate from — change it in «%2$s» above."
+msgstr "Los idiomas a los que pueden cambiar los visitantes. Cada uno tiene su propio prefijo en la URL (p. ej., /it/) y sus propias traducciones. Tu idioma de origen (%1$s) no está en esta lista: es el idioma desde el que traduces; cámbialo en «%2$s», más arriba."
+
+#: src/Admin/Admin.php
+msgid "A language you add starts offline: only you see it while you translate it. Flip its switch to green when it is ready."
+msgstr "Un idioma que añades empieza sin publicar: solo tú lo ves mientras lo traduces. Pon su interruptor en verde cuando esté listo."
+
+#: src/Admin/Admin.php
+msgid "Visits per language"
+msgstr "Visitas por idioma"
+
+#: src/Admin/Admin.php
+msgid "How many visits each language gets, its most read pages, and the languages your visitors' browsers speak — so you see which language is worth adding next. Counted by a small signal the browser sends after the page has loaded (it works with page caches and CDNs too): no cookie, no IP address, nothing personal, so no consent banner is needed for it. Robots, search engines and administrators are not counted. The numbers appear on this screen, below."
+msgstr "Cuántas visitas recibe cada idioma, sus páginas más leídas y los idiomas de los navegadores de tus visitantes, para que veas qué idioma conviene añadir después. Se cuentan con una pequeña señal que el navegador envía tras cargar la página (funciona también con cachés de página y CDN): sin cookies, sin dirección IP, nada personal, así que no hace falta banner de consentimiento. No se cuentan robots, buscadores ni administradores. Las cifras aparecen más abajo, en esta pantalla."
+
+#: src/Admin/Admin.php
+msgid "Count the visits of each language (no cookies)"
+msgstr "Contar las visitas de cada idioma (sin cookies)"
+
+#: src/Admin/Admin.php
+msgid "A different menu per language"
+msgstr "Un menú distinto por idioma"
+
+#: src/Admin/Admin.php
+msgid "Usually each language shows your menu, translated. Here a language can have a whole menu of its own instead — other pages, other order, written in that language (it is not translated). Create it first in Appearance → Menus (or in the Site Editor for block themes), then choose it here. To hide only some items in some languages, use «Show in» on each item in Appearance → Menus."
+msgstr "Normalmente cada idioma muestra tu menú, traducido. Aquí, en cambio, un idioma puede tener un menú propio — otras páginas, otro orden, escrito en ese idioma (no se traduce). Créalo primero en Apariencia → Menús (o en el Editor del sitio para temas de bloques) y luego elígelo aquí. Para ocultar solo algunos elementos en algunos idiomas, usa «Mostrar en» en cada elemento de Apariencia → Menús."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Off by itself: %s already caches your pages. Two caches on top of each other keep showing an old translation even after you clear them; translated pages stay fast, served by that cache, and when you change a translation TranslateRocket clears it too."
+msgstr "Apagada sola: %s ya guarda tus páginas en caché. Dos cachés una encima de otra siguen mostrando una traducción antigua incluso después de vaciarlas; las páginas traducidas siguen siendo rápidas, servidas por esa caché, y cuando cambias una traducción TranslateRocket también la vacía."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%s all optimize JavaScript (combine, defer or delay it). Together they can break menus, forms and the language switcher: keep these features on in only one of them."
+msgstr "%s optimizan todos JavaScript (lo combinan, lo aplazan o lo retrasan). Juntos pueden romper menús, formularios y el selector de idioma: deja estas funciones activas solo en uno de ellos."
+
+#: src/Admin/Admin.php
+msgid "FREE — no limits"
+msgstr "GRATIS — sin límites"
+
+#: src/Admin/Admin.php
+msgid "FREE — with a daily limit"
+msgstr "GRATIS — con límite diario"
+
+#: src/Admin/Admin.php
+msgid "With your paid key"
+msgstr "Con tu clave de pago"
+
+#: src/Admin/Admin.php
+msgid "Limit"
+msgstr "Límite"
+
+#: src/Admin/Admin.php
+msgid "Needs"
+msgstr "Necesita"
+
+#: src/Admin/Admin.php
+msgid "Runs"
+msgstr "Funciona"
+
+#: src/Admin/Admin.php
+msgid "Your text goes to"
+msgstr "Tu texto va a"
+
+#: src/Admin/Admin.php
+msgid "FREE"
+msgstr "GRATIS"
+
+#: src/Admin/Admin.php
+msgid "FREE · daily limit"
+msgstr "GRATIS · límite diario"
+
+#: src/Admin/Admin.php
+msgid "Your paid key"
+msgstr "Tu clave de pago"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Showing %1$s of %2$s pages"
+msgstr "Mostrando %1$s de %2$s páginas"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Show %d more"
+msgstr "Mostrar %d más"
+
+#: src/Admin/EditorButton.php
+msgid "Show this block"
+msgstr "Mostrar este bloque"
+
+#: src/Admin/EditorButton.php
+msgid "A block shown only in some languages is kept exactly as you wrote it (it is not translated): write it in that language. A block hidden in some languages is translated as usual everywhere else."
+msgstr "Un bloque que se muestra solo en algunos idiomas se queda exactamente como lo escribiste (no se traduce): escríbelo en ese idioma. Un bloque oculto en algunos idiomas se traduce como siempre en todos los demás."
+
+#: src/Admin/EditorButton.php
+msgid "In every language"
+msgstr "En todos los idiomas"
+
+#: src/Admin/EditorButton.php
+msgid "Only in these languages"
+msgstr "Solo en estos idiomas"
+
+#: src/Admin/EditorButton.php
+msgid "Hidden in these languages"
+msgstr "Oculto en estos idiomas"
+
+#: src/Admin/Overview.php
+msgid "On — open its settings"
+msgstr "Activo — abrir sus ajustes"
+
+#: src/Admin/Overview.php
+msgid "Comes with Labs, the free add-on — see what it does"
+msgstr "Viene con Labs, el complemento gratuito — mira qué hace"
+
+#: src/Admin/StatsCard.php
+msgid "last 30 days"
+msgstr "últimos 30 días"
+
+#: src/Admin/StatsCard.php
+msgid "Counted by a small signal the browser sends after the page has loaded, so it works with page caches and CDNs too. No cookie, no IP address and nothing personal is kept: only how many visits each language and page had each day, and the language of the visitor's browser. Robots, search engines and you (the administrators) are not counted. Days older than 400 are deleted by themselves."
+msgstr "Se cuentan con una pequeña señal que el navegador envía tras cargar la página, así que funciona también con cachés de página y CDN. No se guarda ninguna cookie, ninguna dirección IP ni nada personal: solo cuántas visitas tuvo cada idioma y cada página cada día, y el idioma del navegador del visitante. No se cuentan robots, buscadores ni vosotros, los administradores. Los días con más de 400 de antigüedad se borran solos."
+
+#: src/Admin/StatsCard.php
+msgid "No visits counted yet: they appear here from the next visit on."
+msgstr "Aún no se ha contado ninguna visita: aparecen aquí desde la próxima."
+
+#: src/Admin/StatsCard.php
+msgid "Visits per day"
+msgstr "Visitas por día"
+
+#: src/Admin/StatsCard.php
+msgid "The languages of your visitors' browsers"
+msgstr "Los idiomas de los navegadores de tus visitantes"
+
+#: src/Admin/StatsCard.php
+msgid "not on your site yet"
+msgstr "aún no está en tu sitio"
+
+#: src/Admin/StatsCard.php
+#, php-format
+msgid "%1$d%% of your visitors read %2$s, and your site has no %2$s yet: adding it is one click in the list above."
+msgstr "El %1$d%% de tus visitantes lee en %2$s, y tu sitio aún no tiene %2$s: añadirlo es un clic en la lista de arriba."
+
+#: src/Integrations/ElementorLanguages.php
+msgid "TranslateRocket — Languages"
+msgstr "TranslateRocket — Idiomas"
+
+#: src/Integrations/ElementorLanguages.php
+msgid "Show this element"
+msgstr "Mostrar este elemento"
+
+#: src/Integrations/ElementorLanguages.php
+msgid "Shown only in some languages, it is kept exactly as you wrote it (not translated): write it in that language. Hidden in some, it is translated as usual everywhere else. In this editor it always stays visible."
+msgstr "Si se muestra solo en algunos idiomas, se queda exactamente como lo escribiste (no se traduce): escríbelo en ese idioma. Si se oculta en algunos, se traduce como siempre en los demás. En este editor siempre sigue visible."
+
+#: src/Providers/DeepLProvider.php
+#, php-format
+msgid "DeepL refuses to translate with this key (\"quota exceeded\"), although the same key reports %1$s of %2$s characters used. The block is on DeepL's side, not in your allowance and not in TranslateRocket."
+msgstr "DeepL se niega a traducir con esta clave (\"quota exceeded\"), aunque la misma clave indica %1$s de %2$s caracteres usados. El bloqueo está del lado de DeepL: no es tu cuota ni TranslateRocket."
+
+#: src/Providers/DeepLProvider.php
+#, php-format
+msgid "DeepL says: «%s»"
+msgstr "DeepL dice: «%s»"
+
+#: src/Providers/DeepLProvider.php
+msgid "Open your account on deepl.com (plan, usage and any notice there); if everything looks right, write to DeepL support."
+msgstr "Abre tu cuenta en deepl.com (plan, uso y cualquier aviso); si todo parece correcto, escribe al soporte de DeepL."
+
+#: src/Providers/DeepLProvider.php
+#, php-format
+msgid "Give them this code: %s."
+msgstr "Dales este código: %s."
+
+#: src/Providers/DeepLProvider.php
+msgid "DeepL: the monthly character allowance is used up (quota exceeded). It resets at the start of your DeepL billing cycle."
+msgstr "DeepL: se agotó la cuota mensual de caracteres (quota exceeded). Se reinicia al comienzo de tu ciclo de facturación de DeepL."
+
+#: src/Providers/DeepLProvider.php
+msgid "Meanwhile your next engine carries on, and DeepL is tried again in an hour."
+msgstr "Mientras tanto sigue tu siguiente motor, y DeepL se vuelve a probar dentro de una hora."
+
+#: src/Providers/FreeUsage.php
+msgid "today's free limit used up — back tomorrow"
+msgstr "límite gratuito de hoy agotado — vuelve mañana"
+
+#: src/Providers/FreeUsage.php
+#, php-format
+msgid "%d%% of today's free limit left"
+msgstr "queda el %d%% del límite gratuito de hoy"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "AI translated %d strings. There is more to translate: it goes on in short steps, so the server never times out."
+msgstr "La IA tradujo %d textos. Queda más por traducir: se sigue en pasos cortos, así el servidor nunca agota el tiempo de espera."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Still missing: %d."
+msgstr "Faltan todavía: %d."
+
+#: src/Admin/Admin.php
+msgid "Continue translating"
+msgstr "Seguir traduciendo"
+
+#: assets/js/search-block.js
+msgid "A search box that searches in the language of the page."
+msgstr "Un cuadro de búsqueda que busca en el idioma de la página."
+
+#: assets/js/search-block.js
+msgid "As in the profile"
+msgstr "Como en el perfil"
+
+#: assets/js/search-block.js
+msgid "As in the settings"
+msgstr "Como en los ajustes"
+
+#: assets/js/search-block.js
+msgid "Look of the search box"
+msgstr "Aspecto del cuadro de búsqueda"
+
+#: assets/js/search-block.js
+msgid "No"
+msgstr "No"
+
+#: assets/js/search-block.js
+msgid "Profile (set up on the Search screen)"
+msgstr "Perfil (se configura en la pantalla Buscar)"
+
+#: assets/js/search-block.js
+msgid "The language of the page"
+msgstr "El idioma de la página"
+
+#: assets/js/search-block.js
+msgid "TranslateRocket search"
+msgstr "Búsqueda TranslateRocket"
+
+#: assets/js/search-block.js
+msgid "Yes"
+msgstr "Sí"
+
+#: src/Admin/Admin.php
+msgid "0 with the free engines; with a paid key, a cap that fits your plan"
+msgstr "0 con los motores gratuitos; con una clave de pago, un tope acorde a tu plan"
+
+#: src/Admin/Admin.php
+msgid "Appearance → Menus"
+msgstr "Apariencia → Menús"
+
+#: src/Admin/Admin.php
+msgid "Choose the languages"
+msgstr "Elige los idiomas"
+
+#: src/Admin/Admin.php
+msgid "Everyone"
+msgstr "Todos"
+
+#: src/Admin/Admin.php
+msgid "Flip its switch to Online when you like it."
+msgstr "Pon su interruptor en «En línea» cuando te guste."
+
+#: src/Admin/Admin.php
+msgid "Kept as it was"
+msgstr "Se dejó como estaba"
+
+#: src/Admin/Admin.php
+msgid "Look at your translated site"
+msgstr "Mira tu sitio traducido"
+
+#: src/Admin/Admin.php
+msgid "No engine is ready: translate by hand or with your browser"
+msgstr "Ningún motor está listo: traduce a mano o con tu navegador"
+
+#: src/Admin/Admin.php
+msgid "Open the sentences"
+msgstr "Abrir las frases"
+
+#: src/Admin/Admin.php
+msgid "Press «Translate» next to a language: no key, no account."
+msgstr "Pulsa «Traducir» junto a un idioma: sin clave, sin cuenta."
+
+#: src/Admin/Admin.php
+msgid "Put it online"
+msgstr "Ponlo en línea"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Recommended: %s"
+msgstr "Recomendado: %s"
+
+#: src/Admin/Admin.php
+msgid "Review"
+msgstr "Revisar"
+
+#: src/Admin/Admin.php
+msgid "See them in Translation memory"
+msgstr "Verlas en la Memoria de traducción"
+
+#: src/Admin/Admin.php
+msgid "Set up this engine"
+msgstr "Configurar este motor"
+
+#: src/Admin/Admin.php
+msgid "Start"
+msgstr "Empezar"
+
+#: src/Admin/Admin.php
+msgid "The iubenda cookie banner already speaks the language of each page: TranslateRocket tells it which one, and never translates its legal text. If you have a privacy policy in each language on iubenda, write its number here, one per line (for example en=12345678): on the English pages the banner and its links open the English policy. With the new iubenda multilingual snippet you need nothing here."
+msgstr "El banner de cookies de iubenda ya habla el idioma de cada página: TranslateRocket le dice cuál, y nunca traduce su texto legal. Si tienes una política de privacidad en cada idioma en iubenda, escribe aquí su número, uno por línea (por ejemplo en=12345678): en las páginas en inglés el banner y sus enlaces abren la política en inglés. Con el nuevo fragmento multilingüe de iubenda no necesitas nada aquí."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "The menus are created and edited in %s. The columns are the places your theme has for menus; «The same, translated» keeps your usual menu, translated."
+msgstr "Los menús se crean y editan en %s. Las columnas son los lugares que tu tema tiene para menús; «El mismo, traducido» mantiene tu menú habitual, traducido."
+
+#: src/Admin/Admin.php
+msgid "The sentences kept as they were go back to «missing», to try them with another engine or by hand"
+msgstr "Las frases que se dejaron como estaban vuelven a «faltantes», para probarlas con otro motor o a mano"
+
+#: src/Admin/Admin.php
+msgid "Tick them below and save."
+msgstr "Márcalas abajo y guarda."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translate again the %d kept ones"
+msgstr "Traducir de nuevo las %d que se dejaron"
+
+#: src/Admin/Admin.php
+msgid "Translate this page with the engine chosen above"
+msgstr "Traducir esta página con el motor elegido arriba"
+
+#: src/Admin/Admin.php
+msgid "Translate your site in three steps"
+msgstr "Traduce tu sitio en tres pasos"
+
+#: src/Admin/Admin.php
+msgid "Translate, for free"
+msgstr "Traducir, gratis"
+
+#: src/Admin/Admin.php
+msgid "Usually each language shows your menu, translated. Here a language can have a whole menu of its own instead: other pages, another order, written in that language (it is not translated). How: 1) in Appearance → Menus (block themes: in the Site Editor) create the menu and name it, for example «Menu DE»; 2) come back here and choose it next to that language; 3) save. Each column is one of the places your theme has for menus (header, footer…): choose, for that place, the menu to show in that language."
+msgstr "Normalmente cada idioma muestra tu menú, traducido. Aquí un idioma puede tener en cambio un menú propio entero: otras páginas, otro orden, escrito en ese idioma (no se traduce). Cómo: 1) en Apariencia → Menús (temas de bloques: en el Editor del sitio) crea el menú y ponle nombre, por ejemplo «Menu DE»; 2) vuelve aquí y elígelo junto a ese idioma; 3) guarda. Cada columna es uno de los lugares que tu tema tiene para menús (cabecera, pie…): elige, para ese lugar, el menú que se muestra en ese idioma."
+
+#: src/Admin/Admin.php
+msgid "iubenda policy per language"
+msgstr "Política de iubenda por idioma"
+
+#: src/Admin/Admin.php
+msgid "off (better for search engines)"
+msgstr "desactivado (mejor para los buscadores)"
+
+#: src/Admin/Admin.php
+msgid "off: another page cache is already active on this site"
+msgstr "desactivado: ya hay otra caché de páginas activa en este sitio"
+
+#: src/Admin/Admin.php
+msgid "on"
+msgstr "activado"
+
+#: src/Admin/Admin.php
+msgid "the day your plan renews; 0 if you use only free engines"
+msgstr "el día en que se renueva tu plan; 0 si solo usas motores gratuitos"
+
+#: src/Admin/Farewell.php
+#, php-format
+msgid "I agree to be contacted about this problem only. The e-mail is deleted after 6 months, and never used for anything else (%s)."
+msgstr "Acepto que me contacten solo por este problema. El correo se borra a los 6 meses y nunca se usa para otra cosa (%s)."
+
+#: src/Admin/Farewell.php
+msgid "Keep it active and get help"
+msgstr "Mantenerlo activo y recibir ayuda"
+
+#: src/Admin/Farewell.php
+msgid "Leave your e-mail and we will contact you to solve it (optional):"
+msgstr "Deja tu correo y te contactaremos para resolverlo (opcional):"
+
+#: src/Admin/Farewell.php
+msgid "Try the Simple view: three steps"
+msgstr "Prueba la vista Simple: tres pasos"
+
+#: src/Admin/Farewell.php
+msgid "Wait a moment: we fix it for you, free, usually the same day."
+msgstr "Espera un momento: lo arreglamos por ti, gratis, normalmente el mismo día."
+
+#: src/Admin/Farewell.php
+msgid "privacy policy"
+msgstr "política de privacidad"
+
+#: src/Admin/SearchPage.php
+msgid "A search box that always searches in the language of the page. Make profiles (header, footer, phone menu…), each with its own look, its own options and a live preview."
+msgstr "Un cuadro de búsqueda que siempre busca en el idioma de la página. Crea perfiles (cabecera, pie, menú del móvil…), cada uno con su aspecto, sus opciones y una vista previa en vivo."
+
+#: src/Admin/SearchPage.php
+msgid "Always in sight, under the box"
+msgstr "Siempre a la vista, bajo el cuadro"
+
+#: src/Admin/SearchPage.php
+msgid "At the bottom of every page"
+msgstr "Al pie de cada página"
+
+#: src/Admin/SearchPage.php
+msgid "At the end of the menu the language switcher uses (Appearance → Menus decides which)."
+msgstr "Al final del menú que usa el selector de idioma (Apariencia → Menús decide cuál)."
+
+#: src/Admin/SearchPage.php
+msgid "Behind a «Filters» button"
+msgstr "Tras un botón «Filtros»"
+
+#: src/Admin/SearchPage.php
+msgid "Computer"
+msgstr "Ordenador"
+
+#: src/Admin/SearchPage.php
+msgid "Computer and phone"
+msgstr "Ordenador y móvil"
+
+#: src/Admin/SearchPage.php
+msgid "Computer only"
+msgstr "Solo ordenador"
+
+#: src/Admin/SearchPage.php
+msgid "Each profile is one search box in one place. Only one profile can be in the header menu, one in the phone menu and one at the bottom: choosing a place takes it from the profile that had it."
+msgstr "Cada perfil es un cuadro de búsqueda en un lugar. Solo un perfil puede estar en el menú de cabecera, uno en el menú del móvil y uno al pie: elegir un lugar se lo quita al perfil que lo tenía."
+
+#: src/Admin/SearchPage.php
+msgid "Empty = «Search…» already in the language of each page. Your own text is translated like the rest of the site."
+msgstr "Vacío = «Buscar…» ya en el idioma de cada página. Tu propio texto se traduce como el resto del sitio."
+
+#: src/Admin/SearchPage.php
+msgid "Field"
+msgstr "Campo"
+
+#: src/Admin/SearchPage.php
+msgid "Filters for the visitor"
+msgstr "Filtros para el visitante"
+
+#: src/Admin/SearchPage.php
+msgid "In a menu, a magnifier takes the least room; at the bottom of the page, a field is clearer."
+msgstr "En un menú, una lupa ocupa menos; al pie de la página, un campo es más claro."
+
+#: src/Admin/SearchPage.php
+msgid "In my phone menu (burger)"
+msgstr "En mi menú del móvil (hamburguesa)"
+
+#: src/Admin/SearchPage.php
+msgid "Languages & general"
+msgstr "Idiomas y general"
+
+#: src/Admin/SearchPage.php
+msgid "Look"
+msgstr "Aspecto"
+
+#: src/Admin/SearchPage.php
+msgid "Look in"
+msgstr "Buscar en"
+
+#: src/Admin/SearchPage.php
+msgid "Magnifier that opens a field"
+msgstr "Lupa que abre un campo"
+
+#: src/Admin/SearchPage.php
+msgid "Magnifier that opens the search over the page"
+msgstr "Lupa que abre la búsqueda sobre la página"
+
+#: src/Admin/SearchPage.php
+msgid "Make one profile «Computer only» (a field in the header) and another «Phone only» (a magnifier in the burger menu) to have the right box on each screen."
+msgstr "Crea un perfil «Solo ordenador» (un campo en la cabecera) y otro «Solo móvil» (una lupa en el menú hamburguesa) para tener el cuadro adecuado en cada pantalla."
+
+#: src/Admin/SearchPage.php
+msgid "Paste the shortcode in a page, a widget or your builder, or add the block «TranslateRocket search»."
+msgstr "Pega el shortcode en una página, un widget o tu maquetador, o añade el bloque «Búsqueda TranslateRocket»."
+
+#: src/Admin/SearchPage.php
+msgid "Phone only"
+msgstr "Solo móvil"
+
+#: src/Admin/SearchPage.php
+msgid "Profiles"
+msgstr "Perfiles"
+
+#: src/Admin/SearchPage.php
+msgid "Rounded field"
+msgstr "Campo redondeado"
+
+#: src/Admin/SearchPage.php
+msgid "Save this profile"
+msgstr "Guardar este perfil"
+
+#: src/Admin/SearchPage.php
+msgid "Saved. The preview below shows it as it is now."
+msgstr "Guardado. La vista previa de abajo lo muestra tal como está ahora."
+
+#: src/Admin/SearchPage.php
+msgid "Search box"
+msgstr "Cuadro de búsqueda"
+
+#: src/Admin/SearchPage.php
+msgid "Search the translations of every language"
+msgstr "Buscar en las traducciones de todos los idiomas"
+
+#: src/Admin/SearchPage.php
+msgid "Search…"
+msgstr "Buscar…"
+
+#: src/Admin/SearchPage.php
+msgid "Show suggestions"
+msgstr "Mostrar sugerencias"
+
+#: src/Admin/SearchPage.php
+msgid "Shown on"
+msgstr "Se muestra en"
+
+#: src/Admin/SearchPage.php
+msgid "Small buttons the visitor can use: the kind of content (All · Posts · Pages · Products…) and «Every language». Always in sight under the box, or behind a «Filters» button."
+msgstr "Botones pequeños para el visitante: el tipo de contenido (Todo · Entradas · Páginas · Productos…) y «Todos los idiomas». Siempre a la vista bajo el cuadro, o tras un botón «Filtros»."
+
+#: src/Admin/SearchPage.php
+msgid "Suggestions while typing"
+msgstr "Sugerencias al escribir"
+
+#: src/Admin/SearchPage.php
+msgid "Text in the empty field"
+msgstr "Texto en el campo vacío"
+
+#: src/Admin/SearchPage.php
+msgid "The box as your visitors see it, with the look and the options of this profile, at computer and phone width. It follows your changes as you make them; save to keep them."
+msgstr "El cuadro tal como lo ven tus visitantes, con el aspecto y las opciones de este perfil, en ancho de ordenador y de móvil. Sigue tus cambios al momento; guarda para conservarlos."
+
+#: src/Admin/SearchPage.php
+msgid "What it searches"
+msgstr "Qué busca"
+
+#: src/Admin/SearchPage.php
+msgid "Which kinds of content the box searches. None ticked: everything the site search can find."
+msgstr "Qué tipos de contenido busca el cuadro. Ninguno marcado: todo lo que la búsqueda del sitio puede encontrar."
+
+#: src/Admin/SearchPage.php
+msgid "Width of the field"
+msgstr "Ancho del campo"
+
+#: src/Admin/SearchPage.php
+msgid "by type"
+msgstr "por tipo"
+
+#: src/Admin/SearchPage.php
+msgid "how many:"
+msgstr "cuántas:"
+
+#: src/Admin/SearchPage.php
+msgid "none in a menu; «always in sight» on a search page"
+msgstr "ninguno en un menú; «siempre a la vista» en una página de búsqueda"
+
+#: src/Admin/SearchPage.php
+msgid "none ticked (everything)"
+msgstr "ninguno marcado (todo)"
+
+#: src/Admin/SearchPage.php
+msgid "off: the language of the page"
+msgstr "desactivado: el idioma de la página"
+
+#: src/Admin/SearchPage.php
+msgid "on, 6"
+msgstr "activado, 6"
+
+#: src/Admin/SearchPage.php
+msgid "«Every language»"
+msgstr "«Todos los idiomas»"
+
+#: src/Admin/SearchPage.php
+msgid "— the shortcode of this profile; the block «TranslateRocket search» has a profile choice too."
+msgstr "— el shortcode de este perfil; el bloque «Búsqueda TranslateRocket» también permite elegir el perfil."
+
+#: src/Admin/View.php
+msgid "Simple"
+msgstr "Simple"
+
+#: src/Frontend/SearchBox.php
+msgid "All"
+msgstr "Todo"
+
+#: src/Frontend/SearchBox.php
+msgid "Every language"
+msgstr "Todos los idiomas"
+
+#: src/Frontend/SearchBox.php
+msgid "Filters"
+msgstr "Filtros"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%d sentence was kept as it was: a name, or text not in the site's language, that the engine cannot translate. The page counts as complete; «Translate again the kept ones» in a page's «⋯» menu tries them with another engine."
+msgid_plural "%d sentences were kept as they were: names, or text not in the site's language, that the engine cannot translate. The page counts as complete; «Translate again the kept ones» in a page's «⋯» menu tries them with another engine."
+msgstr[0] "%d frase se dejó como estaba: un nombre, o un texto que no está en el idioma del sitio, que el motor no puede traducir. La página cuenta como completa; «Traducir de nuevo las que se dejaron» en el menú «⋯» de una página las prueba con otro motor."
+msgstr[1] "%d frases se dejaron como estaban: nombres, o textos que no están en el idioma del sitio, que el motor no puede traducir. La página cuenta como completa; «Traducir de nuevo las que se dejaron» en el menú «⋯» de una página las prueba con otro motor."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%1$s translated. %2$s sentences were not translated by this engine: often they are not written in the site's language. You can translate them by hand or with another engine."
+msgstr "%1$s traducidas. %2$s frases no las tradujo este motor: a menudo no están escritas en el idioma del sitio. Puedes traducirlas a mano o con otro motor."
+
+#: src/Admin/SearchPage.php
+msgid "A row at the end of every page, before the theme's footer."
+msgstr "Una fila al final de cada página, antes del pie del tema."
+
+#: src/Admin/SearchPage.php
+msgid "Empty = the theme's size. Examples: 14em, 240px, 100%."
+msgstr "Vacío = el tamaño del tema. Ejemplos: 14em, 240px, 100%."
+
+#: src/Admin/SearchPage.php
+msgid "From the third letter the matching pages appear under the box, with their title in the page's language. Answers are kept ten minutes, so a busy site asks the database once per word."
+msgstr "A partir de la tercera letra aparecen bajo el cuadro las páginas que coinciden, con su título en el idioma de la página. Las respuestas se guardan diez minutos, así un sitio concurrido consulta la base de datos una vez por palabra."
+
+#: src/Admin/SearchPage.php
+msgid "Normally the box searches the translations of the page's language: on /de/ a visitor types in German and finds the German pages. «Every language» also looks in the other languages, for a site whose visitors mix them."
+msgstr "Normalmente el cuadro busca en las traducciones del idioma de la página: en /de/ un visitante escribe en alemán y encuentra las páginas en alemán. «Todos los idiomas» busca también en los demás idiomas, para un sitio cuyos visitantes los mezclan."
+
+#: src/Admin/SearchPage.php
+msgid "Only in the theme's phone menu, the one behind the ☰ button."
+msgstr "Solo en el menú del móvil del tema, el que está tras el botón ☰."
+
+#: src/Admin/SearchPage.php
+#, php-format
+msgid "Which menu is the header menu, and which the phone menu, is decided in %s (the menu assigned to the theme's main place, and to its phone place when it has one)."
+msgstr "Qué menú es el de cabecera y cuál el del móvil se decide en %s (el menú asignado al lugar principal del tema, y a su lugar para móvil cuando lo tiene)."
+
+#: src/Admin/SearchPage.php
+#, php-format
+msgid "«Search in every language» is off on %s: the box would search only the site's own language."
+msgstr "«Buscar en todos los idiomas» está desactivado en %s: el cuadro buscaría solo en el idioma del sitio."
+
+#: src/Admin/Admin.php
+msgid "Only kept as they were"
+msgstr "Solo las que se dejaron como estaban"
+
+#: src/Admin/Admin.php
+msgid "Always protected: a visit, from a person or a bot, never starts an AI translation. Only your buttons, or Labs on its own schedule, send text to an engine."
+msgstr "Siempre protegido: una visita, de una persona o de un bot, nunca inicia una traducción con IA. Solo tus botones, o Labs según su propio horario, envían texto a un motor."
+
+#: src/Admin/Admin.php
+msgid "Search engines and other bots visit your pages all the time. Their visits never start an AI translation, so they never cost you anything."
+msgstr "Los buscadores y otros bots visitan tus páginas todo el tiempo. Sus visitas nunca inician una traducción con IA, así que nunca te cuestan nada."
+
+#: src/Admin/Admin.php
+msgid "Read more on translaterocket.com ↗"
+msgstr "Más información en translaterocket.com ↗"
+
+#: src/Admin/Admin.php
+msgid "Step-by-step setup guide ↗"
+msgstr "Guía de configuración paso a paso ↗"
+
+#: src/Admin/Admin.php
+msgid "First time here?"
+msgstr "¿Primera vez aquí?"
+
+#: src/Admin/Admin.php
+msgid "Optional. Give two or more providers a priority to build a fallback chain: bulk and automatic translation try priority 1 first, and switch to priority 2, 3… whenever one runs out of credit or its key is refused. Providers left on “—” still help: they come after the numbered ones."
+msgstr "Opcional. Da prioridad a dos o más proveedores para formar una cadena de respaldo: la traducción masiva y la automática prueban primero la prioridad 1 y pasan a la 2, 3… cuando a uno se le acaba el crédito o se rechaza su clave. Los proveedores que dejes en «—» también ayudan: van después de los numerados."
+
+#: src/Admin/BrowserEngine.php
+msgid "Your browser has not started downloading its translator. You can keep waiting, or use a free Groq key: it works in any browser and takes 2 minutes."
+msgstr "Tu navegador no ha empezado a descargar su traductor. Puedes seguir esperando o usar una clave gratuita de Groq: funciona en cualquier navegador y se consigue en 2 minutos."
+
+#: src/Admin/BrowserEngine.php
+msgid "A free Groq key works in any browser and takes 2 minutes."
+msgstr "Una clave gratuita de Groq funciona en cualquier navegador y se consigue en 2 minutos."
+
+#: src/Admin/BrowserEngine.php
+msgid "Set up a free Groq key"
+msgstr "Configurar una clave gratuita de Groq"
+
+#: src/Providers/DeepLProvider.php
+msgid "DeepL refused again: your next engine carries on, and DeepL is tried again tomorrow. Press «Test» on the AI screen once your DeepL account is in order."
+msgstr "DeepL ha vuelto a rechazar: tu siguiente motor continúa y DeepL se volverá a probar mañana. Pulsa «Test» en la pantalla de IA cuando tu cuenta de DeepL esté en orden."
+
+#: src/Providers/DeepLProvider.php
+msgid "DeepL keeps refusing: it rests for a week while your next engine carries on. Press «Test» on the AI screen once your DeepL account is in order."
+msgstr "DeepL sigue rechazando: descansa una semana mientras tu siguiente motor continúa. Pulsa «Test» en la pantalla de IA cuando tu cuenta de DeepL esté en orden."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Your server did not answer in time (%1$s). What was translated is saved; trying again in %2$s seconds…"
+msgstr "Tu servidor no respondió a tiempo (%1$s). Lo traducido está guardado; se vuelve a intentar en %2$s segundos…"
+
+#: src/Admin/Admin.php
+msgid "Another translation is running on this site (another tab, or Labs in the background): waiting for it, then this one goes on."
+msgstr "Hay otra traducción en marcha en este sitio (otra pestaña, o Labs en segundo plano): se espera a que termine y esta continúa."
+
+#: src/Translator.php
+#, php-format
+msgid "Translation is waiting: every engine is resting. It goes on by itself after %s."
+msgstr "La traducción está en espera: todos los motores están en pausa. Continúa sola después de las %s."
+
+#: src/Admin/Admin.php
+msgid "Use this engine"
+msgstr "Usar este motor"
+
+#: src/Admin/Admin.php
+msgid "Off: this engine is never used, not even as a fallback, and your key stays saved for later (for example when the account has no credit left)."
+msgstr "Desactivado: este motor no se usa nunca, ni siquiera como respaldo, y tu clave queda guardada para más adelante (por ejemplo, cuando la cuenta se queda sin crédito)."
+
+#: src/Admin/Admin.php
+msgid "Use it"
+msgstr "Usarlo"
+
+#: src/Admin/Admin.php
+msgid "recommended"
+msgstr "recomendado"
+
+#: src/Admin/Admin.php
+msgid "Pick a suggested model or type your own. Empty field = the recommended one."
+msgstr "Elige un modelo sugerido o escribe otro. Campo vacío = el recomendado."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "This model exists, but its free provider is not answering right now. Choose another model, for example %s, or try again later."
+msgstr "Este modelo existe, pero su proveedor gratuito no responde ahora mismo. Elige otro modelo, por ejemplo %s, o inténtalo más tarde."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Careful: the translation contains letters of another alphabet. This model does not handle this language well: choose the recommended one, %s."
+msgstr "Atención: la traducción contiene letras de otro alfabeto. Este modelo no maneja bien este idioma: elige el recomendado, %s."
+
+#: src/Admin/Admin.php
+msgid "Careful: the translation contains letters of another alphabet. This model does not handle this language well: choose another one."
+msgstr "Atención: la traducción contiene letras de otro alfabeto. Este modelo no maneja bien este idioma: elige otro."
+
+#: src/Admin/Admin.php
+msgid "Category and tag addresses"
+msgstr "Direcciones de categorías y etiquetas"
+
+#: src/Admin/Admin.php
+msgid "Translate the addresses of categories and tags"
+msgstr "Traducir las direcciones de categorías y etiquetas"
+
+#: src/Admin/Admin.php
+msgid "On: the address of a category or tag uses its translated name in each language, for example /de/product-category/drucker/. Off: every language keeps your own slug, for example /de/product-category/printers/ — useful if search engines already know those addresses. Translated addresses already visited keep working: with this off they move to the plain address with a 301."
+msgstr "Activado: la dirección de una categoría o etiqueta usa su nombre traducido en cada idioma, por ejemplo /de/product-category/drucker/. Desactivado: cada idioma conserva tu propio slug, por ejemplo /de/product-category/printers/ — útil si los buscadores ya conocen esas direcciones. Las direcciones traducidas ya visitadas siguen funcionando: con esta opción desactivada pasan a la dirección simple con una 301."
+
+#: src/Admin/Admin.php
+msgid "Cache warm-up"
+msgstr "Precarga de la caché"
+
+#: src/Admin/Admin.php
+msgid "Visit the most visited pages again after the caches are cleared"
+msgstr "Volver a visitar las páginas más visitadas después de vaciar la caché"
+
+#: src/Admin/Admin.php
+msgid "Each time TranslateRocket clears the caches (a translation saved, an import, a change of settings), the first visitor of every page waits while the page is built again. With this on, a minute later the home and the most visited pages of every language are visited again in the background, one at a time, so the next visitor finds them ready. The pages come from the visit statistics, or from your menu when the statistics are off. It works only when a page cache is active (ours, or a plugin such as WP Rocket, LiteSpeed or Breeze)."
+msgstr "Cada vez que TranslateRocket vacía la caché (una traducción guardada, una importación, un cambio de ajustes), el primer visitante de cada página espera mientras se vuelve a generar. Con esta opción activada, un minuto después la página de inicio y las páginas más visitadas de cada idioma se vuelven a visitar en segundo plano, una a una, para que el siguiente visitante las encuentre listas. Las páginas salen de las estadísticas de visitas, o de tu menú si las estadísticas están desactivadas. Solo funciona si hay una caché de páginas activa (la nuestra o un plugin como WP Rocket, LiteSpeed o Breeze)."
+
+#: src/Admin/Admin.php
+msgid "No page cache is active on this site, so there is nothing to warm up."
+msgstr "No hay ninguna caché de páginas activa en este sitio, así que no hay nada que precargar."
+
+#: src/CacheWarmup.php
+#, php-format
+msgid "Warming up now: %1$d of %2$d pages."
+msgstr "Precargando ahora: %1$d de %2$d páginas."
+
+#: src/CacheWarmup.php
+#, php-format
+msgid "Last warm-up: %1$s, %2$d pages ready (%3$d with an error)."
+msgstr "Última precarga: %1$s, %2$d páginas listas (%3$d con error)."
+
+#: src/Admin/Admin.php
+msgid "Apply them to the sentences already translated"
+msgstr "Aplicarlos a las frases ya traducidas"
+
+#: src/Admin/Admin.php
+msgid "New names and glossary terms are used for the sentences translated from now on. Sentences already translated keep their translation, and scanning the pages again does not change them. This finds, in every language, only the translated sentences where a name was translated or a glossary term does not use its fixed translation, and puts them back to «missing» — then «Translate all missing» (or Labs) translates them again with the new rules. Save the lists first. One link undoes it."
+msgstr "Los nombres y términos del glosario nuevos se usan en las frases que se traduzcan a partir de ahora. Las frases ya traducidas conservan su traducción, y volver a escanear las páginas no las cambia. Esto busca, en cada idioma, solo las frases traducidas en las que se tradujo un nombre o un término del glosario no usa su traducción fija, y las devuelve a «pendientes»; después «Traducir todo lo pendiente» (o Labs) las vuelve a traducir con las nuevas reglas. Guarda primero las listas. Un enlace lo deshace."
+
+#: src/Admin/Admin.php
+msgid "Only the sentences that disagree with the names and the glossary above are translated again — not whole pages."
+msgstr "Solo se vuelven a traducir las frases que no respetan los nombres y el glosario de arriba, no páginas enteras."
+
+#: src/Admin/Admin.php
+msgid "Translate again the sentences that contain them"
+msgstr "Volver a traducir las frases que los contienen"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%1$d sentences in %2$d languages are back to «missing»: translate them with «Translate all missing» on the Translations screen, or let Labs do it."
+msgstr "%1$d frases en %2$d idiomas vuelven a estar «pendientes»: tradúcelas con «Traducir todo lo pendiente» en la pantalla Traducciones, o deja que lo haga Labs."
+
+#: src/Admin/Admin.php
+msgid "Open Translations"
+msgstr "Abrir Traducciones"
+
+#: src/Admin/Admin.php
+msgid "Every translated sentence already respects your names and glossary: nothing to translate again."
+msgstr "Todas las frases traducidas ya respetan tus nombres y tu glosario: no hay nada que volver a traducir."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Undone: %d translations are back as they were."
+msgstr "Deshecho: %d traducciones vuelven a estar como antes."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Also in the phone menu of your theme (%s)"
+msgstr "También en el menú para móvil de tu tema (%s)"
+
+#: src/Admin/Admin.php
+msgid "Untick it if that place holds another menu (categories, for example) and the languages appear twice."
+msgstr "Desmárcalo si en ese lugar hay otro menú (las categorías, por ejemplo) y los idiomas aparecen dos veces."
+
+#: src/Admin/Admin.php
+msgid "Almost there: the Groq key does not work"
+msgstr "Casi listo: la clave de Groq no funciona"
+
+#: src/Admin/Admin.php
+msgid "Your languages are saved. Copy the key again from console.groq.com/keys (it starts with gsk_), paste it in the Groq card and press «Test this text»."
+msgstr "Tus idiomas están guardados. Copia otra vez la clave desde console.groq.com/keys (empieza por gsk_), pégala en la tarjeta de Groq y pulsa «Probar este texto»."
+
+#: src/Admin/Admin.php
+msgid "Fix the Groq key"
+msgstr "Corregir la clave de Groq"
+
+#: src/Admin/Admin.php
+msgid "Open console.groq.com/keys ↗"
+msgstr "Abrir console.groq.com/keys ↗"
+
+#: src/Admin/Admin.php
+msgid "Or translate in this browser, without a key"
+msgstr "O traduce en este navegador, sin clave"
+
+#: src/Frontend/VisualEditor.php
+msgid "The translation service is busy — trying again in a few seconds…"
+msgstr "El servicio de traducción está ocupado: lo intentamos de nuevo en unos segundos…"
+
+#: src/Frontend/VisualEditor.php
+#, php-format
+msgid "Only you can see %s for now: the language is offline while you translate."
+msgstr "Por ahora solo tú ves %s: el idioma está desconectado mientras traduces."
+
+#: src/Frontend/VisualEditor.php
+msgid "Show it to visitors"
+msgstr "Mostrarlo a los visitantes"
+
+#: src/Frontend/VisualEditor.php
+#, php-format
+msgid "Done: visitors now see %s, with the language switcher."
+msgstr "Listo: los visitantes ya ven %s, con el selector de idiomas."
+
+#: src/Frontend/VisualEditor.php
+msgid "Fix it on the AI translation screen"
+msgstr "Corrígelo en la pantalla de traducción con IA"
+
+#: src/Admin/Admin.php
+msgid "Working through your translations…"
+msgstr "Revisando tus traducciones…"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "%1$d%% — %2$d sentences so far. Keep this page open: it goes on by itself."
+msgstr "%1$d%% — %2$d frases hasta ahora. Deja esta página abierta: sigue sola."
+
+#: src/Admin/Admin.php
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/Admin/Admin.php
+msgid "Also in these menus:"
+msgstr "También en estos menús:"
+
+#: src/Frontend/Switcher.php
+#, php-format
+msgid "The menu «%s», wherever it is shown"
+msgstr "El menú «%s», dondequiera que se muestre"
+
+#: src/Admin/Admin.php
+msgid "For a site with one menu on the computer and a different one on tablets and phones: tick the other one too."
+msgstr "Para un sitio con un menú en el ordenador y otro distinto en tabletas y móviles: marca también el otro."
+
+#: src/Admin/Admin.php
+msgid "Page addresses"
+msgstr "Direcciones de las páginas"
+
+#: src/Admin/Admin.php
+msgid "On: each page, post and product gets in every language the address made from its translated title, for example /it/chi-siamo/ instead of /it/about-us/. Visitors and search engines that open the original address are sent to the new one (301). An address you typed in the editor is never changed, and once made an address stays the same even if you edit the translation later. Off: the addresses stay as they are; those already made keep working."
+msgstr "Activado: cada página, entrada y producto recibe en cada idioma la dirección hecha con su título traducido, por ejemplo /it/chi-siamo/ en lugar de /it/about-us/. Los visitantes y buscadores que abren la dirección original van a la nueva (301). Una dirección escrita en el editor nunca se cambia, y una vez creada la dirección no cambia aunque edites la traducción después. Desactivado: las direcciones quedan como están; las ya creadas siguen funcionando."
+
+#: src/Admin/Admin.php
+msgid "Translate the addresses of pages and posts"
+msgstr "Traducir las direcciones de páginas y entradas"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translated addresses made so far: %d. New translations get theirs within the hour."
+msgstr "Direcciones traducidas creadas hasta ahora: %d. Las nuevas traducciones reciben la suya en menos de una hora."
+
+#: src/Admin/NavMenuSwitcher.php
+msgid "Put the languages anywhere in this menu: add the item, then drag it where you want it — at the top level or inside a submenu. On the site it becomes your languages, in the style chosen on the Switcher screen."
+msgstr "Pon los idiomas en cualquier lugar de este menú: añade el elemento y arrástralo donde quieras, en el nivel superior o dentro de un submenú. En el sitio se convierte en tus idiomas, con el estilo elegido en la pantalla del selector."
+
+#: src/ExternalAi.php
+#, php-format
+msgid "The attached CSV file has the texts of my website in %1$s. Translate the «source» column into %2$s and write each translation in the «%3$s» column, on the same row."
+msgstr "El archivo CSV adjunto tiene los textos de mi sitio web en %1$s. Traduce la columna «source» al %2$s y escribe cada traducción en la columna «%3$s», en la misma fila."
+
+#: src/ExternalAi.php
+#, php-format
+msgid "The attached CSV file has the texts of my website in %1$s with their translation into %2$s in the «%3$s» column. Check every translation and correct it where it is wrong, unnatural or missing; leave it as it is when it is right."
+msgstr "El archivo CSV adjunto tiene los textos de mi sitio en %1$s con su traducción al %2$s en la columna «%3$s». Revisa cada traducción y corrígela donde sea incorrecta, poco natural o falte; déjala como está si es correcta."
+
+#: src/ExternalAi.php
+msgid "Rules:"
+msgstr "Reglas:"
+
+#: src/ExternalAi.php
+msgid "Do not change the «id», «source» and «page» columns, and keep every row, in the same order."
+msgstr "No cambies las columnas «id», «source» y «page», y conserva todas las filas en el mismo orden."
+
+#: src/ExternalAi.php
+msgid "Keep tags and placeholders exactly as they are: <1>…</1>, <2/>, {{name}}, and anything that starts with a percent sign or an ampersand."
+msgstr "Mantén las etiquetas y los marcadores exactamente como están: <1>…</1>, <2/>, {{name}} y todo lo que empiece por el signo de porcentaje o por &."
+
+#: src/ExternalAi.php
+msgid "Do not translate brand names, product codes, addresses and e-mail addresses."
+msgstr "No traduzcas nombres de marcas, códigos de producto, direcciones ni correos electrónicos."
+
+#: src/ExternalAi.php
+msgid "Translate for a website: natural, short where the original is short, with the same tone."
+msgstr "Traduce para una web: con naturalidad, breve donde el original es breve, con el mismo tono."
+
+#: src/ExternalAi.php
+msgid "Answer with the whole CSV file only (comma separated, UTF-8), nothing before or after it. If it is too long for one answer, give it to me as a file to download."
+msgstr "Responde solo con el archivo CSV completo (separado por comas, UTF-8), nada antes ni después. Si es demasiado largo para una respuesta, dámelo como archivo para descargar."
+
+#: src/ExternalAi.php
+msgid "The file could not be read."
+msgstr "No se pudo leer el archivo."
+
+#: src/ExternalAi.php
+msgid "This is not a file exported from here: the «id» and «translation» columns are missing. Give the AI the file as it was downloaded, and ask it to keep the columns."
+msgstr "Este no es un archivo exportado desde aquí: faltan las columnas «id» y «translation». Da a la IA el archivo tal como se descargó y pídele que mantenga las columnas."
+
+#: src/ExternalAi.php
+msgid "The language of the file is not one of the site's languages: choose it in the list."
+msgstr "El idioma del archivo no es uno de los idiomas del sitio: elígelo en la lista."
+
+#: src/ExternalAi.php
+msgid "The file could not be saved for the import."
+msgstr "No se pudo guardar el archivo para la importación."
+
+#: src/Admin/Admin.php
+msgid "Chat AI, through a file"
+msgstr "IA de chat, mediante un archivo"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Choose the file the AI gave back, or paste its answer."
+msgstr "Elige el archivo que devolvió la IA o pega su respuesta."
+
+#: src/Admin/ExternalAiPage.php
+msgid "Translate with ChatGPT, Gemini, Claude…"
+msgstr "Traducir con ChatGPT, Gemini, Claude…"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Use the chat AI you already have, with no API key: download a file of sentences, give it to the AI with the instructions below, and import the file it gives back. Only the missing sentences, to complete a language, or all of them, to have a language checked. Every row is checked on import; one link undoes the whole import."
+msgstr "Usa la IA de chat que ya tienes, sin clave API: descarga un archivo de frases, dáselo a la IA con las instrucciones de abajo e importa el archivo que te devuelva. Solo las frases que faltan, para completar un idioma, o todas, para revisarlo. Cada fila se comprueba al importar; un enlace deshace toda la importación."
+
+#: src/Admin/ExternalAiPage.php
+msgid "1. Download the sentences"
+msgstr "1. Descarga las frases"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Only the missing sentences (to complete)"
+msgstr "Solo las frases que faltan (para completar)"
+
+#: src/Admin/ExternalAiPage.php
+msgid "All the sentences (to have them checked)"
+msgstr "Todas las frases (para revisarlas)"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Sentences per file"
+msgstr "Frases por archivo"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Show the files"
+msgstr "Mostrar los archivos"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Nothing is missing in this language."
+msgstr "No falta nada en este idioma."
+
+#: src/Admin/ExternalAiPage.php
+msgid "No sentences yet: scan the site first (Translations screen)."
+msgstr "Aún no hay frases: primero escanea el sitio (pantalla Traducciones)."
+
+#: src/Admin/ExternalAiPage.php
+#, php-format
+msgid "%1$d sentences in %2$s, in %3$d files:"
+msgstr "%1$d frases en %2$s, en %3$d archivos:"
+
+#: src/Admin/ExternalAiPage.php
+#, php-format
+msgid "File %d"
+msgstr "Archivo %d"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Or everything in one file (for AIs that work on large files)"
+msgstr "O todo en un archivo (para IA que trabajan con archivos grandes)"
+
+#: src/Admin/ExternalAiPage.php
+msgid "2. Give each file to the AI with these instructions"
+msgstr "2. Da cada archivo a la IA con estas instrucciones"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Copied ✓"
+msgstr "Copiado ✓"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Copy the instructions"
+msgstr "Copiar las instrucciones"
+
+#: src/Admin/ExternalAiPage.php
+msgid "3. Import what the AI gives back"
+msgstr "3. Importa lo que devuelve la IA"
+
+#: src/Admin/ExternalAiPage.php
+msgid "…or paste here the answer of the AI (the whole CSV)"
+msgstr "…o pega aquí la respuesta de la IA (el CSV completo)"
+
+#: src/Admin/ExternalAiPage.php
+msgid "From the file"
+msgstr "Del archivo"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Fill only the missing sentences"
+msgstr "Rellenar solo las frases que faltan"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Also replace the translations already there (after a check)"
+msgstr "Reemplazar también las traducciones existentes (tras una revisión)"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Import the translations"
+msgstr "Importar las traducciones"
+
+#: src/Admin/ExternalAiPage.php
+#, php-format
+msgid "Imported: %1$d translations in %2$s."
+msgstr "Importadas: %1$d traducciones en %2$s."
+
+#: src/Admin/ExternalAiPage.php
+msgid "already translated, left as they were"
+msgstr "ya traducidas, se dejaron como estaban"
+
+#: src/Admin/ExternalAiPage.php
+msgid "left untranslated by the AI"
+msgstr "la IA las dejó sin traducir"
+
+#: src/Admin/ExternalAiPage.php
+msgid "tags or placeholders changed by the AI"
+msgstr "etiquetas o marcadores cambiados por la IA"
+
+#: src/Admin/ExternalAiPage.php
+msgid "rows moved or source changed by the AI"
+msgstr "filas movidas u original cambiado por la IA"
+
+#: src/Admin/ExternalAiPage.php
+msgid "ids not found on this site"
+msgstr "id no encontrados en este sitio"
+
+#: src/Admin/ExternalAiPage.php
+msgid "empty"
+msgstr "vacías"
+
+#: src/Admin/ExternalAiPage.php
+msgid "Skipped:"
+msgstr "Omitidas:"
+
+#: src/Admin/ExternalAiPage.php
+#, php-format
+msgid "%1$d sentences in %2$s, in one file:"
+msgstr "%1$d frases en %2$s, en un solo archivo:"
+
+#: src/Admin/Admin.php
+msgid "Nothing found yet: scan the site first"
+msgstr "Aún no se ha encontrado nada: primero analiza el sitio"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "The free engine asked for a short pause (its limit per minute): the translation goes on by itself in %d seconds. Keep this page open."
+msgstr "El motor gratuito ha pedido una breve pausa (su límite por minuto): la traducción continúa sola en %d segundos. Mantén esta página abierta."
+
+#: translate-rocket.php
+msgid "Free multilingual translation for WordPress, no API key needed. Translate your whole site — pages, menus, WooCommerce, SEO titles and addresses — with a free AI, your browser's own translator, or your keys for DeepL, OpenAI, Gemini or Claude."
+msgstr "Traducción multilingüe gratuita para WordPress, sin clave de API. Traduce todo tu sitio — páginas, menús, WooCommerce, títulos SEO y direcciones — con una IA gratuita, el traductor de tu propio navegador o tus claves de DeepL, OpenAI, Gemini o Claude."
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Paused: %1$d of %2$d pages read."
+msgstr "En pausa: %1$d de %2$d páginas leídas."
+
+#: src/Admin/AutoPage.php
+msgid "Resume it in Labs"
+msgstr "Reanudar en Labs"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Importing… %d translations so far. Keep this page open: it goes on by itself."
+msgstr "Importando… %d traducciones hasta ahora. Mantén esta página abierta: continúa sola."
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "%1$s is translating «%2$s» into %3$s"
+msgstr "%1$s está traduciendo «%2$s» al %3$s"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "%1$s is translating into %2$s, in your browser"
+msgstr "%1$s está traduciendo al %2$s, en tu navegador"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "%d still to read"
+msgstr "%d por leer"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Your site has %d pages to translate."
+msgstr "Tu sitio tiene %d páginas para traducir."
+
+#: src/Admin/AutoPage.php
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/Admin/AutoPage.php
+msgid "Resume"
+msgstr "Reanudar"
+
+#: src/Admin/AutoPage.php
+msgid "Just finished"
+msgstr "Recién terminadas"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "%s ago"
+msgstr "hace %s"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Every engine is resting until %s: the work goes on by itself."
+msgstr "Todos los motores descansan hasta las %s: el trabajo sigue solo."
+
+#: src/Frontend/VisualEditor.php
+#, php-format
+msgid "Your translation is saved, but visitors still see %s: it is active, and while it is TranslateRocket only shows you a preview. Deactivate it to show your translations to visitors."
+msgstr "Tu traducción se ha guardado, pero los visitantes siguen viendo %s: está activo y, mientras lo esté, TranslateRocket solo te muestra una vista previa. Desactívalo para mostrar tus traducciones a los visitantes."
+
+#: src/Frontend/VisualEditor.php
+msgid "Open Plugins"
+msgstr "Abrir Plugins"
+
+#: src/Admin/AutoPage.php
+msgid "less than a day at today’s pace"
+msgstr "menos de un día al ritmo de hoy"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "about %d days at today’s pace"
+msgstr "unos %d días al ritmo de hoy"
+
+#: src/Admin/AutoPage.php
+msgid "The translator built into Chrome and Edge"
+msgstr "El traductor integrado en Chrome y Edge"
+
+#: src/Admin/AutoPage.php
+msgid "Not working yet: tick «I accept the conditions» below — then it starts."
+msgstr "Todavía no funciona: marca «Acepto las condiciones» abajo y empezará."
+
+#: src/Admin/AutoPage.php
+msgid "Take me there"
+msgstr "Llévame allí"
+
+#: src/Admin/AutoPage.php
+msgid "To switch these on: 1. get Labs (free, one minute) — 2. come back to this page — 3. tick them and accept their conditions."
+msgstr "Para activarlos: 1. consigue Labs (gratis, un minuto) — 2. vuelve a esta página — 3. márcalos y acepta sus condiciones."
+
+#: src/Admin/AutoPage.php
+msgid "How hard it works on your server"
+msgstr "Cuánto trabaja en tu servidor"
+
+#: src/Admin/AutoPage.php
+msgid "Light — 1 page every 2 minutes (shared hosting, a busy shop)"
+msgstr "Ligero — 1 página cada 2 minutos (hosting compartido, una tienda con mucho tráfico)"
+
+#: src/Admin/AutoPage.php
+msgid "Normal — 3 pages a minute (recommended)"
+msgstr "Normal — 3 páginas por minuto (recomendado)"
+
+#: src/Admin/AutoPage.php
+msgid "Fast — 6 pages every 30 seconds (a server with CPU to spare)"
+msgstr "Rápido — 6 páginas cada 30 segundos (un servidor con CPU de sobra)"
+
+#: src/Admin/LabsPromo.php
+msgid "A search box that searches in the language of the page, with suggestions while typing"
+msgstr "Un buscador que busca en el idioma de la página, con sugerencias mientras escribes"
+
+#: src/Admin/LabsPromo.php
+msgid "Language switcher and search box with ready-made styles and a live preview"
+msgstr "Selector de idioma y buscador con estilos listos y vista previa en vivo"
+
+#: src/Admin/LabsPromo.php
+msgid "Images, alt texts and link titles of their own for each language"
+msgstr "Imágenes, textos alternativos y títulos de enlace propios para cada idioma"
+
+#: src/Admin/LabsPromo.php
+msgid "A domain for each language (mysite.de instead of mysite.com/de/)"
+msgstr "Un dominio para cada idioma (mysite.de en lugar de mysite.com/de/)"
+
+#: src/Admin/LabsPromo.php
+msgid "Quality that grows: a little of the free engines' work polished with AI every day"
+msgstr "Calidad que crece: cada día, un poco del trabajo de los motores gratuitos se pule con IA"
+
+#: src/Admin/LabsPromo.php
+msgid "Remote help from support, without giving your password"
+msgstr "Ayuda remota del soporte, sin dar tu contraseña"
+
+#: src/Admin/SearchPage.php
+msgid "Pick a ready-made look, then change any colour if you like: the preview above follows every change. «Theme» leaves the colours to your theme. Save to keep them."
+msgstr "Elige un aspecto listo y luego cambia el color que quieras: la vista previa de arriba sigue cada cambio. «Tema» deja los colores a tu tema. Guarda para conservarlos."
+
+#: src/Admin/SearchPage.php
+msgid "Text"
+msgstr "Texto"
+
+#: src/Admin/SearchPage.php
+msgid "Field background"
+msgstr "Fondo del campo"
+
+#: src/Admin/SearchPage.php
+msgid "Button background"
+msgstr "Fondo del botón"
+
+#: src/Admin/SearchPage.php
+msgid "Button magnifier"
+msgstr "Lupa del botón"
+
+#: src/Admin/SearchPage.php
+msgid "Magnifier in the menu"
+msgstr "Lupa en el menú"
+
+#: src/Admin/SearchPage.php
+msgid "theme"
+msgstr "tema"
+
+#: src/Admin/SearchPage.php
+msgid "Corners (px)"
+msgstr "Esquinas (px)"
+
+#: src/Admin/SearchPage.php
+msgid "An empty colour follows your theme. «transparent» is accepted too."
+msgstr "Un color vacío sigue a tu tema. También se acepta «transparent»."
+
+#: src/Frontend/SearchBox.php
+msgid "Theme"
+msgstr "Tema"
+
+#: src/Frontend/SearchBox.php
+msgid "Violet"
+msgstr "Violeta"
+
+#: src/Frontend/VisualEditor.php
+msgid "Properties in this language"
+msgstr "Propiedades en este idioma"
+
+#: src/Frontend/VisualEditor.php
+msgid "Read by search engines and screen readers. The original has none: what you write here is shown only in this language."
+msgstr "Lo leen los buscadores y los lectores de pantalla. El original no tiene: lo que escribas aquí se muestra solo en este idioma."
+
+#: src/Frontend/VisualEditor.php
+msgid "Save properties"
+msgstr "Guardar propiedades"
+
+#: src/Frontend/VisualEditor.php
+msgid "Properties saved"
+msgstr "Propiedades guardadas"
+
+#: src/Frontend/VisualEditor.php
+msgid "Properties (title, ARIA label)"
+msgstr "Propiedades (título, etiqueta ARIA)"
+
+#: src/Frontend/VisualEditor.php
+msgid "What the picture shows, in a few words"
+msgstr "Lo que muestra la imagen, en pocas palabras"
+
+#: src/Frontend/VisualEditor.php
+msgid "Shown when the mouse rests on it"
+msgstr "Se muestra al dejar el ratón encima"
+
+#: src/Frontend/VisualEditor.php
+msgid "What it does, for screen readers"
+msgstr "Qué hace, para lectores de pantalla"
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Every sentence is translated in your %d language."
+msgid_plural "Every sentence is translated in all %d languages."
+msgstr[0] "Todas las frases están traducidas (%d idioma)."
+msgstr[1] "Todas las frases están traducidas a los %d idiomas."
+
+#: src/Admin/AutoPage.php
+#, php-format
+msgid "Sentences left: %1$s in %2$d language"
+msgid_plural "Sentences left: %1$s in %2$d languages"
+msgstr[0] "Frases pendientes: %1$s en %2$d idioma"
+msgstr[1] "Frases pendientes: %1$s en %2$d idiomas"
+
+#: src/Admin/Admin.php
+msgid "Nothing else to set up: this browser translates your site for free, with no key."
+msgstr "No hay nada más que configurar: este navegador traduce tu sitio gratis, sin ninguna clave."
+
+#: src/Admin/Admin.php
+msgid "Press «Finish & start translating» and your homepage is translated in front of you. The switcher goes in your menu (or floats in a corner)."
+msgstr "Pulsa «Terminar y comenzar a traducir» y tu página de inicio se traducirá ante tus ojos. El selector de idioma va en tu menú (o flota en una esquina)."
+
+#: src/Admin/Admin.php
+msgid "More options →"
+msgstr "Más opciones →"
+
+#: src/Frontend/VisualEditor.php
+msgid "Press the button to start. The first time, your browser downloads this language (about a minute), then it translates the page by itself."
+msgstr "Pulsa el botón para empezar. La primera vez, tu navegador descarga este idioma (cerca de un minuto) y luego traduce la página solo."
+
+#: src/Admin/Admin.php
+msgid "The translator built into this browser does not know one of the languages you chose. Without any key: ask for TranslateRocket Labs, free — it translates from your server, in every language. Or use the free AI in the next step."
+msgstr "El traductor integrado en este navegador no conoce uno de los idiomas que elegiste. Sin ninguna clave: pide TranslateRocket Labs, gratis: traduce desde tu servidor, a todos los idiomas. O usa la IA gratuita en el siguiente paso."
+
+#: src/Admin/Admin.php
+msgid "Press «Finish & start translating»: your languages are saved and your homepage opens ready to translate — copy its text into any translator and paste it back. To translate everything automatically, add a free AI key now in «More options», or later in AI Translation."
+msgstr "Pulsa «Terminar y comenzar a traducir»: tus idiomas se guardan y tu página de inicio se abre lista para traducir; copia su texto en cualquier traductor y pégalo de vuelta. Para traducirlo todo automáticamente, añade ahora una clave de IA gratuita en «Más opciones», o más tarde en Traducción con IA."
+
+#: src/Admin/Admin.php
+msgid "The translator built into this browser does not know one of the languages you chose. Without any key: ask for TranslateRocket Labs, free — it translates from your server, in every language. Or add a free AI key in «More options»."
+msgstr "El traductor integrado en este navegador no conoce uno de los idiomas que elegiste. Sin ninguna clave: pide TranslateRocket Labs, gratis: traduce desde tu servidor, a todos los idiomas. O añade una clave de IA gratuita en «Más opciones»."
+
+#: src/Admin/Admin.php
+msgid "Still to translate"
+msgstr "Pendiente de traducir"
+
+#: src/Admin/Admin.php
+msgid "Every sentence that is still without a translation, with the languages it misses. Some are better left as they are: a code sample, a product code, a name, an address. «Keep as they are» shows the original in those languages and stops counting it as missing, so the progress can reach 100%. Translations already made are never touched. «Translate the selected again» undoes it."
+msgstr "Cada frase que aún no tiene traducción, con los idiomas en que falta. Algunas es mejor dejarlas como están: un ejemplo de código, un código de producto, un nombre, una dirección. «Dejar como están» muestra el original en esos idiomas y deja de contarla como pendiente, así el progreso puede llegar al 100%. Las traducciones ya hechas no se tocan nunca. «Traducir de nuevo la selección» lo deshace."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Kept as they are: %d."
+msgstr "Dejadas como están: %d."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Back to translate: %d."
+msgstr "De nuevo por traducir: %d."
+
+#: src/Admin/Admin.php
+msgid "Nothing is missing: every sentence has a translation or is kept as it is."
+msgstr "No falta nada: cada frase tiene traducción o se deja como está."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "See the first %d sentences still to translate"
+msgstr "Ver las primeras %d frases pendientes de traducir"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Sentences still to translate: %d — see the list"
+msgstr "Frases pendientes de traducir: %d — ver la lista"
+
+#: src/Admin/Admin.php
+msgid "Sentence"
+msgstr "Frase"
+
+#: src/Admin/Admin.php
+msgid "Missing in"
+msgstr "Falta en"
+
+#: src/Admin/Admin.php
+msgid "all languages"
+msgstr "todos los idiomas"
+
+#: src/Admin/Admin.php
+msgid "Keep the selected as they are"
+msgstr "Dejar la selección como está"
+
+#: src/Admin/Admin.php
+msgid "Keep every sentence still missing as it is, in every language? You can undo it below."
+msgstr "¿Dejar como está cada frase pendiente, en todos los idiomas? Puedes deshacerlo más abajo."
+
+#: src/Admin/Admin.php
+msgid "Keep all as they are"
+msgstr "Dejar todas como están"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Sentences kept as they are: %d — see the list"
+msgstr "Frases dejadas como están: %d — ver la lista"
+
+#: src/Admin/Admin.php
+msgid "Kept in"
+msgstr "Dejada en"
+
+#: src/Admin/Admin.php
+msgid "Translate the selected again"
+msgstr "Traducir de nuevo la selección"
+
+#: src/Admin/OneClick.php
+msgid "Translate your site"
+msgstr "Traduce tu sitio"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Into: %s"
+msgstr "A: %s"
+
+#: src/Admin/OneClick.php
+msgid "change"
+msgstr "cambiar"
+
+#: src/Admin/OneClick.php
+msgid "Translate my site"
+msgstr "Traducir mi sitio"
+
+#: src/Admin/OneClick.php
+msgid "Free. No key, no account. Keep this tab open while it works."
+msgstr "Gratis. Sin clave ni cuenta. Deja esta pestaña abierta mientras trabaja."
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Translate ten times more each day: send my e-mail (%s) to MyMemory with each sentence."
+msgstr "Traduce diez veces más cada día: enviar mi correo (%s) a MyMemory con cada frase."
+
+#: src/Admin/OneClick.php
+msgid "Optional. MyMemory (Translated.net) allows about 50,000 characters a day instead of 5,000 when it knows who is asking. Nothing else is sent, and you can remove it here at any time."
+msgstr "Opcional. MyMemory (Translated.net) permite unos 50.000 caracteres al día en lugar de 5.000 cuando sabe quién pregunta. No se envía nada más y puedes quitarlo aquí cuando quieras."
+
+#: src/Admin/OneClick.php
+msgid "Terms"
+msgstr "Condiciones"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "MyMemory knows your e-mail (%s): about 50,000 characters a day."
+msgstr "MyMemory conoce tu correo (%s): unos 50.000 caracteres al día."
+
+#: src/Admin/OneClick.php
+msgid "Remove it"
+msgstr "Quitarlo"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Reading your pages… %1$s of %2$s"
+msgstr "Leyendo tus páginas… %1$s de %2$s"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "%1$s: %2$s of %3$s sentences"
+msgstr "%1$s: %2$s de %3$s frases"
+
+#: src/Admin/OneClick.php
+msgid "Getting the translator ready…"
+msgstr "Preparando el traductor…"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Downloading the language model, once: %s"
+msgstr "Descargando el modelo de idioma, solo una vez: %s"
+
+#: src/Admin/OneClick.php
+msgid "Translating with your AI key."
+msgstr "Traduciendo con tu clave de IA."
+
+#: src/Admin/OneClick.php
+msgid "Translating with the translator built into your browser — free, on this computer."
+msgstr "Traduciendo con el traductor integrado en tu navegador: gratis, en este ordenador."
+
+#: src/Admin/OneClick.php
+msgid "Translating with MyMemory — free, about 5,000 characters a day."
+msgstr "Traduciendo con MyMemory: gratis, unos 5.000 caracteres al día."
+
+#: src/Admin/OneClick.php
+msgid "Translating with MyMemory — free, about 50,000 characters a day with your e-mail."
+msgstr "Traduciendo con MyMemory: gratis, unos 50.000 caracteres al día con tu correo."
+
+#: src/Admin/OneClick.php
+msgid "Putting the languages online…"
+msgstr "Publicando los idiomas…"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Done! Your site is now in %s."
+msgstr "¡Listo! Tu sitio ya está en %s."
+
+#: src/Admin/OneClick.php
+msgid "See it"
+msgstr "Verlo"
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "%s sentences are still waiting. Press the button again tomorrow to finish them — or open this page in Chrome or Edge on a computer, which translates without a daily limit."
+msgstr "Aún quedan %s frases pendientes. Pulsa el botón otra vez mañana para terminarlas, o abre esta página en Chrome o Edge en un ordenador, que traduce sin límite diario."
+
+#: src/Admin/OneClick.php
+msgid "The free daily limit is reached for today."
+msgstr "Se ha alcanzado el límite gratuito de hoy."
+
+#: src/Admin/OneClick.php
+msgid "Nothing to translate yet: no text found on your pages."
+msgstr "Todavía no hay nada que traducir: no se encontró texto en tus páginas."
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Something went wrong: %s. Press the button again to continue where it stopped."
+msgstr "Algo ha fallado: %s. Pulsa el botón otra vez para continuar donde se detuvo."
+
+#: src/Admin/OneClick.php
+#, php-format
+msgid "Get ten times more for free: let MyMemory know my e-mail (%s)"
+msgstr "Consigue diez veces más gratis: dar mi correo (%s) a MyMemory"
+
+#: src/Admin/OneClick.php
+msgid "MyMemory allows about 50,000 characters a day instead of 5,000 when it knows who is asking. Only the address is sent, with each sentence; you can remove it from this card at any time."
+msgstr "MyMemory permite unos 50.000 caracteres al día en lugar de 5.000 cuando sabe quién pregunta. Solo se envía la dirección, con cada frase; puedes quitarla desde esta tarjeta cuando quieras."
+
+#: src/Admin/OneClick.php
+msgid "Done. Press «Translate my site» again to continue."
+msgstr "Hecho. Pulsa «Traducir mi sitio» otra vez para continuar."
+
+#: src/Admin/OneClick.php
+msgid "Removed: MyMemory no longer receives your e-mail."
+msgstr "Quitado: MyMemory ya no recibe tu correo."
+
+#: src/Admin/OneClick.php
+msgid "The translation is still running. Leave anyway?"
+msgstr "La traducción sigue en curso. ¿Salir de todos modos?"
+
+#: src/Admin/Admin.php
+msgid "Tick the languages you want below and save: then one button translates the whole site."
+msgstr "Marca abajo los idiomas que quieres y guarda: luego un solo botón traduce todo el sitio."
+
+#: src/Admin/Admin.php
+msgid "OVHcloud (EU): AI models, without a key; texts are not stored"
+msgstr "OVHcloud (UE): modelos de IA, sin clave; los textos no se guardan"
+
+#: src/Admin/Admin.php
+msgid "About 2 requests a minute for each of its models, no daily limit"
+msgstr "Unas 2 solicitudes por minuto por cada modelo, sin límite diario"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Kept as it is automatically, no need to write it: your site's address (%s)."
+msgstr "Se mantiene tal cual automáticamente, no hace falta escribirla: la dirección de tu sitio (%s)."
+
+#: src/Admin/OneClick.php
+msgid "Your whole site, translated in one click"
+msgstr "Todo tu sitio, traducido con un clic"
+
+#: src/Admin/OneClick.php
+msgid "Reads every page"
+msgstr "Lee cada página"
+
+#: src/Admin/OneClick.php
+msgid "pages, posts, products and archives"
+msgstr "páginas, entradas, productos y archivos"
+
+#: src/Admin/OneClick.php
+msgid "Translates everything"
+msgstr "Lo traduce todo"
+
+#: src/Admin/OneClick.php
+msgid "texts, menus, buttons and SEO"
+msgstr "textos, menús, botones y SEO"
+
+#: src/Admin/OneClick.php
+msgid "Puts it online"
+msgstr "Lo publica"
+
+#: src/Admin/OneClick.php
+msgid "one address for each language"
+msgstr "una dirección para cada idioma"
+
+#: src/Admin/OneClick.php
+msgid "Your site will be translated into:"
+msgstr "Tu sitio se traducirá a:"
+
+#: src/Admin/OneClick.php
+msgid "No key, no account"
+msgstr "Sin clave ni cuenta"
+
+#: src/Admin/OneClick.php
+msgid "Keep this tab open while it works"
+msgstr "Deja esta pestaña abierta mientras trabaja"
+
+#: src/Admin/OneClick.php
+msgid "Now reading:"
+msgstr "Leyendo ahora:"
+
+#: src/Admin/OneClick.php
+msgid "Now translating:"
+msgstr "Traduciendo ahora:"
+
+#: src/Admin/OneClick.php
+msgid "Please enter a valid e-mail address."
+msgstr "Introduce una dirección de correo válida."
+
+#: src/Admin/OneClick.php
+msgid "Stopping after the current sentence…"
+msgstr "Se detendrá tras la frase actual…"
+
+#: src/Admin/OneClick.php
+msgid "Stopped. Everything translated so far is saved. Press «Translate my site» to continue from where it stopped."
+msgstr "Detenido. Todo lo traducido hasta ahora está guardado. Pulsa «Traducir mi sitio» para seguir desde donde se detuvo."
+
+#: src/Admin/OneClick.php
+msgid "Use another e-mail"
+msgstr "Usar otro correo"
+
+#: src/Admin/BrowserEngine.php
+msgid "Paused. Press «Resume» to go on from here."
+msgstr "En pausa. Pulsa «Reanudar» para seguir desde aquí."
+
+#: src/Admin/BrowserEngine.php
+msgid "Chrome and Edge on a computer"
+msgstr "Chrome y Edge en un ordenador"
+
+#: src/Admin/BrowserEngine.php
+msgid "translate on the device itself, one sentence at a time"
+msgstr "traducen en el propio dispositivo, frase a frase"
+
+#: src/Admin/BrowserEngine.php
+msgid "no account, no key"
+msgstr "sin cuenta ni clave"
+
+#: src/Admin/BrowserEngine.php
+msgid "Private"
+msgstr "Privado"
+
+#: src/Admin/BrowserEngine.php
+msgid "the text never leaves this computer"
+msgstr "el texto nunca sale de este ordenador"
+
+#: src/Admin/BrowserEngine.php
+msgid "The quickest way"
+msgstr "La forma más rápida"
+
+#: src/Admin/BrowserEngine.php
+msgid "to have your site translated today"
+msgstr "de tener tu sitio traducido hoy"
+
+#: src/Admin/BrowserEngine.php
+msgid "Quality:"
+msgstr "Calidad:"
+
+#: src/Admin/BrowserEngine.php
+msgid "below DeepL and the AI models"
+msgstr "por debajo de DeepL y de los modelos de IA"
+
+#: src/Admin/BrowserEngine.php
+msgid "Better quality later?"
+msgstr "¿Más calidad más adelante?"
+
+#: src/Admin/AutoPage.php
+msgid "Stop every translation running now (this tab, other tabs, Labs in the background)? What was translated stays."
+msgstr "¿Detener todas las traducciones en curso (esta pestaña, otras pestañas, Labs en segundo plano)? Lo traducido se conserva."
+
+#: src/Admin/AutoPage.php
+msgid "Click again to stop everything"
+msgstr "Haz clic otra vez para detenerlo todo"
+
+#: src/Admin/Admin.php
+msgid "Stopped. What was translated is saved: press the button again to go on."
+msgstr "Detenido. Lo traducido está guardado: pulsa el botón de nuevo para continuar."
+
+#: src/Admin/Admin.php
+msgid "Stopped. What was translated is saved."
+msgstr "Detenido. Lo traducido está guardado."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "A translation is already running in another tab (%s). Stop it with «Stop» next to the hourglass, or wait for it to end: a second one would translate the same sentences twice."
+msgstr "Ya hay una traducción en curso en otra pestaña (%s). Detenla con «Detener» junto al reloj de arena o espera a que termine: una segunda traduciría las mismas frases dos veces."
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Translation quality: %1$s (%2$d/4)"
+msgstr "Calidad de la traducción: %1$s (%2$d/4)"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Quality: %s"
+msgstr "Calidad: %s"
+
+#: src/Admin/Admin.php
+msgid "On: each page, post and product gets in every language the address made from its translated title, for example /it/chi-siamo/ instead of /it/about-us/. Visitors and search engines that open the original address are sent to the new one (301). An address you typed in the editor is never changed, and once made an address stays the same even if you edit the translation later. Off: every language uses your own address again, also for the addresses already made (they are kept, and come back if you switch this on again); visitors who open one of them are sent to the original address with a 301. An address you typed in the editor stays in use."
+msgstr "Activado: cada página, entrada y producto recibe en cada idioma la dirección creada a partir de su título traducido, por ejemplo /it/chi-siamo/ en lugar de /it/about-us/. Los visitantes y buscadores que abren la dirección original se envían a la nueva (301). Una dirección que escribiste en el editor nunca se cambia, y una dirección ya creada sigue igual aunque edites la traducción después. Desactivado: cada idioma vuelve a usar tu propia dirección, también para las ya creadas (se conservan y vuelven si lo activas de nuevo); quien abra una de ellas se envía a la dirección original con un 301. Una dirección que escribiste en el editor sigue en uso."
+
+#: src/Admin/Admin.php
+msgid "Dropdown button"
+msgstr "Botón del desplegable"
+
+#: src/Admin/Admin.php
+msgid "Shows the current language"
+msgstr "Muestra el idioma actual"
+
+#: src/Admin/Admin.php
+msgid "Shows the word «Language»"
+msgstr "Muestra la palabra «Language»"
+
+#: src/Admin/Admin.php
+msgid "Your own word for the button"
+msgstr "Tu propia palabra para el botón"
+
+#: src/Admin/Admin.php
+msgid "With «Language» you can write your own word in the box: it stays the same in every language."
+msgstr "Con «Language» puedes escribir tu propia palabra en la casilla: se mantiene igual en todos los idiomas."
+
+#: src/Admin/Admin.php
+msgid "Dropdown list"
+msgstr "Lista del desplegable"
+
+#: src/Admin/Admin.php
+msgid "One column, as wide as the button"
+msgstr "Una columna, del ancho del botón"
+
+#: src/Admin/Admin.php
+#, php-format
+msgid "Panel with %d columns"
+msgstr "Panel de %d columnas"
+
+#: src/Admin/Admin.php
+msgid "A panel shows every language side by side, with the current one highlighted: handy when the languages are many. On phones it uses two columns."
+msgstr "Un panel muestra todos los idiomas uno junto a otro, con el actual resaltado: útil cuando hay muchos idiomas. En móviles usa dos columnas."
+
+#: src/Frontend/VisualEditor.php
+#, php-format
+msgid "Not saved: put back %s around the words they belong to (a link, bold text)."
+msgstr "No guardado: vuelve a poner %s alrededor de las palabras a las que pertenecen (un enlace, texto en negrita)."
+
+#: src/Admin/AutoPage.php
+msgid "Free setup on request, for small sites: we configure TranslateRocket for you and start the translation. Larger sites need more time and resources, so we look at each case and tell you what we can do."
+msgstr "Configuración gratuita bajo petición, para sitios pequeños: configuramos TranslateRocket por ti e iniciamos la traducción. Los sitios más grandes necesitan más tiempo y recursos, así que estudiamos cada caso y te decimos qué podemos hacer."
+
+#: src/Admin/Ticket.php
+msgid "Hello, I would like a free setup of TranslateRocket on my site.\n\nLanguages I want:\nWhat my site is about:\nRoughly how many pages:"
+msgstr "Hola, me gustaría una configuración gratuita de TranslateRocket en mi sitio.\n\nIdiomas que quiero:\nDe qué trata mi sitio:\nNúmero aproximado de páginas:"
+
+#: src/Admin/PremiumNote.php
+msgid "New: TranslateRocket Premium — double-checked translation"
+msgstr "Nuevo: TranslateRocket Premium — traducción con doble comprobación"
+
+#: src/Admin/PremiumNote.php
+msgid "Two or three engines translate every sentence, automatic checks compare numbers, prices, links and names, an AI judge settles only the sentences in doubt, and you have the last word. It also translates a page by itself when you publish it, with the double check. It is a separate plugin that works with your own keys."
+msgstr "Dos o tres motores traducen cada frase, las comprobaciones automáticas comparan números, precios, enlaces y nombres, un juez de IA decide solo las frases dudosas y tú tienes la última palabra. También traduce una página por sí solo cuando la publicas, con la doble comprobación. Es un plugin aparte que funciona con tus propias claves."
+
+#: src/Admin/PremiumNote.php
+msgid "Nothing is taken away from this plugin: it stays free, with everything it has today."
+msgstr "A este plugin no se le quita nada: sigue siendo gratuito, con todo lo que tiene hoy."
+
+#: src/Admin/PremiumNote.php
+msgid "See Premium"
+msgstr "Ver Premium"
+
+#: src/Admin/Growth.php
+#, php-format
+msgid "TranslateRocket has translated %s strings on this site, for free. Reviews are what helps other people find it. Would you leave one?"
+msgstr "TranslateRocket ha traducido %s cadenas en este sitio, gratis. Las reseñas son lo que ayuda a otras personas a encontrarlo. ¿Dejarías una?"
+
+#: src/Admin/Overview.php
+msgid "Or ask for a free setup (for small sites)"
+msgstr "O pide una configuración gratuita (para sitios pequeños)"
+
+#: src/Admin/LabsPromo.php
+msgid "free: translate with no API key, from any browser."
+msgstr "gratis: traduce sin clave API, desde cualquier navegador."
+
+#: src/Admin/LabsPromo.php
+msgid "The free add-on with translation engines that need no key."
+msgstr "El complemento gratuito con motores de traducción que no necesitan clave."
+
+#: src/Admin/LabsPromo.php
+msgid "A free add-on for TranslateRocket with translation engines that need no API key, from any browser — phones included."
+msgstr "Un complemento gratuito para TranslateRocket con motores de traducción que no necesitan clave API, desde cualquier navegador — móviles incluidos."
+
+#: src/Admin/LabsPromo.php
+msgid "What is included, what Labs adds, and what is in Premium"
+msgstr "Qué está incluido, qué añade Labs y qué hay en Premium"
+
+#: src/Admin/LabsPromo.php
+msgid "Every sentence translated by two or three engines, checked, and settled by an AI judge where they disagree"
+msgstr "Cada frase traducida por dos o tres motores, comprobada y decidida por un juez de IA donde no coinciden"
+
+#: src/Admin/LabsPromo.php
+msgid "A confidence score on every sentence, and the doubtful ones in a list to review"
+msgstr "Una puntuación de confianza en cada frase y las dudosas en una lista para revisar"
+
+#: src/Admin/LabsPromo.php
+msgid "Every page translated by itself when you publish it, with the double check"
+msgstr "Cada página traducida sola al publicarla, con la doble comprobación"
+
+#: src/Admin/LabsPromo.php
+msgid "The whole site kept translated by itself, and a weekly report"
+msgstr "Todo el sitio se mantiene traducido solo, y un informe semanal"
+
+#: src/Admin/LabsPromo.php
+msgid "Want your site translated and checked by itself? That is Premium."
+msgstr "¿Quieres que tu sitio se traduzca y se compruebe solo? Eso es Premium."
+
+#: src/Admin/LabsPromo.php
+msgid "New functions are released in TranslateRocket Premium, a separate plugin that works with your own keys: two or three engines on every sentence, automatic checks, an AI judge for the sentences in doubt, a page translated the moment you publish it, and the whole site kept translated."
+msgstr "Las funciones nuevas se publican en TranslateRocket Premium, un plugin aparte que funciona con tus propias claves: dos o tres motores en cada frase, comprobaciones automáticas, un juez de IA para las frases dudosas, una página traducida en cuanto la publicas y todo el sitio siempre traducido."
+
+#: src/Admin/LabsPromo.php
+msgid "Labs is experimental. Our work on it now goes to its engines without a key, which use unofficial services of other companies and may stop working; its other functions are no longer developed."
+msgstr "Labs es experimental. Ahora nuestro trabajo en él se dedica a sus motores sin clave, que usan servicios no oficiales de otras empresas y pueden dejar de funcionar; sus demás funciones ya no se desarrollan."
+
+#: src/Admin/AutoPage.php
+msgid "comes with TranslateRocket Premium: the whole site in the background and every new page as you publish it, with the double check."
+msgstr "viene con TranslateRocket Premium: todo el sitio en segundo plano y cada página nueva al publicarla, con la doble comprobación."
+
+#: src/Admin/LabsPromo.php
+msgid "Translation from any browser and phones: your server does the work"
+msgstr "Traducción desde cualquier navegador y desde el móvil: el trabajo lo hace tu servidor"
+
+#: src/Admin/LabsPromo.php
+msgid "✓ + Labs: Premium works together with Labs. The engines without a key are unofficial services, so they stay in the free Labs: install both and you have everything."
+msgstr "✓ + Labs: Premium funciona junto con Labs. Los motores sin clave son servicios no oficiales, así que se quedan en el Labs gratuito: instala los dos y lo tienes todo."
+
+#: src/Admin/LabsPromo.php
+msgid "Goes on in the background on your server, with no browser tab open"
+msgstr "Sigue en segundo plano en tu servidor, sin ninguna pestaña del navegador abierta"
+
+#: src/Admin/LabsPromo.php
+msgid "More engines with no key, called by your server (Microsoft Edge Translator, Yandex and others)"
+msgstr "Más motores sin clave, llamados por tu servidor (Microsoft Edge Translator, Yandex y otros)"
+
+#: src/Admin/LabsPromo.php
+msgid "The whole site kept translated by itself, with the double check"
+msgstr "Todo el sitio se mantiene traducido solo, con la doble comprobación"
+
+#: src/Admin/LabsPromo.php
+msgid "✓ + Labs: Premium works together with Labs. The engines without a key are unofficial services, so they stay in the free Labs: install both to use them. Their translations do not go through the double check."
+msgstr "✓ + Labs: Premium funciona junto con Labs. Los motores sin clave son servicios no oficiales, así que se quedan en el Labs gratuito: instala los dos para usarlos. Sus traducciones no pasan por la doble comprobación."
+
+#: src/Admin/AutoPage.php
+msgid "Labs, the free add-on, can also translate the whole site in the background, without the double check; its functions other than the engines with no key are no longer developed."
+msgstr "Labs, el complemento gratuito, también puede traducir todo el sitio en segundo plano, sin la doble comprobación; sus funciones aparte de los motores sin clave ya no se desarrollan."
+
+msgid "MyMemory's free daily limit is reached. The rest is translated when you press the button again tomorrow — or now, in Chrome or Edge on a computer, or with a free AI key."
+msgstr "Se ha alcanzado el límite diario gratuito de MyMemory. El resto se traducirá cuando vuelvas a pulsar el botón mañana — o ahora mismo, en Chrome o Edge en un ordenador, o con una clave de IA gratuita."
+
+msgid "No language could be translated yet: the free daily limit was already reached."
+msgstr "Todavía no se ha podido traducir ningún idioma: el límite diario gratuito ya se había alcanzado."
+
+#, php-format
+msgid "Online now: %1$s. %2$s languages wait for the next run and stay hidden from visitors until then."
+msgstr "En línea ahora: %1$s. %2$s idiomas esperan la próxima ronda y hasta entonces siguen ocultos para los visitantes."
+
+msgid "The AI took too long to answer a large request: the translation goes on by itself with smaller requests. Keep this page open."
+msgstr "La IA tardó demasiado en responder a una petición grande: la traducción sigue sola con peticiones más pequeñas. Mantén esta página abierta."
+
+#, php-format
+msgid "The engine asked for a short pause (its limit of requests per minute): the translation goes on by itself in %d seconds. Keep this page open."
+msgstr "El motor pidió una breve pausa (su límite de peticiones por minuto): la traducción sigue sola dentro de %d segundos. Mantén esta página abierta."
+
+msgid "Saving the translations…"
+msgstr "Guardando las traducciones…"
+
+#, php-format
+msgid "Done: translated into %1$s. Only you can see it for now, with Preview: %2$s still runs the languages of your public site. Deactivate %2$s and one button puts these translations online."
+msgstr "Hecho: traducido al %1$s. Por ahora solo tú puedes verlo, con Vista previa: %2$s sigue gestionando los idiomas de tu sitio público. Desactiva %2$s y un solo botón pone estas traducciones en línea."
+
+#, php-format
+msgid "%s has no language set up, so TranslateRocket has taken over the translated pages — visible only to administrators for now."
+msgstr "%s no tiene ningún idioma configurado, así que TranslateRocket se ha hecho cargo de las páginas traducidas — por ahora visibles solo para los administradores."
+
+#, php-format
+msgid "%s already runs the languages of this site."
+msgstr "%s ya gestiona los idiomas de este sitio."
+
+#, php-format
+msgid "While it is active, TranslateRocket works side by side: it translates, but only you see the result, with Preview. Your visitors keep seeing %s."
+msgstr "Mientras esté activo, TranslateRocket trabaja a su lado: traduce, pero solo tú ves el resultado, con Vista previa. Tus visitantes siguen viendo %s."
+
+#, php-format
+msgid "Its languages now: %s."
+msgstr "Sus idiomas ahora: %s."
+
+#, php-format
+msgid "Two ways: import its translations into TranslateRocket, or deactivate %s and let TranslateRocket put your languages online."
+msgstr "Dos caminos: importar sus traducciones a TranslateRocket, o desactivar %s y dejar que TranslateRocket ponga tus idiomas en línea."
+
+msgid "Shows you a preview"
+msgstr "Te muestra una vista previa"
+
+#, php-format
+msgid "%s keeps your public site"
+msgstr "%s sigue en tu sitio público"
+
+#, php-format
+msgid "A big site: about %s pages."
+msgstr "Un sitio grande: unas %s páginas."
+
+#, php-format
+msgid "About %1$s sentences are still to translate. The translator in this browser does one sentence at a time and works only while this tab is open: roughly %2$s hours."
+msgstr "Quedan unas %1$s frases por traducir. El traductor de este navegador traduce una frase cada vez y solo funciona mientras esta pestaña esté abierta: unas %2$s horas."
+
+msgid "The translator in this browser does one sentence at a time and works only while this tab is open: for a site this size, many hours, often days."
+msgstr "El traductor de este navegador traduce una frase cada vez y solo funciona mientras esta pestaña esté abierta: para un sitio de este tamaño, muchas horas, a menudo días."
+
+msgid "Much faster: a free AI key translates many sentences at once."
+msgstr "Mucho más rápido: una clave de IA gratuita traduce muchas frases a la vez."
+
+msgid "Each language goes online as soon as it is finished; until then your visitors see the site as it is now."
+msgstr "Cada idioma se publica en cuanto está terminado; hasta entonces tus visitantes ven el sitio como está ahora."
+
+msgid "Your pages were read less than a day ago: going straight to translating."
+msgstr "Tus páginas se leyeron hace menos de un día: se pasa directamente a traducir."
+
+#, php-format
+msgid "about %s minutes left at this pace"
+msgstr "quedan unos %s minutos a este ritmo"
+
+#, php-format
+msgid "about %s hours left at this pace, with this tab open"
+msgstr "quedan unas %s horas a este ritmo, con esta pestaña abierta"
+
+#, php-format
+msgid "about %s minutes to read the other pages"
+msgstr "unos %s minutos para leer las demás páginas"
+
+#, php-format
+msgid "about %s hours to read the other pages, then the translation starts"
+msgstr "unas %s horas para leer las demás páginas; después empieza la traducción"
+
+#, php-format
+msgid "%s is translated: see it with Preview."
+msgstr "%s está traducido: míralo con Vista previa."
+
+#, php-format
+msgid "%s is online: your visitors can see it now."
+msgstr "%s está publicado: tus visitantes ya lo ven."
+
+#, php-format
+msgid "Your site has about %s pages, so the free way without a key takes a long time — many hours, with the tab open. A free AI key in «More options» goes much faster."
+msgstr "Tu sitio tiene unas %s páginas, así que la vía gratuita sin clave tarda mucho: muchas horas, con la pestaña abierta. Una clave de IA gratuita en «Más opciones» es mucho más rápida."
+
+#, php-format
+msgid "Preview: %s is not online yet. Only you see this page in this language; visitors still get your site as before."
+msgstr "Vista previa: %s aún no está publicado. Solo tú ves esta página en este idioma; los visitantes siguen viendo tu sitio como antes."
+
+msgid "For companies and agencies: a history of every change with the way back, external collaborators without an account, a temporary support access with a log, a domain for each language, and OVHcloud AI, hosted in Europe, with no key."
+msgstr "Para empresas y agencias: un historial de cada cambio con vuelta atrás, colaboradores externos sin cuenta, un acceso temporal de soporte con registro, un dominio para cada idioma y OVHcloud AI, alojada en Europa, sin clave."
+
+msgid "Working with a translator or an agency? With Premium you send them a secret link: no account, only the pages you choose, and nothing goes online before you approve it."
+msgstr "¿Trabajas con un traductor o una agencia? Con Premium les envías un enlace secreto: sin cuenta, solo las páginas que elijas, y nada se publica antes de que lo apruebes."
+
+msgid "With Premium each language can have its own domain: mysite.de instead of mysite.com/de/."
+msgstr "Con Premium cada idioma puede tener su propio dominio: misitio.de en lugar de misitio.com/de/."
+
+msgid "With Premium you can give support a temporary access that opens only the translation tools and keeps a log of every visit: no password to share."
+msgstr "Con Premium puedes dar al soporte un acceso temporal que solo abre las herramientas de traducción y guarda un registro de cada visita: sin compartir contraseñas."
+
+msgid "Address not translated yet"
+msgstr "Dirección aún no traducida"
+
+msgid "It works in the background with WP-Cron: it starts about a minute after you switch this on and save, makes the addresses a few seconds at a time until every page is done, then looks again every hour for pages translated since. A page gets its address once its title is translated; a title that stays the same in a language (a name) keeps the original address. WP-Cron runs when someone opens the site. The Translations list shows each page's address."
+msgstr "Funciona en segundo plano con WP-Cron: empieza alrededor de un minuto después de activar esta opción y guardar, crea las direcciones unos segundos cada vez hasta terminar todas las páginas y luego vuelve a mirar cada hora las páginas traducidas desde entonces. Una página recibe su dirección cuando su título está traducido; un título que queda igual en un idioma (un nombre) conserva la dirección original. WP-Cron se ejecuta cuando alguien abre el sitio. La lista Traducciones muestra la dirección de cada página."
+
+msgid "WP-Cron is switched off on this site (DISABLE_WP_CRON): the addresses are made only when your server runs wp-cron.php."
+msgstr "WP-Cron está desactivado en este sitio (DISABLE_WP_CRON): las direcciones solo se crean cuando tu servidor ejecuta wp-cron.php."
+
+msgid "The last pass is more than two hours late: WP-Cron does not seem to run on this site."
+msgstr "La última pasada lleva más de dos horas de retraso: parece que WP-Cron no se ejecuta en este sitio."
+
+msgid "Stop the translation running now"
+msgstr "Detener la traducción en curso"
+
+msgid "Details"
+msgstr "Detalles"
+
+#, php-format
+msgid "Your site is now in %s, but not all of it yet."
+msgstr "Tu sitio ya está en %s, pero todavía no entero."
+
+msgid "To finish today, for free: an AI key translates the rest in a few minutes."
+msgstr "Para terminar hoy, gratis: una clave de IA traduce el resto en pocos minutos."
+
+msgid "TranslateRocket reads your pages the way a visitor opens them. A security plugin, a firewall of your hosting or a maintenance mode can stop it. Open your home page in a new tab to check that it shows, then press «Translate my site» again. If it still finds nothing, write to us with «Help» and we will look at it."
+msgstr "TranslateRocket lee tus páginas como las abre un visitante. Un plugin de seguridad, un cortafuegos de tu hosting o un modo de mantenimiento pueden impedirlo. Abre tu página de inicio en una pestaña nueva para comprobar que se ve y vuelve a pulsar «Traducir mi sitio». Si sigue sin encontrar nada, escríbenos desde «Ayuda» y lo revisamos."

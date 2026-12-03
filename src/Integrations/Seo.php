@@ -34,6 +34,9 @@ class Seo {
 	public function boot(): void {
 		// SEOPress hands over the whole <link> / <meta> tag.
 		add_filter( 'seopress_titles_canonical', array( $this, 'seopress_canonical' ), 20 );
+		// Google Site Kit compares the site's home URL with the one it registered: on a page in another language
+		// home_url() carries the language and Site Kit says «URL changed» (16/10/2026, competitors' code).
+		add_filter( 'googlesitekit_canonical_home_url', static function () { return (string) get_option( 'home' ); }, 20 );
 		add_filter( 'seopress_social_og_url', array( $this, 'seopress_og_url' ), 20 );
 		add_filter( 'seopress_sitemaps_xml_index', array( $this, 'seopress_index' ), 20 );
 		// All in One SEO: '' means «compute it yourself».
@@ -41,6 +44,47 @@ class Seo {
 		add_filter( 'aioseo_facebook_tags', array( $this, 'aioseo_facebook' ), 20 );
 		add_filter( 'aioseo_og_locale', array( $this, 'locale' ), 20 );
 		add_filter( 'aioseo_sitemap_indexes', array( $this, 'aioseo_index' ), 20 );
+		// Yoast on a production site reads each page's address from its own table (indexables), saved in the default
+		// language: canonical, og:url and schema of /nl/ons-verhaal/ said /our-story/ (ticket 27, 31/10/2026, Yoast 28.6).
+		// On a local or staging site Yoast builds no indexables and asks WordPress every time, so our benches never saw it.
+		// Its own switch for «ask WordPress every time» puts it back on our translated links, only on translated pages.
+		add_filter( 'wpseo_dynamic_permalinks_enabled', array( $this, 'yoast_live_permalinks' ), 20 );
+		// The other way round: the first visit to a page arriving on /nl/ made Yoast save /nl/… as THE address, and the
+		// English page then declared the Dutch one as its canonical. On a translated page Yoast builds what it needs for
+		// that request and saves nothing; the next visit in the site's language saves the right address.
+		add_filter( 'wpseo_should_save_indexable', array( $this, 'yoast_save_only_in_site_language' ), 20 );
+	}
+
+	/**
+	 * A page shown in a language other than the site's, on the front end.
+	 */
+	private function translated_front_page(): bool {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return false;
+		}
+		$router = Plugin::instance()->router();
+		$lang   = $router->current_language();
+		return '' !== $lang && ! $router->is_default( $lang ) && ! \TranslateRocket\Coexistence::on();
+	}
+
+	/**
+	 * Yoast: build addresses live (get_permalink, get_term_link, home_url) on a page in another language.
+	 *
+	 * @param mixed $on Yoast's own setting.
+	 * @return mixed
+	 */
+	public function yoast_live_permalinks( $on ) {
+		return ( ! $on && $this->translated_front_page() ) ? true : $on;
+	}
+
+	/**
+	 * Yoast: no indexable saved while a page is shown in another language (its addresses would be that language's).
+	 *
+	 * @param mixed $save Whether Yoast means to save.
+	 * @return mixed
+	 */
+	public function yoast_save_only_in_site_language( $save ) {
+		return ( $save && $this->translated_front_page() ) ? false : $save;
 	}
 
 	/**
@@ -150,10 +194,13 @@ class Seo {
 		if ( ! is_array( $indexes ) || Preview::hidden() || empty( \TranslateRocket\Settings::get()['target_languages'] ) ) {
 			return $indexes;
 		}
-		$indexes[] = array(
-			'loc'     => home_url( '/translaterocket-sitemap.xml' ),
-			'lastmod' => gmdate( 'c' ),
-		);
+		// Our numbered files when ours is an index itself: no index inside an index (1.8.30).
+		foreach ( \TranslateRocket\Frontend\Sitemap::file_urls() as $loc ) {
+			$indexes[] = array(
+				'loc'     => $loc,
+				'lastmod' => gmdate( 'c' ),
+			);
+		}
 		return $indexes;
 	}
 
@@ -164,10 +211,13 @@ class Seo {
 	 * @return mixed
 	 */
 	public function seopress_index( $xml ) {
-		if ( ! is_string( $xml ) || Preview::hidden() || empty( \TranslateRocket\Settings::get()['target_languages'] ) || false !== strpos( $xml, 'translaterocket-sitemap.xml' ) ) {
+		if ( ! is_string( $xml ) || Preview::hidden() || empty( \TranslateRocket\Settings::get()['target_languages'] ) || false !== strpos( $xml, 'translaterocket-sitemap' ) ) {
 			return $xml;
 		}
-		$entry = "\n<sitemap>\n<loc>" . esc_url( home_url( '/translaterocket-sitemap.xml' ) ) . "</loc>\n<lastmod>" . esc_html( gmdate( 'c' ) ) . "</lastmod>\n</sitemap>";
+		$entry = '';
+		foreach ( \TranslateRocket\Frontend\Sitemap::file_urls() as $loc ) {
+			$entry .= "\n<sitemap>\n<loc>" . esc_url( $loc ) . "</loc>\n<lastmod>" . esc_html( gmdate( 'c' ) ) . "</lastmod>\n</sitemap>";
+		}
 		$out   = str_replace( '</sitemapindex>', $entry . "\n</sitemapindex>", $xml );
 		return $out;
 	}

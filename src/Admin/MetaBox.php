@@ -150,9 +150,9 @@ class MetaBox {
 		foreach ( $targets as $code ) {
 			$langs[]            = array(
 				'code'  => $code,
-				'label' => trim( Languages::flag( $code ) . ' ' . Languages::label( $code ) ),
+				'label' => Languages::label( $code ), // no emoji flag: on Windows it reads «GB»
 			);
-			$edit_urls[ $code ] = add_query_arg( 'trr-edit', '1', $base . '/' . $code . $path );
+			$edit_urls[ $code ] = add_query_arg( 'trr-edit', '1', $base . '/' . $code . $path ); // main domain: the administrator is logged in there
 		}
 
 		echo '<div id="trrocket-panel" data-post="' . (int) $post->ID . '"'
@@ -181,15 +181,27 @@ class MetaBox {
 		}
 
 		$action = isset( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : 'load';
+		// 14/10/2026 (security check): a draft has no address of its own yet — its permalink is «?p=ID», whose path
+		// is «/», the home page — so a Contributor's draft reached the home page's translations (and the menu's and
+		// footer's, shared with it). The panel works on published content only.
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			wp_send_json_error( array( 'error' => __( 'Publish it first: its translations are tied to its address, which a draft does not have yet.', 'translate-rocket' ) ) );
+		}
+		// Removing a page's translations and spending the AI credit or the Google allowance are the site owner's.
+		if ( in_array( $action, array( 'reset', 'ai', 'gt', 'gt_all' ), true ) && ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'error' => __( 'Only an administrator can do this.', 'translate-rocket' ) ) );
+		}
 		$hash   = Strings::url_hash( $this->post_clean_path( get_post( $post_id ) ) );
 		$msg    = '';
+		$more   = false;
 
 		switch ( $action ) {
 			case 'save':
 				$items = json_decode( isset( $_POST['items'] ) ? (string) wp_unslash( $_POST['items'] ) : '[]', true ); // phpcs:ignore WordPress.Security
 				if ( is_array( $items ) ) {
+					$mine = $this->page_ids( $hash, $lang ); // security audit 7/10/2026: only this page's strings
 					foreach ( $items as $item ) {
-						if ( isset( $item['id'] ) ) {
+						if ( isset( $item['id'] ) && isset( $mine[ (int) $item['id'] ] ) ) {
 							// Manual editor: save exactly what the user typed —
 							// clearing a field intentionally empties that translation.
 							$text = isset( $item['text'] ) ? sanitize_text_field( (string) $item['text'] ) : '';
@@ -198,7 +210,7 @@ class MetaBox {
 					}
 				}
 				if ( isset( $_POST['slug'] ) ) {
-					Slugs::set( $post_id, $lang, sanitize_text_field( wp_unslash( $_POST['slug'] ) ) );
+					Slugs::set_by_hand( $post_id, $lang, sanitize_text_field( wp_unslash( $_POST['slug'] ) ) );
 				}
 				$msg = 'saved';
 				break;
@@ -206,7 +218,13 @@ class MetaBox {
 			case 'import':
 				$raw = isset( $_POST['text'] ) ? (string) wp_unslash( $_POST['text'] ) : ''; // phpcs:ignore WordPress.Security
 				if ( '' !== trim( $raw ) ) {
-					$ids = array_map( 'intval', explode( ',', sanitize_text_field( wp_unslash( $_POST['cp_ids'] ?? '' ) ) ) );
+					$ids  = array_map( 'intval', explode( ',', sanitize_text_field( wp_unslash( $_POST['cp_ids'] ?? '' ) ) ) );
+					$mine = $this->page_ids( $hash, $lang );
+					foreach ( $ids as $k => $id ) {
+						if ( ! isset( $mine[ $id ] ) ) {
+							$ids[ $k ] = 0;
+						}
+					}
 					$this->import_paste( $ids, $raw, $lang );
 					$msg = 'imported';
 				} else {
@@ -215,8 +233,14 @@ class MetaBox {
 				break;
 
 			case 'ai':
-				$result = Translator::translate_missing( $lang, $hash );
+				// 15/10/2026 (time probe, after the 504 ticket): a big page with a slow engine took minutes in one
+				// request. Short steps (20 s: in the block editor they queue behind its own requests): the panel asks again while «more» is true.
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				}
+				$result = Translator::translate_missing( $lang, $hash, 0, false, '', microtime( true ) + 20 );
 				$msg    = $result['ok'] ? ( 'ai:' . (int) $result['count'] ) : ( 'err:' . $result['error'] );
+				$more   = ! empty( $result['more'] );
 				break;
 
 			case 'gt':
@@ -236,8 +260,12 @@ class MetaBox {
 				if ( ! \TranslateRocket\GoogleFree::auto_enabled() ) {
 					wp_send_json_error( array( 'error' => 'disabled' ) );
 				}
-				$result = Translator::google_missing( $lang, $hash );
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				}
+				$result = Translator::google_missing( $lang, $hash, microtime( true ) + 20 );
 				$msg    = $result['ok'] ? ( 'gt:' . (int) $result['count'] ) : ( 'err:' . $result['error'] );
+				$more   = ! empty( $result['more'] );
 				break;
 
 			case 'reset':
@@ -247,7 +275,7 @@ class MetaBox {
 		}
 
 		\TranslateRocket\Cache::flush();
-		wp_send_json_success( array_merge( array( 'msg' => $msg ), $this->payload( $hash, $lang, $post_id ) ) );
+		wp_send_json_success( array_merge( array( 'msg' => $msg, 'more' => $more ), $this->payload( $hash, $lang, $post_id ) ) );
 	}
 
 	/**
@@ -257,6 +285,10 @@ class MetaBox {
 	 */
 	private function payload( string $hash, string $lang, int $post_id = 0 ): array {
 		$rows    = Strings::for_page_language( $hash, $lang );
+		$altrui  = $this->not_theirs( array_map( static function ( $r ) { return (int) $r->string_id; }, $rows ) );
+		if ( $altrui ) {
+			$rows = array_values( array_filter( $rows, static function ( $r ) use ( $altrui ) { return ! isset( $altrui[ (int) $r->string_id ] ); } ) );
+		}
 		$strings = array();
 		$done    = 0;
 		foreach ( $rows as $row ) {
@@ -311,25 +343,64 @@ class MetaBox {
 	 * @param string $lang Target language.
 	 */
 	private function import_paste( array $ids, string $raw, string $lang ): void {
-		$lines = preg_split( '/\r\n|\r|\n/', $raw );
-		$pos   = 0;
-		foreach ( $lines as $line ) {
-			$line = trim( $line );
-			if ( '' === $line ) {
+		// 8/10/2026: the same pairing as the strings page (Admin::paste_pairs) — a line without a
+		// number continues the line before it; a translation that cannot belong to its original is skipped.
+		$pairs = Admin::paste_pairs( $raw, count( $ids ) );
+		if ( null === $pairs ) {
+			return;
+		}
+		$originals = Strings::originals_by_id( array_values( array_filter( $ids ) ) );
+		foreach ( $pairs as $idx => $text ) {
+			if ( ! isset( $ids[ $idx ] ) || $ids[ $idx ] <= 0 ) {
 				continue;
 			}
-			if ( preg_match( '/^(\d+)[\.\)]\s*(.*)$/u', $line, $m ) ) {
-				$idx  = (int) $m[1] - 1;
-				$text = trim( $m[2] );
-			} else {
-				$idx  = $pos;
-				$text = $line;
+			$orig = (string) ( $originals[ $ids[ $idx ] ] ?? '' );
+			if ( '' === $orig || ! Admin::paste_plausible( $orig, $text ) ) {
+				continue;
 			}
-			++$pos;
-			if ( '' !== $text && isset( $ids[ $idx ] ) && $ids[ $idx ] > 0 ) {
-				Strings::save_translation( $ids[ $idx ], $lang, sanitize_text_field( $text ), 2 );
+			Strings::save_translation( $ids[ $idx ], $lang, sanitize_text_field( $text ), 2 );
+		}
+	}
+
+	/**
+	 * Ids of the strings of a page (for a language), as a set.
+	 *
+	 * @return array<int,bool>
+	 */
+	private function page_ids( string $hash, string $lang ): array {
+		$set = array();
+		// The query names the column string_id (14/10/2026: ->id was always empty, so «Save» and «Import» of the
+		// panel saved nothing, for anybody).
+		foreach ( Strings::for_page_language( $hash, $lang ) as $row ) {
+			$set[ (int) $row->string_id ] = true;
+		}
+		return array_diff_key( $set, $this->not_theirs( array_keys( $set ) ) );
+	}
+
+	/**
+	 * The sentences of this page that are not the page's own, for a user who is not an administrator
+	 * (14/10/2026, security research): the header, the menu, the footer and every widget are on all the
+	 * pages, so an Author changing them from their own post changed the whole site — and a sidebar drawn
+	 * for an administrator could carry titles of private posts. Those sentences stay the site owner's.
+	 *
+	 * @param int[] $ids Sentences on the page.
+	 * @return array<int,true> Ids to leave out (none for an administrator).
+	 */
+	private function not_theirs( array $ids ): array {
+		if ( current_user_can( 'manage_options' ) || empty( $ids ) ) {
+			return array();
+		}
+		global $wpdb;
+		$occ  = \TranslateRocket\Database::occurrences_table();
+		$out  = array();
+		foreach ( array_chunk( array_map( 'intval', $ids ), 500 ) as $chunk ) {
+			$in   = implode( ',', $chunk ); // integers only
+			$rows = $wpdb->get_col( "SELECT string_id FROM {$occ} WHERE string_id IN ({$in}) GROUP BY string_id HAVING COUNT(DISTINCT url_hash) > 1" ); // phpcs:ignore WordPress.DB
+			foreach ( (array) $rows as $sid ) {
+				$out[ (int) $sid ] = true;
 			}
 		}
+		return $out;
 	}
 
 	/**

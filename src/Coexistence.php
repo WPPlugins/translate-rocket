@@ -85,7 +85,8 @@ final class Coexistence {
 	private static function known(): array {
 		return array(
 			'wpml'           => array( 'WPML', defined( 'ICL_SITEPRESS_VERSION' ) ),
-			'polylang'       => array( 'Polylang', defined( 'POLYLANG_VERSION' ) || defined( 'POLYLANG_BASENAME' ) ),
+			// d1054 (26/11/2026): Polylang installed but never set up serves no language: nothing to stand aside for.
+			'polylang'       => array( 'Polylang', ( defined( 'POLYLANG_VERSION' ) || defined( 'POLYLANG_BASENAME' ) ) && self::polylang_set_up() ),
 			'translatepress' => array( 'TranslatePress', class_exists( 'TRP_Translate_Press', false ) ),
 			'weglot'         => array( 'Weglot', defined( 'WEGLOT_VERSION' ) ),
 			'gtranslate'     => array( 'GTranslate', defined( 'GTRANSLATE_VERSION' ) || class_exists( 'GTranslate', false ) ),
@@ -97,6 +98,14 @@ final class Coexistence {
 			'falang'         => array( 'Falang', defined( 'FALANG_VERSION' ) ),
 			'sublanguage'    => array( 'Sublanguage', class_exists( 'Sublanguage_core', false ) ),
 		);
+	}
+
+	/**
+	 * Has Polylang at least one language? (It records the default one with the first language added.)
+	 */
+	private static function polylang_set_up(): bool {
+		$o = get_option( 'polylang' );
+		return is_array( $o ) && ! empty( $o['default_lang'] );
 	}
 
 	/**
@@ -279,7 +288,7 @@ final class Coexistence {
 		$vedi    = Plugin::instance()->router()->url_for_language( $targets[0] );
 		$bacheca = admin_url( 'admin.php?page=translate-rocket' );
 		?>
-		<div class="trr-affiancato" id="trr-affiancato" role="status">
+		<div class="trr-affiancato notranslate" id="trr-affiancato" role="status" translate="no" data-no-translation>
 			<span class="trr-affiancato-t">
 				<?php
 				printf(
@@ -348,6 +357,55 @@ final class Coexistence {
 	public static function preview_targets(): array {
 		$targets = array_map( 'strtolower', array_map( 'strval', (array) ( Settings::get()['target_languages'] ?? array() ) ) );
 		return array_values( array_unique( array_filter( $targets ) ) );
+	}
+
+	/**
+	 * d1054 (26/11/2026): the languages the other plugin serves besides the site's own, by name ("Français, Deutsch").
+	 * Polylang and WPML only; empty when unknown.
+	 */
+	public static function other_languages(): string {
+		$out = array();
+		if ( function_exists( 'pll_languages_list' ) && function_exists( 'pll_default_language' ) ) {
+			$def   = (string) pll_default_language();
+			$slugs = (array) pll_languages_list( array( 'fields' => 'slug' ) );
+			$names = (array) pll_languages_list( array( 'fields' => 'name' ) );
+			foreach ( $slugs as $i => $slug ) {
+				if ( (string) $slug !== $def && isset( $names[ $i ] ) ) {
+					$out[] = (string) $names[ $i ];
+				}
+			}
+		} elseif ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$def = (string) apply_filters( 'wpml_default_language', null );
+			foreach ( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) as $code => $l ) {
+				if ( (string) $code !== $def && is_array( $l ) && ! empty( $l['native_name'] ) ) {
+					$out[] = (string) $l['native_name'];
+				}
+			}
+		}
+		return implode( ', ', array_slice( $out, 0, 12 ) );
+	}
+
+	/**
+	 * d1054 (26/11/2026): is this post (or term) one of the other plugin's own language copies — a Polylang or WPML
+	 * translation, not the original? The site scan skipped nothing, and read «À propos» as English text to translate.
+	 *
+	 * @param int    $id   Post or term ID.
+	 * @param string $kind 'post' or 'term'.
+	 */
+	public static function foreign_copy( int $id, string $kind = 'post' ): bool {
+		if ( function_exists( 'pll_default_language' ) ) {
+			$def  = (string) pll_default_language();
+			$lang = 'term' === $kind
+				? ( function_exists( 'pll_get_term_language' ) ? pll_get_term_language( $id ) : '' )
+				: ( function_exists( 'pll_get_post_language' ) ? pll_get_post_language( $id ) : '' );
+			return '' !== $def && is_string( $lang ) && '' !== $lang && $lang !== $def;
+		}
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) && 'post' === $kind ) {
+			$def  = (string) apply_filters( 'wpml_default_language', null );
+			$lang = apply_filters( 'wpml_element_language_code', null, array( 'element_id' => $id, 'element_type' => 'post_' . get_post_type( $id ) ) );
+			return '' !== $def && is_string( $lang ) && '' !== $lang && $lang !== $def;
+		}
+		return false;
 	}
 
 	/**
@@ -648,7 +706,7 @@ final class Coexistence {
 
 		if ( isset( $_GET['trrocket_live'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 			$offline = Plugin::instance()->router()->offline_languages();
-			echo '<div class="notice notice-success is-dismissible"><p><strong>';
+			echo '<div class="notice notice-success is-dismissible" data-trrocket="coexist-live"><p><strong>';
 			esc_html_e( 'TranslateRocket is online.', 'translate-rocket' );
 			echo '</strong> ';
 			esc_html_e( 'Visitors now see the translations, the language switcher and the translated addresses.', 'translate-rocket' );
@@ -670,7 +728,7 @@ final class Coexistence {
 
 		if ( self::undecided() ) {
 			$names = self::join_names( self::active() );
-			echo '<div class="notice notice-warning"><p><strong>';
+			echo '<div class="notice notice-warning" data-trrocket="coexist"><p><strong>';
 			printf(
 				/* translators: %s: the other translation plugin(s), e.g. "Polylang". */
 				esc_html__( '%s is active, and TranslateRocket keeps serving your translated pages as before.', 'translate-rocket' ),
@@ -687,7 +745,7 @@ final class Coexistence {
 		if ( self::on() ) {
 			$names  = self::join_names( self::active() );
 			$target = self::first_target();
-			echo '<div class="notice notice-info"><p><strong>';
+			echo '<div class="notice notice-info" data-trrocket="coexist"><p><strong>';
 			esc_html_e( 'TranslateRocket is running side by side — your site is not affected.', 'translate-rocket' );
 			echo '</strong> ';
 			printf(
@@ -716,14 +774,42 @@ final class Coexistence {
 		$pending = get_option( self::PENDING );
 		if ( ! empty( $pending ) && is_array( $pending ) ) {
 			$target = self::first_target();
-			echo '<div class="notice notice-warning"><p><strong>';
-			printf(
-				/* translators: %s: the translation plugin(s) just deactivated. */
-				esc_html__( '%s is deactivated. TranslateRocket has taken over the translated pages — visible only to administrators for now.', 'translate-rocket' ),
-				esc_html( self::join_names( $pending ) )
-			);
+			echo '<div class="notice notice-warning" data-trrocket="coexist"><p><strong>';
+			if ( ( defined( 'POLYLANG_VERSION' ) || defined( 'POLYLANG_BASENAME' ) ) && in_array( 'Polylang', $pending, true ) ) {
+				// d1054: Polylang still active but with no language (see known()): it was not deactivated.
+				printf(
+					/* translators: %s: "Polylang". */
+					esc_html__( '%s has no language set up, so TranslateRocket has taken over the translated pages — visible only to administrators for now.', 'translate-rocket' ),
+					'Polylang'
+				);
+			} else {
+				printf(
+					/* translators: %s: the translation plugin(s) just deactivated. */
+					esc_html__( '%s is deactivated. TranslateRocket has taken over the translated pages — visible only to administrators for now.', 'translate-rocket' ),
+					esc_html( self::join_names( $pending ) )
+				);
+			}
 			echo '</strong> ';
 			esc_html_e( 'Visitors still see the original language. Look at a few pages on their real addresses, then put the translations online for everyone.', 'translate-rocket' );
+			// 15/11/2026 (ticket #16): what is still untranslated is said before «Go online», not discovered on the pages.
+			$mancano = array();
+			foreach ( (array) ( Settings::get()['target_languages'] ?? array() ) as $l ) {
+				$n = (int) ( Strings::language_stats( (string) $l )['missing'] ?? 0 ); // the numbers of the Languages page
+				if ( $n > 0 ) {
+					/* translators: 1: language name, 2: how many sentences. */
+					$mancano[] = sprintf( _n( '%1$s %2$s sentence', '%1$s %2$s sentences', $n, 'translate-rocket' ), Languages::label( (string) $l ), number_format_i18n( $n ) );
+				}
+			}
+			if ( ! empty( $mancano ) ) {
+				echo '</p><p>';
+				printf(
+					/* translators: 1: e.g. "Français 245 sentences, Nederlands 734 sentences", 2: the site language. */
+					esc_html__( 'Not translated yet: %1$s. Online, visitors would read them in %2$s: translate them first.', 'translate-rocket' ),
+					esc_html( implode( ', ', $mancano ) ),
+					esc_html( Languages::label( (string) ( Settings::get()['source_language'] ?? 'en' ) ) )
+				);
+				echo ' <a href="' . esc_url( admin_url( 'admin.php?page=translate-rocket-strings' ) ) . '">' . esc_html__( 'Go to the translations', 'translate-rocket' ) . '</a>';
+			}
 			echo '</p><p><a class="button button-primary" href="' . esc_url( wp_nonce_url( add_query_arg( 'trrocket_golive', '1' ), 'trrocket_golive' ) ) . '">';
 			esc_html_e( 'Go online', 'translate-rocket' );
 			echo '</a> ';

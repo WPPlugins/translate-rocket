@@ -178,8 +178,31 @@ class InlineText {
 				}
 			}
 		}
-		if ( ! $has_text || 0 === $parts || $parts > self::MAX_PARTS || ! $has_words ) {
+		if ( ! $has_text || 0 === $parts || $parts > self::MAX_PARTS ) {
 			return false;
+		}
+		// 7/10/2026: «Price <strong>25%</strong> off tonight.» — the part has no words, but it sits
+		// BETWEEN words: that is one sentence (it used to be cut into «Price» and «off tonight.»).
+		// An icon before or after a text («<i></i> Rooms») still is not.
+		if ( ! $has_words ) {
+			$first_words = -1;
+			$last_words  = -1;
+			foreach ( $children as $i => $c ) {
+				if ( 'text' === $c[0] && preg_match( '/\p{L}/u', $c[1] ) ) {
+					$first_words = -1 === $first_words ? $i : $first_words;
+					$last_words  = $i;
+				}
+			}
+			$inside = false;
+			foreach ( $children as $i => $c ) {
+				if ( 'part' === $c[0] && $i > $first_words && $i < $last_words ) {
+					$inside = true;
+					break;
+				}
+			}
+			if ( ! $inside ) {
+				return false;
+			}
 		}
 		// «<a>Home</a> / <a>Rooms</a> / Sea view»: a breadcrumb, a tag list, a
 		// pagination — links glued by separators, not a sentence. Each link is its
@@ -250,6 +273,21 @@ class InlineText {
 	 */
 	private static function is_empty_inline( \DOMNode $node ): bool {
 		if ( in_array( strtolower( $node->nodeName ), self::VOID_INLINE, true ) ) {
+			return true;
+		}
+		// A <time>: «Posted on <time>October 4, 2026</time>» — WordPress writes the date in the language of
+		// the page, so on /it/ the sentence read «Posted on <1>4 ottobre 2026</1>», never the one collected,
+		// and stayed in English on every post (Zakra and most themes, 4/10/2026). It keeps its place and
+		// what WordPress wrote in it; only the words around it are the sentence.
+		if ( 'time' === strtolower( $node->nodeName ) ) {
+			return true;
+		}
+		// A «Read more» link WordPress writes itself (core's Latest Posts block, the_content's
+		// more-link, most themes' excerpt links): its label is localized by WordPress on every
+		// page, so on /it/ the sentence would never read like the one collected (7/10/2026, the
+		// excerpts of a Spanish site stayed in Spanish). The link keeps its place and its words.
+		if ( 'a' === strtolower( $node->nodeName ) && $node instanceof \DOMElement
+			&& preg_match( '/(^|\s)(more-link|wp-block-latest-posts__read-more|read-more|readmore|wp-block-post-excerpt__more-link)(\s|$)/i', (string) $node->getAttribute( 'class' ) ) ) {
 			return true;
 		}
 		return '' === trim( (string) $node->textContent );
@@ -429,7 +467,19 @@ class InlineText {
 		// pagina in lingua originale mentre l'elenco diceva «tradotta». Adesso si guarda
 		// quali numeri ci sono e che siano annidati bene, come fa chi la rimette in pagina.
 		return self::numeri( $source ) === self::numeri( self::normalize( $source, $translation ) )
-			&& self::ben_formata( self::normalize( $source, $translation ) );
+			&& self::ben_formata( self::normalize( $source, $translation ) )
+			&& ! self::ripetuti( self::normalize( $source, $translation ) );
+	}
+
+	/**
+	 * A number used twice («<1>a</1> <1>b</1>»): apply() wants each exactly once, so the sentence was saved as translated
+	 * and the page stayed in the original language (30/11/2026).
+	 *
+	 * @param string $text Text.
+	 */
+	private static function ripetuti( string $text ): bool {
+		preg_match_all( '#<(\d{1,3})/?>#', $text, $m );
+		return count( $m[1] ) !== count( array_unique( array_map( 'intval', $m[1] ) ) );
 	}
 
 	/**

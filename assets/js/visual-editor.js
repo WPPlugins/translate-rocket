@@ -3,11 +3,13 @@
 	'use strict';
 	var VE = window.trrocketVE;
 	if ( ! VE ) {
+		window.trrocketVeReady = true; // 1.8.24: no editor here, the page's links work
 		return;
 	}
 	// Source language: nothing to translate (the toolbar shows a "pick a language"
 	// message instead), so the editor stays inert.
 	if ( ! VE.editable ) {
+		window.trrocketVeReady = true; // 1.8.24: no editor here, the page's links work
 		return;
 	}
 
@@ -235,6 +237,12 @@
 	// barra sotto il pulsante. Una sola funzione alla volta, sostituita a ogni lavoro.
 	var suScaricamento = null;
 	function prendiTraduttore( rifai ) {
+		// 3/11/2026 (new user, Chrome, German: «The translation service count exceeded the limitation», 0 of 47):
+		// every retry made a new translator and left the old one open, until Chrome refused them all. The old one
+		// is closed before a new one is made.
+		if ( rifai && trBrowserPromessa ) {
+			trBrowserPromessa.then( function ( vecchio ) { try { if ( vecchio && vecchio.destroy ) { vecchio.destroy(); } } catch ( e ) {} }, function () {} );
+		}
 		if ( rifai ) { trBrowserPromessa = null; }
 		if ( ! trBrowserPromessa ) {
 			trBrowserPromessa = Translator.create( {
@@ -257,13 +265,69 @@
 	// chiamate falliscono, la barra di avanzamento arriva in fondo e non e'
 	// stato tradotto niente. Al primo errore il traduttore si ricrea e questa
 	// stessa frase si riprova; solo il secondo errore e' un vero rifiuto.
-	function traduciColBrowser( testo ) {
+	function traduciUnaVolta( testo ) {
 		return prendiTraduttore().then( function ( tr ) {
 			return tr.translate( testo );
-		} ).catch( function () {
+		} ).catch( function ( err ) {
+			if ( ! traduciUnaVolta.detto ) { traduciUnaVolta.detto = true; try { console.warn( 'TranslateRocket: the browser translator refused a sentence:', err && ( err.name + ': ' + err.message ) ); } catch ( e ) {} }
 			return prendiTraduttore( true ).then( function ( tr2 ) {
 				return tr2.translate( testo );
 			} );
+		} );
+	}
+
+	// 6/10/2026: il traduttore di Chrome perde i segnaposto <1>…</1> (i link dentro la
+	// frase) e la frase veniva rifiutata. Prima la frase intera; se i segnaposto non
+	// tornano identici, si traducono i pezzi fra un segnaposto e l'altro e si rimettono.
+	var SEGNI = /<\/?\d{1,3}\/?>/g;
+	function segni( t ) { return ( String( t ).match( SEGNI ) || [] ).join( '' ); }
+	// 3/11/2026: Chrome's translator often drops the capital at the start («The pools» → «le piscine», «Sink into…» →
+	// «affondare…»). When the source starts with a capital letter, the translation does too.
+	function primaLettera( t ) {
+		var re = /<\/?\d{1,3}\/?>|\p{L}/gu, m;
+		while ( ( m = re.exec( String( t ) ) ) ) { if ( /^\p{L}$/u.test( m[ 0 ] ) ) { return m; } }
+		return null;
+	}
+	function maiuscola( fonte, fatto ) {
+		if ( ! fatto ) { return fatto; }
+		var a = primaLettera( fonte ), b = primaLettera( fatto );
+		if ( ! a || ! b ) { return fatto; }
+		var ca = a[ 0 ], cb = b[ 0 ];
+		if ( ca === ca.toLowerCase() || cb === cb.toUpperCase() ) { return fatto; }
+		var su;
+		try { su = cb.toLocaleUpperCase( VE.dstBcp || undefined ); } catch ( e ) { su = cb.toUpperCase(); }
+		return fatto.slice( 0, b.index ) + su + fatto.slice( b.index + cb.length );
+	}
+	function traduciColBrowser( testo ) {
+		return traduciColBrowserGrezzo( testo ).then( function ( t ) { return maiuscola( testo, t ); } );
+	}
+	function traduciColBrowserGrezzo( testo ) {
+		var voluti = segni( testo );
+		if ( '' === voluti ) {
+			return traduciUnaVolta( testo );
+		}
+		return traduciUnaVolta( testo ).then( function ( intera ) {
+			return ( intera && segni( intera ) === voluti ) ? intera : null;
+		}, function () {
+			return null;
+		} ).then( function ( intera ) {
+			if ( intera ) {
+				return intera;
+			}
+			return String( testo ).split( /(<\/?\d{1,3}\/?>)/ ).reduce( function ( catena, pezzo, k ) {
+				return catena.then( function ( acc ) {
+					if ( k % 2 === 1 || '' === pezzo.trim() ) {
+						return acc + pezzo;
+					}
+					var prima = pezzo.match( /^\s*/ )[ 0 ];
+					var dopo  = pezzo.match( /\s*$/ )[ 0 ];
+					return traduciUnaVolta( pezzo.trim() ).catch( function () {
+						return '';
+					} ).then( function ( t ) {
+						return acc + prima + ( t && t.trim() !== '' ? t.trim() : pezzo.trim() ) + dopo;
+					} );
+				} );
+			}, Promise.resolve( '' ) );
 		} );
 	}
 
@@ -476,6 +540,101 @@
 		return VE.i18n.saveFailed || '⚠';
 	}
 
+	// 21/11/2026 (Nikolai, inglese → russo: «tolgo i numeri tra parentesi quadre e la finestra si blocca»). Non si
+	// bloccava: il salvataggio veniva rifiutato perché mancavano i segni del link, ma lo diceva una riga verde in fondo,
+	// che sembrava un avviso qualsiasi. Ora: messaggio rosso che dice QUALI segni mancano, campo bordato di rosso;
+	// tutto sparisce appena si torna a scrivere.
+	function segniMancanti( fonte, val, re ) {
+		var manca = [];
+		( String( fonte ).match( re ) || [] ).forEach( function ( s ) {
+			if ( -1 === String( val ).indexOf( s ) && -1 === manca.indexOf( s ) ) {
+				manca.push( s );
+			}
+		} );
+		return manca;
+	}
+	// 21/11/2026 (Nikolai: «a normal user does not need to know about these markers, just fix the text»). Before
+	// saving, the markers the user removed are put back by themselves. ref = the text with all its markers (the
+	// translation shown when the window opened, or the original); tokens = the markers in ref order. For each one
+	// missing: right after the text that came before it, or right before the text that came after it, if those
+	// words are still there; otherwise at the same place in proportion, on a word boundary. Markers still present
+	// are left alone. If the result is still broken, the red message of 1.8.52 says so, as before.
+	function rimettiSegni( ref, val, tokens ) {
+		ref = String( ref );
+		var out = String( val ), rPos = 0, vPos = 0, prevEnd = 0;
+		for ( var i = 0; i < tokens.length; i++ ) {
+			var t = tokens[ i ];
+			var ri = ref.indexOf( t, rPos );
+			if ( -1 === ri ) { continue; }
+			var vi = out.indexOf( t, vPos );
+			if ( -1 !== vi ) {
+				vPos = vi + t.length; rPos = ri + t.length; prevEnd = rPos;
+				continue;
+			}
+			var at = -1;
+			var prima = ref.slice( prevEnd, ri ).trim();
+			if ( prima ) {
+				var k = out.indexOf( prima, vPos );
+				if ( -1 !== k ) { at = k + prima.length; }
+			}
+			if ( -1 === at ) {
+				var dopoFine = ref.length;
+				for ( var j = i + 1; j < tokens.length; j++ ) {
+					var nj = ref.indexOf( tokens[ j ], ri + t.length );
+					if ( -1 !== nj ) { dopoFine = nj; break; }
+				}
+				var dopo = ref.slice( ri + t.length, dopoFine ).trim();
+				if ( dopo ) {
+					var k2 = out.indexOf( dopo, vPos );
+					if ( -1 !== k2 ) { at = k2; }
+				}
+			}
+			if ( -1 === at ) {
+				at = Math.round( ( ri / Math.max( 1, ref.length ) ) * out.length );
+				if ( at < vPos ) { at = vPos; }
+				if ( at > out.length ) { at = out.length; }
+				// On a word boundary: never inside a word.
+				while ( at < out.length && at > vPos && /\S/.test( out.charAt( at - 1 ) ) && /\S/.test( out.charAt( at ) ) ) { at++; }
+			}
+			// Same side of the space as in ref: «Book <1>our» stays «Book <1>our», «apartments</1> today» likewise.
+			if ( /\s/.test( ref.charAt( ri - 1 ) ) ) {
+				while ( at < out.length && /\s/.test( out.charAt( at ) ) ) { at++; }
+			} else if ( /\s/.test( ref.charAt( ri + t.length ) ) ) {
+				while ( at > vPos && /\s/.test( out.charAt( at - 1 ) ) ) { at--; }
+			}
+			out = out.slice( 0, at ) + t + out.slice( at );
+			vPos = at + t.length; rPos = ri + t.length; prevEnd = rPos;
+		}
+		return out;
+	}
+	function testoSegni( manca ) {
+		return ( VE.i18n.markersMissing || 'Not saved: put back %s around the words they belong to (a link, bold text).' ).replace( '%s', manca.join( ' ' ) );
+	}
+	function msgOk( msg, testo ) {
+		msg.classList.remove( 'trrocket-ve-msg-err' );
+		msg.textContent = testo;
+	}
+	function msgErrore( pop, msg, testo ) {
+		msg.textContent = testo;
+		msg.classList.add( 'trrocket-ve-msg-err' );
+		// Il riquadro del messaggio, non quello aperto adesso: la risposta del server può arrivare dopo un cambio.
+		var box = ( msg.closest && msg.closest( '.trrocket-ve-pop' ) ) || pop;
+		var t = box ? box.querySelector( '.trrocket-ve-tr' ) : null;
+		if ( t ) {
+			t.classList.add( 'trrocket-ve-tr-err' );
+			if ( ! t.trrErrAscolto ) {
+				t.trrErrAscolto = true;
+				t.addEventListener( 'input', function () {
+					if ( t.classList.contains( 'trrocket-ve-tr-err' ) ) {
+						t.classList.remove( 'trrocket-ve-tr-err' );
+						msgOk( msg, '' );
+					}
+				} );
+			}
+		}
+		try { msg.scrollIntoView( { block: 'nearest' } ); } catch ( e ) {}
+	}
+
 	// All on-page editable texts, in document order, that are actually visible.
 	function navItems() {
 		return Array.prototype.filter.call(
@@ -488,6 +647,47 @@
 	// them is still "one text" to translate, with the tags shown as [1] markers).
 	var INLINE = { STRONG: 1, B: 1, EM: 1, I: 1, U: 1, S: 1, MARK: 1, CODE: 1, SUB: 1, SUP: 1, SMALL: 1, A: 1, SPAN: 1, Q: 1, ABBR: 1, CITE: 1, BDI: 1, BDO: 1, TIME: 1, INS: 1, DEL: 1, WBR: 1 };
 
+	// 25/10/2026: rebuild a sentence with <1>…</1> marks into the element, reusing its own inline elements (links, bold) —
+	// numbered as InlineText::index() does on the server: inline children in order, depth first, not inside an empty one.
+	var VOID_PARTI = { BR: 1, IMG: 1 };
+	function partiVuota( n ) {
+		if ( VOID_PARTI[ n.tagName ] || 'TIME' === n.tagName ) { return true; }
+		if ( 'A' === n.tagName && /(^|\s)(more-link|wp-block-latest-posts__read-more|read-more|readmore|wp-block-post-excerpt__more-link)(\s|$)/i.test( n.className || '' ) ) { return true; }
+		return '' === ( n.textContent || '' ).trim();
+	}
+	function numeraParti( el, mappa ) {
+		Array.prototype.forEach.call( el.childNodes, function ( c ) {
+			if ( 1 !== c.nodeType || ! ( INLINE[ c.tagName ] || VOID_PARTI[ c.tagName ] || 'BIG' === c.tagName || 'DATA' === c.tagName || 'DFN' === c.tagName || 'KBD' === c.tagName || 'SAMP' === c.tagName || 'VAR' === c.tagName ) ) { return; }
+			mappa.push( c );
+			if ( ! partiVuota( c ) ) { numeraParti( c, mappa ); }
+		} );
+	}
+	function rimontaParti( el, v ) {
+		var orig = [];
+		numeraParti( el, orig );
+		var tok = v.split( /(<\/?\d+\/?>)/ );
+		var visti = {};
+		var radice = document.createDocumentFragment();
+		var pila = [ radice ];
+		for ( var i = 0; i < tok.length; i++ ) {
+			var t = tok[ i ];
+			if ( '' === t ) { continue; }
+			var m = t.match( /^<(\/?)(\d+)(\/?)>$/ );
+			if ( ! m ) { pila[ pila.length - 1 ].appendChild( document.createTextNode( t ) ); continue; }
+			var n = parseInt( m[ 2 ], 10 ), o = orig[ n - 1 ];
+			if ( ! o ) { return false; }
+			if ( m[ 3 ] ) { pila[ pila.length - 1 ].appendChild( o.cloneNode( true ) ); visti[ n ] = 2; continue; }
+			if ( m[ 1 ] ) { if ( pila.length < 2 || pila[ pila.length - 1 ].__n !== n ) { return false; } pila.pop(); visti[ n ] = 2; continue; }
+			var copia = partiVuota( o ) ? o.cloneNode( true ) : o.cloneNode( false );
+			copia.__n = n; pila[ pila.length - 1 ].appendChild( copia ); pila.push( copia ); visti[ n ] = 1;
+		}
+		if ( 1 !== pila.length || Object.keys( visti ).length !== orig.length ) { return false; }
+		for ( var k in visti ) { if ( 2 !== visti[ k ] ) { return false; } }
+		while ( el.firstChild ) { el.removeChild( el.firstChild ); }
+		el.appendChild( radice );
+		return true;
+	}
+
 	// The nearest text-bearing block an editable fragment belongs to.
 	function textBlockOf( span ) {
 		return span.closest ? span.closest( 'p,li,h1,h2,h3,h4,h5,h6,figcaption,blockquote,dd,dt,td,th,caption' ) : null;
@@ -495,9 +695,13 @@
 
 	// Visible editable fragments inside a block, in document order.
 	function blockFrags( block ) {
+		// 25/10/2026 (Twenty Twenty-Five, the default theme, on Aruba: «30 translated · 5 ⚠», «About us» and «Rooms» left in
+		// English in the menu): a menu item with sub-pages is an <li> holding its own submenu <ul>, so «About us» and the
+		// hidden «Our team» became ONE sentence «[1]About us[2]» that never matched. A text belongs to the block that is
+		// its own nearest one, not to a list nested inside it.
 		return Array.prototype.filter.call(
 			block.querySelectorAll( '.trrocket-ed' ),
-			function ( e ) { return e.offsetParent !== null; }
+			function ( e ) { return e.offsetParent !== null && textBlockOf( e ) === block; }
 		);
 	}
 
@@ -841,7 +1045,10 @@
 			'<button type="button" class="trrocket-ve-ai"></button>' +
 			'</div>' +
 			'<div class="trrocket-ve-msgrow"><span class="trrocket-ve-msg"></span></div>';
-		pop.querySelector( '.trrocket-ve-src' ).textContent = src;
+		// 1.8.21: a theme or shop label WordPress translated shows its real original («Add to cart»), the one «Restore
+		// original» brings back; saving still goes to the text as it reaches the page.
+		var veroOrig = el.getAttribute( 'data-trr-orig' );
+		pop.querySelector( '.trrocket-ve-src' ).textContent = veroOrig ? decode( veroOrig ) : src;
 		pop.querySelector( '.trrocket-ve-count' ).textContent = ( idx >= 0 ? ( idx + 1 ) : '?' ) + ' / ' + items.length;
 		var ta = pop.querySelector( '.trrocket-ve-tr' );
 		// Una frase intera (con un link o del grassetto dentro) ha dei segnaposto: sulla
@@ -874,6 +1081,7 @@
 		var nextBtn = pop.querySelector( '.trrocket-ve-next' );
 		prevBtn.disabled = ( idx <= 0 );
 		nextBtn.disabled = ( idx < 0 || idx >= items.length - 1 );
+		propsToggle( pop, el );
 		document.body.appendChild( pop );
 		position();
 		// preventScroll stops the browser scrolling the textarea into view, which
@@ -892,7 +1100,22 @@
 		// thenNext = true -> after saving jump to the next text; after = run instead
 		// of the default close (used by the auto-save-before-leaving flow).
 		function save( thenNext, after ) {
-			msg.textContent = VE.i18n.working;
+			// Solo le frasi con i segni <1>…</1> (un link, un grassetto dentro): un «[1]» scritto nel testo non conta.
+			var conSegni = activeEl && activeEl.getAttribute( 'data-trr-parts' ) && '' !== ta.value.trim();
+			var manca = conSegni ? segniMancanti( src, ta.value, /<\/?\d+>/g ) : [];
+			if ( manca.length ) {
+				// 1.8.53: put them back by themselves, from the translation the window opened with (or the original).
+				var prec = activeEl.getAttribute( 'data-trr-cur' );
+				prec = prec ? decodeURIComponent( prec ) : '';
+				var rif = ( prec && ! segniMancanti( src, prec, /<\/?\d+>/g ).length ) ? prec : src;
+				ta.value = rimettiSegni( rif, ta.value, rif.match( /<\/?\d+>/g ) || [] );
+				manca = segniMancanti( src, ta.value, /<\/?\d+>/g );
+			}
+			if ( manca.length ) {
+				msgErrore( pop, msg, testoSegni( manca ) );
+				return;
+			}
+			msgOk( msg, VE.i18n.working );
 			busyAll( pop, true );
 			var val = ta.value;
 			var target = activeEl;
@@ -933,7 +1156,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = perche( res );
+					msgErrore( pop, msg, perche( res ) );
 				}
 			} );
 		}
@@ -1123,11 +1346,27 @@
 		function save( thenNext, after ) {
 			var val = ta.value;
 			var mapping = parseBlock( val, ser.slots );
+			if ( ! mapping && '' !== val.trim() ) {
+				// 1.8.53: put the removed [n] markers (or tags) back by themselves, then try again.
+				var fissi = [];
+				ser.slots.forEach( function ( sl ) { if ( sl.fixed && sl.fixed.trim() ) { fissi.push( sl.fixed ); } } );
+				var rip = rimettiSegni( ser.str, val, fissi );
+				var map2 = parseBlock( rip, ser.slots );
+				if ( map2 ) { ta.value = val = rip; mapping = map2; }
+			}
 			if ( ! mapping ) {
-				msg.textContent = VE.i18n.blockMarkers || '⚠';
+				// Quali segni mancano: i pezzi fissi tra un testo e l'altro ([2][3], o i tag veri nella vista HTML).
+				var manca = [];
+				ser.slots.forEach( function ( sl ) {
+					var f = sl.fixed ? sl.fixed.trim() : '';
+					if ( f && -1 === val.indexOf( f ) && -1 === manca.indexOf( f ) ) {
+						manca.push( f );
+					}
+				} );
+				msgErrore( pop, msg, manca.length ? testoSegni( manca ) : ( VE.i18n.blockMarkers || '⚠' ) );
 				return;
 			}
-			msg.textContent = VE.i18n.working;
+			msgOk( msg, VE.i18n.working );
 			busyAll( pop, true );
 			var items = mapping.map( function ( m ) {
 				return { src: decode( m.span.getAttribute( 'data-trr-src' ) ), translation: trimEdge( m.value ) };
@@ -1159,7 +1398,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = perche( res );
+					msgErrore( pop, msg, perche( res ) );
 				}
 			} );
 		}
@@ -1345,7 +1584,7 @@
 					msg.textContent = VE.i18n.saved;
 					setTimeout( closePop, 500 );
 				} else {
-					msg.textContent = perche( res );
+					msgErrore( pop, msg, perche( res ) );
 				}
 			} );
 		}
@@ -1466,6 +1705,133 @@
 		popImg = null;
 	}
 
+	// 1.8.30 (Federico: «in the photos alt, title…; every element, buttons too, must have its properties»): the
+	// properties this language adds to an element that has none in the original. A property the original already has
+	// is a translation, edited as before (its own line); here only the missing ones, as fields.
+	function propsBox( el, attrs ) {
+		var anchor = el.getAttribute( 'data-trr-anchor' );
+		if ( ! anchor ) { return null; }
+		var gia = ( el.getAttribute( 'data-trr-attrs' ) || '' ).split( ',' ).filter( Boolean );
+		var mancano = attrs.filter( function ( a ) { return gia.indexOf( a ) === -1; } );
+		if ( ! mancano.length ) { return null; }
+		var ora = {};
+		try { ora = JSON.parse( el.getAttribute( 'data-trr-props' ) || '{}' ) || {}; } catch ( e ) { ora = {}; }
+		var ph = { alt: VE.i18n.propsPhAlt, title: VE.i18n.propsPhTitle, 'aria-label': VE.i18n.propsPhAria };
+		var box = document.createElement( 'div' );
+		box.className = 'trrocket-ve-props';
+		var h = document.createElement( 'strong' );
+		h.className = 'trrocket-ve-props-tit';
+		h.textContent = VE.i18n.propsTit || '';
+		box.appendChild( h );
+		var p = document.createElement( 'p' );
+		p.className = 'trrocket-ve-props-txt';
+		p.textContent = VE.i18n.propsTxt || '';
+		box.appendChild( p );
+		var campi = {};
+		mancano.forEach( function ( a ) {
+			var l = document.createElement( 'label' );
+			l.className = 'trrocket-ve-props-row';
+			var s = document.createElement( 'span' );
+			s.textContent = attrLabel( a );
+			var i = document.createElement( 'input' );
+			i.type = 'text';
+			i.maxLength = 300;
+			i.value = ora[ a ] || '';
+			i.placeholder = ph[ a ] || '';
+			i.setAttribute( 'data-attr', a );
+			l.appendChild( s );
+			l.appendChild( i );
+			box.appendChild( l );
+			campi[ a ] = i;
+		} );
+		var riga = document.createElement( 'div' );
+		riga.className = 'trrocket-ve-props-btns';
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'trrocket-ve-props-save';
+		b.textContent = VE.i18n.propsSave || VE.i18n.save || 'Save';
+		var m = document.createElement( 'span' );
+		m.className = 'trrocket-ve-props-msg';
+		m.setAttribute( 'role', 'status' );
+		riga.appendChild( b );
+		riga.appendChild( m );
+		box.appendChild( riga );
+		b.addEventListener( 'click', function ( ev ) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			var dati = { anchor: anchor };
+			Object.keys( campi ).forEach( function ( a ) { dati[ 'p_' + a.replace( /-/g, '_' ) ] = campi[ a ].value; } );
+			setBusy( b, true );
+			m.textContent = VE.i18n.working || '';
+			api( 'trrocket_ve_props', dati, function ( res ) {
+				setBusy( b, false );
+				if ( res && res.success ) {
+					var nuovi = ( res.data && res.data.props ) || {};
+					Object.keys( campi ).forEach( function ( a ) {
+						if ( nuovi[ a ] ) { el.setAttribute( a, nuovi[ a ] ); } else { el.removeAttribute( a ); }
+					} );
+					el.setAttribute( 'data-trr-props', JSON.stringify( nuovi ) );
+					m.textContent = '✓ ' + ( VE.i18n.propsSaved || VE.i18n.saved || '' );
+				} else {
+					m.textContent = perche( res );
+				}
+			} );
+		} );
+		box.addEventListener( 'keydown', function ( ev ) { if ( 'Enter' === ev.key && 'INPUT' === ev.target.tagName ) { ev.preventDefault(); b.click(); } } );
+		return box;
+	}
+
+	// In the text window of a link or a button: «Properties (title, ARIA label)», folded until asked for.
+	function propsToggle( host, el ) {
+		var dove = el && el.closest ? el.closest( 'a[data-trr-anchor],button[data-trr-anchor],input[data-trr-anchor]' ) : null;
+		if ( ! dove ) { return; }
+		var box = propsBox( dove, [ 'title', 'aria-label' ] );
+		if ( ! box ) { return; }
+		var t = document.createElement( 'button' );
+		t.type = 'button';
+		t.className = 'trrocket-ve-props-toggle';
+		t.setAttribute( 'aria-expanded', 'false' );
+		t.textContent = '⚙ ' + ( VE.i18n.propsBtn || '' );
+		box.hidden = true;
+		t.addEventListener( 'click', function ( ev ) {
+			ev.preventDefault();
+			ev.stopPropagation();
+			box.hidden = ! box.hidden;
+			t.setAttribute( 'aria-expanded', box.hidden ? 'false' : 'true' );
+			if ( 'function' === typeof position ) { position(); }
+		} );
+		var prima = host.querySelector( '.trrocket-ve-msgrow' );
+		host.insertBefore( t, prima );
+		host.insertBefore( box, prima );
+	}
+
+	// A link, a button or a frame with no text of its own to click (an icon, a picture): its own small window.
+	function apriProps( el ) {
+		chiudiImg();
+		closePop();
+		var tutti = 'IMG' === el.tagName ? [ 'alt', 'title' ] : ( 'IFRAME' === el.tagName ? [ 'title' ] : [ 'title', 'aria-label' ] );
+		var box = propsBox( el, tutti );
+		if ( ! box ) { return false; }
+		popImg = document.createElement( 'div' );
+		popImg.className = 'trrocket-ve-pop trrocket-ve-imgpop trrocket-ve-propspop';
+		popImg.setAttribute( 'translate', 'no' );
+		popImg.innerHTML =
+			'<div class="trrocket-ve-bar">' +
+				'<span class="trrocket-ve-grip" aria-hidden="true">' + ICONS.move + '</span>' +
+				flagPair() +
+				'<span class="trrocket-ve-bartitle"></span>' +
+				'<button type="button" class="trrocket-ve-close" aria-label="' + esc( VE.i18n.close ) + '" title="' + esc( VE.i18n.close ) + ' (Esc)">' + ICONS.close + '</button>' +
+			'</div>';
+		popImg.querySelector( '.trrocket-ve-bartitle' ).textContent = VE.i18n.propsTit || '';
+		box.querySelector( '.trrocket-ve-props-tit' ).hidden = true;
+		popImg.appendChild( box );
+		document.body.appendChild( popImg );
+		centra( popImg );
+		var primo = box.querySelector( 'input' );
+		if ( primo ) { try { primo.focus( { preventScroll: true } ); } catch ( e ) { primo.focus(); } }
+		return true;
+	}
+
 	function apriImg( el ) {
 		chiudiImg();
 		closePop();
@@ -1495,7 +1861,38 @@
 				'<button type="button" class="trrocket-ve-imgreset"></button>' +
 				'<button type="button" class="trrocket-ve-imgsave"></button>' +
 			'</div>' +
+			'<div class="trrocket-ve-imgattrs"></div>' +
 			'<div class="trrocket-ve-msg"></div>';
+
+		// 1.8.24 (Federico: «under the image I expected its translatable texts — alt, title…»): one line per text of
+		// the image, with what visitors of this language read now; a tap opens it in the usual text editor.
+		var suoi = ( el.getAttribute( 'data-trr-attrs' ) || '' ).split( ',' ).filter( Boolean );
+		var zona = popImg.querySelector( '.trrocket-ve-imgattrs' );
+		suoi.forEach( function ( a ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'trrocket-ve-imgattr';
+			b.setAttribute( 'data-attr', a );
+			var et = document.createElement( 'strong' );
+			et.textContent = attrLabel( a );
+			var val = document.createElement( 'span' );
+			val.textContent = el.getAttribute( a ) || decode( el.getAttribute( 'data-trr-a-' + attrKey( a ) ) ) || '—';
+			b.appendChild( et );
+			b.appendChild( val );
+			b.addEventListener( 'click', function ( ev ) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				chiudiImg();
+				commit( function () { openAttrPop( el, a ); } );
+			} );
+			zona.appendChild( b );
+		} );
+		zona.hidden = ! suoi.length;
+		// 1.8.30: the alt and title this language adds, when the original has none.
+		var proprie = propsBox( el, [ 'alt', 'title' ] );
+		if ( proprie ) {
+			popImg.insertBefore( proprie, popImg.querySelector( '.trrocket-ve-msg' ) );
+		}
 
 		popImg.querySelector( '.trrocket-ve-imgtit' ).textContent  = VE.i18n.imgTit || '';
 		popImg.querySelector( '.trrocket-ve-imgtxt' ).textContent  = VE.i18n.imgTxt || '';
@@ -1638,6 +2035,11 @@
 		if ( e.target.closest && e.target.closest( '.trrocket-ve-close' ) ) {
 			e.preventDefault();
 			e.stopPropagation();
+			// 1.8.24: the ✕ of the image window closes the image window (this listener runs first and stops the click).
+			if ( e.target.closest( '.trrocket-ve-imgpop' ) ) {
+				chiudiImg();
+				return;
+			}
 			commit( closePop );
 			return;
 		}
@@ -1659,7 +2061,10 @@
 			if ( pop ) {
 				var rta = pop.querySelector( '.trrocket-ve-tr' );
 				var rsrc = pop.querySelector( '.trrocket-ve-src' );
-				if ( rta && rsrc ) { rta.value = rsrc.textContent; rta.focus(); }
+				// 1.8.21: a theme or shop label WordPress had already translated carries its real original
+				// (data-trr-orig): «Restore original» brings back «Add to cart», not «In den Warenkorb».
+				var vero = activeEl && activeEl.getAttribute && activeEl.getAttribute( 'data-trr-orig' );
+				if ( rta && rsrc ) { rta.value = vero ? decode( vero ) : rsrc.textContent; rta.focus(); }
 			}
 			return;
 		}
@@ -1691,6 +2096,15 @@
 			return;
 		}
 		var attrEl = e.target.closest ? e.target.closest( '.trrocket-ed-attr' ) : null;
+		// 1.8.30: a link or a button with only an icon has no text to click; its properties open in their own window.
+		var propEl = e.target.closest ? e.target.closest( '[data-trr-anchor]' ) : null;
+		if ( propEl && ! propEl.closest( '.trrocket-ve-pop' ) && ( ! attrEl || propEl.contains( attrEl ) ) && ! propEl.querySelector( '.trrocket-ed' ) ) {
+			e.preventDefault();
+			e.stopPropagation();
+			var aperto = false;
+			commit( function () { aperto = apriProps( propEl ); if ( ! aperto && attrEl ) { openAttrPop( attrEl ); } } );
+			return;
+		}
 		if ( attrEl ) {
 			e.preventDefault();
 			e.stopPropagation();
@@ -1752,6 +2166,7 @@
 
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( 'Escape' === e.key ) {
+			if ( popImg ) { chiudiImg(); return; } // 1.8.24: Esc closes the image window too
 			commit( closePop );
 		}
 	} );
@@ -2207,6 +2622,15 @@
 		}
 		function applyFrag( span, v ) {
 			if ( '' === v ) { span.textContent = decode( span.getAttribute( 'data-trr-src' ) ); span.classList.add( 'trrocket-ed-untr' ); return; }
+			// 25/10/2026 (sito di prova su Cloudways, prima traduzione della home: «Leggi <1>la nostra storia</1> o guarda
+			// <2>le camere</2>» scritto così sulla pagina): una frase con link o grassetto dentro ha i segni <1>…</1>; i link
+			// veri si rimettono al loro posto (stessa numerazione di InlineText.php), o almeno si toglie ogni segno.
+			if ( span.getAttribute( 'data-trr-parts' ) ) {
+				span.setAttribute( 'data-trr-cur', encodeURIComponent( v ) );
+				if ( ! rimontaParti( span, v ) ) { span.textContent = v.replace( /<\/?\d+\/?>/g, '' ); }
+				span.classList.remove( 'trrocket-ed-untr' );
+				return;
+			}
 			var o = span.textContent, lead = ( o.match( /^\s*/ ) || [ '' ] )[ 0 ], trail = ( o.match( /\s*$/ ) || [ '' ] )[ 0 ];
 			span.textContent = lead + v + trail; span.classList.remove( 'trrocket-ed-untr' );
 		}
@@ -2232,8 +2656,40 @@
 				} );
 			}
 		}
-		function setProg( d, total ) { progBox.hidden = false; var p = total ? Math.round( d / total * 100 ) : 100; progFill.style.width = p + '%'; progTxt.textContent = d + ' / ' + total; }
-		function finish( ok, fail ) { progBox.hidden = true; msg.textContent = ( VE.i18n.bulkDone || '%d translated' ).replace( '%d', String( ok ) ) + ( fail ? ( ' · ' + fail + ' ⚠' ) : '' ); try { updateProgress(); } catch ( e ) {} }
+		// 23/10/2026: the page counter in the bar (0% · 0/41) moves with the translation, not only at the end — a new user
+		// saw the page turn Italian next to a «0%» that looked broken.
+		function setProg( d, total ) { progBox.hidden = false; var p = total ? Math.round( d / total * 100 ) : 100; progFill.style.width = p + '%'; progTxt.textContent = d + ' / ' + total; try { updateProgress(); } catch ( e ) {} }
+		function finish( ok, fail ) {
+			progBox.hidden = true; msg.textContent = ( VE.i18n.bulkDone || '%d translated' ).replace( '%d', String( ok ) ) + ( fail ? ( ' · ' + fail + ' ⚠' ) : '' ); try { updateProgress(); } catch ( e ) {}
+			// 23/10/2026: the page is translated but the language is still offline — say so, and offer the switch
+			// 1.8.24: with another translation plugin active, visitors see that one: say so, and where to switch it off.
+			if ( ok > 0 && VE.coexist && ! panel.querySelector( '.trrocket-ve-online' ) ) {
+				var cbox = document.createElement( 'div' ); cbox.className = 'trrocket-ve-online trrocket-ve-coexist';
+				cbox.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff8e5;border:1px solid #f0c33c;font-size:13px';
+				var ct = document.createElement( 'span' ); ct.textContent = String( VE.i18n.coexistTxt || '' ).replace( '%s', VE.coexist ) + ' ';
+				var cl = document.createElement( 'a' ); cl.href = VE.pluginsUrl || '#'; cl.className = 'trrocket-ve-coexist-btn'; cl.textContent = VE.i18n.coexistBtn || 'Plugins';
+				cl.style.cssText = 'display:inline-block;margin-left:4px;padding:6px 12px;border-radius:6px;background:#2271b1;color:#fff;font-weight:600;text-decoration:none';
+				cbox.appendChild( ct ); cbox.appendChild( cl );
+				msg.parentNode.parentNode.insertBefore( cbox, msg.parentNode.nextSibling );
+				return;
+			}
+			if ( ok > 0 && VE.offline && ! panel.querySelector( '.trrocket-ve-online' ) ) {
+				var box = document.createElement( 'div' ); box.className = 'trrocket-ve-online';
+				box.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff8e5;border:1px solid #f0c33c;font-size:13px';
+				var t = document.createElement( 'span' ); t.textContent = String( VE.i18n.onlineAsk || '' ).replace( '%s', VE.langName || VE.lang ) + ' ';
+				var b = document.createElement( 'button' ); b.type = 'button'; b.className = 'trrocket-ve-online-btn'; b.textContent = VE.i18n.onlineBtn || 'Show it to visitors';
+				b.style.cssText = 'margin-left:4px;padding:6px 12px;border:0;border-radius:6px;background:#00a32a;color:#fff;font-weight:600;cursor:pointer';
+				b.addEventListener( 'click', function () {
+					b.disabled = true;
+					api( 'trrocket_ve_online', {}, function ( r ) {
+						if ( r && r.success ) { VE.offline = false; box.style.background = '#edfaef'; box.style.borderColor = '#00a32a'; box.textContent = '✓ ' + String( VE.i18n.onlineDone || '' ).replace( '%s', VE.langName || VE.lang ); }
+						else { b.disabled = false; }
+					} );
+				} );
+				box.appendChild( t ); box.appendChild( b );
+				msg.parentNode.parentNode.insertBefore( box, msg.parentNode.nextSibling );
+			}
+		}
 
 		var running = false;
 		function auto( action ) {
@@ -2243,6 +2699,93 @@
 			if ( ! list.length ) { msg.textContent = VE.i18n.bulkNothing || ''; return; }
 			running = true; msg.textContent = VE.i18n.bulkRun || ''; setProg( 0, list.length );
 			var i = 0, ok = 0, fail = 0;
+			// 23/10/2026: with the AI, ten sentences per request and one save for the plain ones (before: two requests for
+			// every sentence, minutes for a home page). A group the server cannot take goes on one by one, as before.
+			if ( 'trrocket_ve_ai' === action ) {
+				( function gruppo() {
+					if ( i >= list.length ) { running = false; finish( ok, fail ); return; }
+					var chunk = list.slice( i, i + 10 );
+					i += chunk.length;
+					api( action, { srcs: JSON.stringify( chunk.map( function ( u ) { return unitSource( u, m ); } ) ) }, function ( res ) {
+						var tr = ( res && res.success && res.data && res.data.translations ) ? res.data.translations : null;
+						var d  = ( res && ! res.success && res.data && 'object' === typeof res.data ) ? res.data : null;
+						// 23/10/2026: the engine's error in plain words — stop when it will not fix itself, retry when it is busy
+						if ( ! tr && d && d.fatal ) {
+							running = false; progBox.hidden = true;
+							msg.innerHTML = '';
+							var em = document.createElement( 'strong' ); em.style.color = '#b32d2e'; em.textContent = '⚠ ' + ( d.message || '' ); msg.appendChild( em );
+							if ( VE.i18n.aiUrl ) { var fx = document.createElement( 'a' ); fx.href = VE.i18n.aiUrl; fx.textContent = ' ' + ( VE.i18n.bulkFix || '' ) + ' →'; fx.style.marginLeft = '6px'; msg.appendChild( fx ); }
+							return;
+						}
+						if ( ! tr && d && d.retry && ( gruppo.prove = ( gruppo.prove || 0 ) + 1 ) <= 3 ) {
+							i -= chunk.length;
+							msg.textContent = VE.i18n.bulkBusy || '';
+							setTimeout( gruppo, 3000 * gruppo.prove );
+							return;
+						}
+						if ( ! tr && d && d.retry ) {
+							running = false; progBox.hidden = true;
+							msg.innerHTML = ''; var eb = document.createElement( 'strong' ); eb.style.color = '#b32d2e'; eb.textContent = '⚠ ' + ( d.message || '' ); msg.appendChild( eb );
+							return;
+						}
+						if ( tr ) { gruppo.prove = 0; }
+						if ( ! tr ) {
+							// one by one, like before
+							var resto = chunk.slice();
+							( function uno() {
+								if ( ! resto.length ) { setProg( i, list.length ); gruppo(); return; }
+								var u = resto.shift();
+								api( action, { src: unitSource( u, m ) }, function ( r1 ) {
+									if ( r1 && r1.success && r1.data && r1.data.translation ) {
+										gruppo.di_fila = 0;
+										applyUnit( u, r1.data.translation, m, function ( good ) { good ? ok++ : fail++; uno(); } );
+									} else {
+										fail++;
+										// 23/10/2026: three sentences in a row that the engine cannot give back — stop and say why
+										gruppo.di_fila = ( gruppo.di_fila || 0 ) + 1;
+										var d1 = ( r1 && r1.data && 'object' === typeof r1.data ) ? r1.data : null;
+										if ( gruppo.di_fila >= 3 || ( d1 && d1.fatal ) ) {
+											running = false; progBox.hidden = true;
+											msg.innerHTML = ''; var e1 = document.createElement( 'strong' ); e1.style.color = '#b32d2e';
+											e1.textContent = '⚠ ' + ( ( d1 && d1.message ) || ( VE.i18n.bulkDone || '%d translated' ).replace( '%d', String( ok ) ) );
+											msg.appendChild( e1 );
+											if ( VE.i18n.aiUrl ) { var f1 = document.createElement( 'a' ); f1.href = VE.i18n.aiUrl; f1.textContent = ' ' + ( VE.i18n.bulkFix || '' ) + ' →'; f1.style.marginLeft = '6px'; msg.appendChild( f1 ); }
+											return;
+										}
+										uno();
+									}
+								} );
+							}() );
+							return;
+						}
+						var items = [], semplici = [], altri = [];
+						chunk.forEach( function ( u, k ) {
+							var t = tr[ k ];
+							if ( ! t ) { fail++; return; }
+							if ( 'block' !== u.type && 'attr' !== u.type ) {
+								items.push( { src: decode( u.el.getAttribute( 'data-trr-src' ) ), translation: trimEdge( t ) } );
+								semplici.push( [ u, t ] );
+							} else { altri.push( [ u, t ] ); }
+						} );
+						var dopo = function () {
+							( function prossimo() {
+								if ( ! altri.length ) { setProg( i, list.length ); gruppo(); return; }
+								var o = altri.shift();
+								applyUnit( o[ 0 ], o[ 1 ], m, function ( good ) { good ? ok++ : fail++; prossimo(); } );
+							}() );
+						};
+						if ( ! items.length ) { dopo(); return; }
+						api( 'trrocket_ve_save_block', { items: JSON.stringify( items ) }, function ( r2 ) {
+							if ( r2 && r2.success ) {
+								semplici.forEach( function ( x ) { applyFrag( x[ 0 ].el, trimEdge( x[ 1 ] ) ); ok++; } );
+							} else { fail += semplici.length; }
+							setProg( i, list.length );
+							dopo();
+						} );
+					} );
+				}() );
+				return;
+			}
 			( function step() {
 				if ( i >= list.length ) { running = false; finish( ok, fail ); return; }
 				var u = list[ i++ ];
@@ -2274,7 +2817,11 @@
 			// Re-map each pasted line to its unit by the leading "N." number (robust if lines
 			// were reordered or blanks dropped); un-numbered lines fall back to their order.
 			var raw = dstTa.value.replace( /\r/g, '' ).split( '\n' );
-			var trans = new Array( pUnits.length ), leftovers = [];
+			var trans = new Array( pUnits.length ), leftovers = [], cur = -1;
+			// 8/10/2026: a line without a number is the rest of the numbered line before it (Google
+			// Translate splits long sentences); it used to fill another sentence and a cookie banner
+			// ended up showing a blog post. Lines are matched by order only when none is numbered.
+			var numbered = raw.some( function ( l ) { return /^\s*\d+[.)]/.test( l ); } );
 			raw.forEach( function ( line ) {
 				// ChatGPT e Gemini rispondono dentro un blocco di codice (lo chiede il
 				// prompt, perche' e' l'unico modo di copiare i numeri intatti): se
@@ -2284,11 +2831,20 @@
 				var mm = line.match( /^\s*(\d+)[.)]\s?([\s\S]*)$/ );
 				if ( mm ) {
 					var k = parseInt( mm[ 1 ], 10 ) - 1;
-					if ( k >= 0 && k < pUnits.length && null == trans[ k ] ) { trans[ k ] = mm[ 2 ]; return; }
+					if ( k >= 0 && k < pUnits.length && null == trans[ k ] ) { trans[ k ] = mm[ 2 ]; cur = k; return; }
+					cur = -1; // out of range or repeated: never guess
+					return;
 				}
-				if ( '' !== trimEdge( line ) ) { leftovers.push( line ); }
+				if ( '' === trimEdge( line ) ) { return; }
+				if ( numbered ) {
+					if ( cur >= 0 ) { trans[ cur ] += ' ' + trimEdge( line ); }
+					return;
+				}
+				leftovers.push( line );
 			} );
-			for ( var j = 0; j < pUnits.length; j++ ) { if ( null == trans[ j ] && leftovers.length ) { trans[ j ] = leftovers.shift(); } }
+			if ( ! numbered && leftovers.length === pUnits.length ) {
+				for ( var j = 0; j < pUnits.length; j++ ) { trans[ j ] = leftovers[ j ]; }
+			}
 			var todo = [];
 			for ( var k2 = 0; k2 < pUnits.length; k2++ ) { if ( null != trans[ k2 ] && '' !== trimEdge( trans[ k2 ] ) ) { todo.push( { u: pUnits[ k2 ], line: trans[ k2 ] } ); } }
 			if ( ! todo.length ) { return; }
@@ -2336,6 +2892,45 @@
 		var gtBtn = panel.querySelector( '.trrocket-ve-bulk-gt' );
 		if ( gtBtn ) { gtBtn.addEventListener( 'click', function () { auto( 'trrocket_ve_gt' ); } ); }
 
+		// 23/10/2026 (who switched the plugin off wrote «I couldn't make it work»: Groq key set in the wizard, nothing
+		// translated after 4 and 23 minutes). «Translate my homepage now» opened this page still in the source language,
+		// and the translation hid behind two buttons: «Translate page», then «Auto-translate with AI». Arriving from the
+		// wizard, it now starts by itself with the engine just chosen; the mark leaves the address, so a reload does not
+		// start it again.
+		if ( /[?&]trr-first=1(&|$)/.test( window.location.search ) ) {
+			try {
+				window.history.replaceState( null, '', window.location.href.replace( /([?&])trr-first=1(&|$)/, function ( m, a, b ) { return b ? a : ''; } ).replace( /[?&]$/, '' ) );
+			} catch ( e ) {}
+			var primoGiri = 0;
+			var primoAvvio = function () {
+				var br = panel.querySelector( '.trrocket-ve-bulk-br' );
+				var go = ( aiBtn && ! aiBtn.hidden ) ? aiBtn : ( ( gtBtn && ! gtBtn.hidden ) ? gtBtn : ( ( br && ! br.hidden ) ? br : null ) );
+				if ( ! go && primoGiri++ < 12 ) { // the browser's own translator is found a moment later
+					setTimeout( primoAvvio, 500 );
+					return;
+				}
+				if ( panel.hidden ) { btn.click(); }
+				// 3/11/2026 (new user, Chrome, German: «Downloading the language model… 0%» for four minutes): Chrome
+				// downloads a language only after a real click, and this start has none. When the language still has
+				// to be downloaded, the big button waits for that one click instead, lit up and saying why.
+				if ( go && go === br && typeof Translator !== 'undefined' && Translator.availability ) {
+					Translator.availability( { sourceLanguage: VE.srcBcp, targetLanguage: VE.dstBcp } ).then( function ( st ) {
+						if ( 'available' === st ) { go.click(); return; }
+						go.classList.add( 'trrocket-ve-pulse' );
+						var invito = document.createElement( 'p' );
+						invito.className = 'trrocket-ve-bulk-invito';
+						invito.textContent = VE.i18n.bulkFirstClick || '';
+						go.parentNode.insertBefore( invito, go.nextSibling );
+						go.addEventListener( 'click', function () { go.classList.remove( 'trrocket-ve-pulse' ); invito.remove(); }, { once: true } );
+						try { go.focus(); go.scrollIntoView( { block: 'nearest' } ); } catch ( e ) {}
+					} ).catch( function () { go.click(); } );
+					return;
+				}
+				if ( go ) { go.click(); }
+			};
+			setTimeout( primoAvvio, 600 );
+		}
+
 		// --- il traduttore del browser -------------------------------------
 		// Stessa passeggiata di auto(), ma la traduzione la fa il dispositivo:
 		// niente chiave, niente costo, e il testo non esce dal computer.
@@ -2360,8 +2955,8 @@
 					+ '<p class="trrocket-ve-bulk-help-pc"></p>';
 				box.querySelector( 'p' ).textContent = VE.i18n.brHelpTxt || '';
 				var gem = box.querySelector( '.trrocket-ve-bulk-help-gem' );
-				gem.textContent = ( VE.i18n.brHelpGemini || 'Get a free Gemini key' ) + ' ↗';
-				gem.href = VE.geminiGuide || 'https://translaterocket.com/api-keys/gemini-api-key/';
+				gem.textContent = ( VE.i18n.brHelpGemini || 'Get a free Groq key' ) + ' ↗';
+				gem.href = VE.geminiGuide || VE.aiUrl || '#';
 				box.querySelector( '.trrocket-ve-bulk-help-tip' ).textContent = VE.i18n.brHelpGeminiTip || '';
 				var ai = box.querySelector( '.trrocket-ve-bulk-help-ai' );
 				ai.textContent = VE.i18n.brHelpAi || 'AI Translation';
@@ -2434,7 +3029,10 @@
 				progBox.hidden = true;
 				msg.textContent = fail ? fmt2( VE.i18n.brDone || '%1$d · %2$d', ok, fail ) : ( VE.i18n.bulkDone || '%d translated' ).replace( '%d', String( ok ) );
 				try { updateProgress(); } catch ( e ) {}
-				if ( 0 === ok && fail > 0 ) { aiutoBrowser( 'fallito' ); } else if ( fail > 0 ) { aiutoBrowser( 'fallito' ); } else { nascondiAiuto(); }
+				// 10/10/2026 (collaudo-editor-vero, Chrome 154): 12 sentences translated and 1 not showed «Your browser could
+				// not translate this page». The box with the other ways is for when NOTHING was translated; otherwise the line
+				// «12 translated · 1 could not be translated» says it all.
+				if ( 0 === ok && fail > 0 ) { aiutoBrowser( 'fallito' ); } else { nascondiAiuto(); }
 			}
 			prendiTraduttore().then( function () {
 				pronto = true;
@@ -2589,4 +3187,5 @@
 	}() );
 
 	updateProgress();
+	window.trrocketVeReady = true; // 1.8.24: the page's clicks are the editor's from now on (see VisualEditor::hold_clicks)
 }() );

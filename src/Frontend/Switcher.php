@@ -30,6 +30,27 @@ class Switcher {
 	private $divider = 'none';
 
 	/**
+	 * 1.8.51 — the dropdown of the profile being drawn: what its button says (current|word), the owner's own
+	 * word, and the columns of its list (1 = a list as wide as the button, 2..6 = a panel).
+	 *
+	 * @var array{label:string,text:string,cols:int}
+	 */
+	private $dd = array( 'label' => 'current', 'text' => '', 'cols' => 1 );
+
+	/**
+	 * Reads the dropdown options of a profile (see $dd).
+	 *
+	 * @param array<string,mixed> $s Profile settings.
+	 */
+	private function dd_setup( array $s ): void {
+		$this->dd = array(
+			'label' => 'word' === ( $s['dd_label'] ?? '' ) ? 'word' : 'current',
+			'text'  => trim( (string) ( $s['dd_label_text'] ?? '' ) ),
+			'cols'  => max( 1, min( 6, (int) ( $s['dd_cols'] ?? 1 ) ) ),
+		);
+	}
+
+	/**
 	 * Draw only the languages visitors can see (the live preview).
 	 *
 	 * @var bool
@@ -39,10 +60,59 @@ class Switcher {
 	/**
 	 * Hook into WordPress.
 	 */
+	/** IDs of the language items added to a menu: far above any real post ID. */
+	const MENU_ID_BASE = 2100000000;
+
+	/** Was the switcher drawn in a menu on this page (else it floats, see floating()). */
+	private $in_menu_done = false;
+
+	/** The phone menu of the theme got the languages on this page. */
+	private $in_mobile_done = false;
+
+	/**
+	 * How many times the languages went into a menu on this page (desktop header, phone panel…).
+	 *
+	 * @var int
+	 */
+	private $in_menu_times = 0;
+
+	/**
+	 * A menu of the page had the «Language switcher» item of Appearance → Menus (1.8.21): no floating switcher then.
+	 *
+	 * @var bool
+	 */
+	private $placeholder_done = false;
+
 	public function boot(): void {
 		add_shortcode( 'translaterocket_switcher', array( $this, 'render' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'wp_footer', array( $this, 'floating' ) );
+		add_action( 'wp_footer', array( $this, 'footer_row' ), 5 );
+		add_action( 'init', array( __CLASS__, 'migrate_footer' ), 5 ); // 1.8.1: the footer is a place of its own
+		// A spot chosen on the page itself (6/10/2026), and the picker that chooses it.
+		add_action( 'wp_footer', array( $this, 'spot' ), 6 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'picker_assets' ), 20 );
+		add_filter( 'show_admin_bar', array( $this, 'picker_no_bar' ), 99 );
+		// In the theme's menu (6/10/2026): real menu items, so the theme draws them like its
+		// own — its submenu, its mobile menu. Priority 20: after MenuLanguages hid what it hides.
+		add_filter( 'wp_nav_menu_objects', array( $this, 'menu_items' ), 20, 2 );
+		// Block themes: the Navigation block gets a submenu through WordPress's own
+		// «hooked blocks», drawn by the block itself.
+		add_filter( 'hooked_block_types', array( $this, 'hook_navigation' ), 10, 4 );
+		// The Switcher page shows the real site with the settings not saved yet (see trying()).
+		add_filter(
+			'show_admin_bar',
+			static function ( $show ) {
+				return null !== self::trying() ? false : $show;
+			}
+		);
+		add_filter( 'hooked_block_core/navigation-submenu', array( $this, 'hooked_submenu' ), 10, 5 );
+		// 6/10/2026 (Federico): in the Navigation block the languages had no flag and opened on hover
+		// whatever the switcher said. The block keeps only plain text in a label, so the flag travels
+		// as a mark and is drawn after; «On click» is handed to our submenu alone.
+		add_filter( 'render_block_core/navigation-link', array( $this, 'nav_flags' ), 10, 2 );
+		add_filter( 'render_block_core/navigation-submenu', array( $this, 'nav_flags' ), 10, 2 );
+		add_filter( 'render_block_core/navigation', array( $this, 'nav_no_hover' ), PHP_INT_MAX );
 		// Migration nicety: keep a leftover TranslatePress [language-switcher]
 		// working, but only when TranslatePress isn't the one handling it.
 		add_action( 'init', array( $this, 'register_compat_shortcodes' ), 99 );
@@ -95,8 +165,155 @@ class Switcher {
 	 * @return array<string,mixed>
 	 */
 	private static function settings(): array {
+		$t = self::trying();
+		if ( null !== $t && 'default' === $t['profile'] ) {
+			return $t['sw'];
+		}
 		$sw = Settings::get()['switcher'] ?? array();
-		return is_array( $sw ) ? $sw : array();
+		$sw = is_array( $sw ) ? $sw : array();
+		if ( null !== $t && ! empty( $t['sw']['in_menu'] ) ) {
+			// Saving a profile «in my header menu» takes the menu from Default and stops it floating.
+			$sw = array_merge(
+				$sw,
+				array(
+					'in_menu'  => false,
+					'floating' => false,
+					'in_spot'  => false,
+				)
+			);
+		}
+		if ( null !== $t && ! empty( $t['sw']['footer_row'] ) ) {
+			$sw['footer_row'] = false; // the footer is being tried with another profile
+		}
+		return $sw;
+	}
+
+	/**
+	 * The settings being tried on the Switcher page, not saved yet (6/10/2026, Federico: «the live
+	 * preview never matched what was published»). Only for the administrator who is trying them,
+	 * with the token the page gave, for a quarter of an hour.
+	 *
+	 * @return array{profile:string,sw:array<string,mixed>}|null
+	 */
+	public static function trying(): ?array {
+		static $done = false, $t = null;
+		if ( $done ) {
+			return $t;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the token is checked here.
+		if ( empty( $_GET['trrocket_sw_try'] ) || ! did_action( 'init' ) || ! function_exists( 'wp_verify_nonce' ) ) {
+			return null;
+		}
+		$done = true;
+		$uid  = get_current_user_id();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $uid && current_user_can( 'manage_options' ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['trrocket_sw_try'] ) ), 'trrocket_sw_try_' . $uid ) ) {
+			$v = get_transient( 'trrocket_sw_try_' . $uid );
+			if ( is_array( $v ) && isset( $v['profile'], $v['sw'] ) && is_array( $v['sw'] ) ) {
+				$t = array(
+					'profile' => (string) $v['profile'],
+					'sw'      => $v['sw'],
+				);
+			}
+		}
+		return $t;
+	}
+
+	/**
+	 * The settings the header menu is drawn with: those of the profile where «In my header
+	 * menu» was chosen — Default, or a profile like «header» (6/10/2026, Federico styled
+	 * «header» and the menu kept showing Default).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function menu_settings(): array {
+		$d = self::settings();
+		$t = self::trying();
+		if ( null !== $t && 'default' !== $t['profile'] && ! empty( $t['sw']['in_menu'] ) ) {
+			return array_merge( $d, $t['sw'] );
+		}
+		if ( ! empty( $d['in_menu'] ) ) {
+			return $d;
+		}
+		foreach ( (array) ( Settings::get()['switchers'] ?? array() ) as $p ) {
+			if ( is_array( $p ) && ! empty( $p['in_menu'] ) ) {
+				return array_merge( $d, $p );
+			}
+		}
+		return $d;
+	}
+
+	/**
+	 * The settings the row at the bottom of every page is drawn with: those of the profile whose
+	 * place is «Footer» (1.8.1, 10/10/2026, Federico: «one switcher for the footer, one for the
+	 * header, not mixed together»). Empty when no profile is in the footer.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function footer_settings(): array {
+		$d = self::settings();
+		$t = self::trying();
+		if ( null !== $t && 'default' !== $t['profile'] && ! empty( $t['sw']['footer_row'] ) ) {
+			return array_merge( $d, $t['sw'] );
+		}
+		if ( ! empty( $d['footer_row'] ) ) {
+			return $d;
+		}
+		if ( null === $t || 'default' === $t['profile'] ) {
+			foreach ( (array) ( Settings::get()['switchers'] ?? array() ) as $p ) {
+				if ( is_array( $p ) && ! empty( $p['footer_row'] ) ) {
+					return array_merge( $d, $p );
+				}
+			}
+		} else {
+			foreach ( (array) ( Settings::get()['switchers'] ?? array() ) as $id => $p ) {
+				if ( (string) $id !== $t['profile'] && is_array( $p ) && ! empty( $p['footer_row'] ) ) {
+					return array_merge( $d, $p );
+				}
+			}
+		}
+		return array();
+	}
+
+	/**
+	 * Before 1.8.1 the row at the bottom was a box ticked inside the Default profile, beside its own
+	 * place (floating, header, a spot): now the footer is a place of its own, held by one profile.
+	 * Once, on every site: a Default that was ALSO showing the bottom row gives it to a new profile
+	 * «footer» with the same look, so the site looks the same; a box ticked in another profile
+	 * (it never showed anything) is cleared.
+	 */
+	public static function migrate_footer(): void {
+		if ( get_option( 'trrocket_sw_footer_181' ) ) {
+			return;
+		}
+		$s   = Settings::get();
+		$sw  = is_array( $s['switcher'] ?? null ) ? $s['switcher'] : array();
+		$alt = is_array( $s['switchers'] ?? null ) ? $s['switchers'] : array();
+		foreach ( $alt as $id => $p ) {
+			if ( is_array( $p ) ) {
+				$alt[ $id ]['footer_row'] = false;
+			}
+		}
+		if ( ! empty( $sw['footer_row'] ) && ( ! empty( $sw['in_menu'] ) || ! empty( $sw['floating'] ) || ! empty( $sw['in_spot'] ) ) ) {
+			$id = 'footer';
+			for ( $n = 2; isset( $alt[ $id ] ); $n++ ) {
+				$id = 'footer-' . $n;
+			}
+			$alt[ $id ]       = array_merge(
+				$sw,
+				array(
+					'in_menu'    => false,
+					'floating'   => false,
+					'in_spot'    => false,
+					'footer_row' => true,
+				)
+			);
+			$sw['footer_row'] = false;
+		}
+		$s['switcher']  = $sw;
+		$s['switchers'] = $alt;
+		Settings::update( $s );
+		update_option( 'trrocket_sw_footer_181', 1, false );
 	}
 
 	/**
@@ -128,6 +345,101 @@ class Switcher {
 					$out .= self::css_for( (string) $id, $s );
 				}
 			}
+		}
+		if ( self::in_menu() ) {
+			$out .= self::menu_css( self::menu_settings() );
+		}
+		// The bottom row takes the text colours of its profile (6/10/2026: the preview showed them, the site did not).
+		$d = self::footer_settings();
+		if ( ! empty( $d['footer_row'] ) ) {
+			foreach ( array( 'text_color' => '.trrocket-footer-row a,.trrocket-footer-row span', 'hover_color' => '.trrocket-footer-row a:hover,.trrocket-footer-row a:focus' ) as $k => $sel ) {
+				$c = trim( (string) ( $d[ $k ] ?? '' ) );
+				if ( '' !== $c && preg_match( '/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\)|[a-z]+)$/i', $c ) ) {
+					$out .= $sel . '{color:' . $c . '}';
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The profile's colours on the languages in the header menu (6/10/2026, Federico: «I chose a
+	 * colour and the menu never showed it»). The theme draws the items; text, hover, the box of
+	 * the open list and its corners come from the switcher, the rest stays the theme's.
+	 *
+	 * @param array<string,mixed> $s Settings of the profile in the menu.
+	 */
+	private static function menu_css( array $s ): string {
+		$text   = trim( (string) ( $s['text_color'] ?? '' ) );
+		$hover  = trim( (string) ( $s['hover_color'] ?? '' ) );
+		$bg     = trim( (string) ( $s['menu_bg'] ?? '' ) );
+		$bg     = '' !== $bg ? $bg : trim( (string) ( $s['bg_color'] ?? '' ) );
+		$hbg    = trim( (string) ( $s['hover_bg'] ?? '' ) );
+		$border = trim( (string) ( $s['border_color'] ?? '' ) );
+		$radius = trim( (string) ( $s['radius'] ?? '' ) );
+		$ok     = static function ( string $c ): bool {
+			return (bool) preg_match( '/^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\)|[a-z]+)$/i', $c );
+		};
+		$items = '.trrocket-lang-item>a,.trrocket-lang-item>button,.trrocket-lang-item .wp-block-navigation-item__content,.trrocket-lang-item .trrocket-menu-lang';
+		$open  = '.trrocket-lang-current>.sub-menu,.trrocket-lang-current>ul.children,.trrocket-lang-current>.wp-block-navigation__submenu-container';
+		$out   = '';
+		if ( '' !== $text && $ok( $text ) ) {
+			$out .= $items . '{color:' . $text . '!important}';
+		}
+		if ( '' !== $hover && $ok( $hover ) ) {
+			$out .= '.trrocket-lang-item>a:hover,.trrocket-lang-item>a:focus,.trrocket-lang-item>button:hover,.trrocket-lang-item .wp-block-navigation-item__content:hover{color:' . $hover . '!important}';
+		}
+		if ( '' !== $hbg && $ok( $hbg ) ) {
+			$out .= '.trrocket-lang-current .trrocket-lang-item>a:hover,.trrocket-lang-current .trrocket-lang-item .wp-block-navigation-item__content:hover{background:' . $hbg . '!important}';
+		}
+		$box = '';
+		if ( '' !== $bg && $ok( $bg ) ) {
+			$box .= 'background:' . $bg . '!important;';
+		}
+		if ( ! empty( $s['no_border'] ) ) {
+			$box .= 'border:0!important;';
+		} elseif ( '' !== $border && $ok( $border ) ) {
+			$box .= 'border:1px solid ' . $border . '!important;';
+		}
+		if ( '' !== $radius ) {
+			$box .= 'border-radius:' . self::css_len( $radius ) . '!important;overflow:hidden;';
+		}
+		if ( '' !== $box ) {
+			$out .= $open . '{' . $box . '}';
+		}
+		// 8/10/2026 (Federico: «the preset was red and the header shows no red»): the colours of the
+		// preset go on the language item in the menu too, not only on the box that opens under it.
+		$top_bg = trim( (string) ( $s['bg_color'] ?? '' ) );
+		$top    = '';
+		if ( '' !== $top_bg && $ok( $top_bg ) ) {
+			$top .= 'background:' . $top_bg . '!important;';
+		}
+		if ( empty( $s['no_border'] ) && '' !== $border && $ok( $border ) ) {
+			$top .= 'border:1px solid ' . $border . '!important;';
+		}
+		if ( '' !== $radius ) {
+			$top .= 'border-radius:' . self::css_len( $radius ) . '!important;';
+		}
+		if ( '' !== $top ) {
+			$out .= '.trrocket-lang-current>a,.trrocket-lang-current>.wp-block-navigation-item__content{' . $top . 'text-decoration:none!important;}';
+			// 9/10/2026 (Federico: «c'è sempre questa differenza tra live e preview»): in the block
+			// Navigation the item is a link AND an arrow button side by side. Painting both made two
+			// boxes (the arrow in its own green circle), tight and underlined. Like the preview, the
+			// whole <li> is the button, with the arrow inside; the link and the arrow stay bare.
+			// Only the <li>: WordPress gives the same classes to the <ul> that opens under it.
+			$nav   = 'li.trrocket-lang-current.wp-block-navigation-submenu';
+			$out  .= $nav . '{' . $top . 'padding:6px 12px!important;gap:6px;}';
+			$out  .= $nav . '>a,' . $nav . '>button,' . $nav . '>.wp-block-navigation-item__content{background:none!important;border:0!important;border-radius:0!important;padding:0!important;text-decoration:none!important;}';
+			$out  .= $nav . '>.wp-block-navigation__submenu-icon{margin-left:0!important;background:none!important;}';
+		}
+		// 17/10/2026 (Twenty Twenty-Five on a phone): in the full-screen menu of the Navigation block
+		// WordPress makes every item and submenu transparent with a stronger !important rule, so the
+		// switcher's white text sat on the overlay's white — flags with no names. There the languages
+		// take the overlay's own colours, like the other links, without the button's box.
+		if ( '' !== $out ) {
+			$ov   = '.wp-block-navigation__responsive-container.is-menu-open';
+			$out .= $ov . ' .trrocket-lang-item>a,' . $ov . ' .trrocket-lang-item>button,' . $ov . ' .trrocket-lang-item .wp-block-navigation-item__content,' . $ov . ' .trrocket-lang-item .trrocket-menu-lang{color:inherit!important;background:none!important}';
+			$out .= $ov . ' li.trrocket-lang-current,' . $ov . ' .trrocket-lang-current>.wp-block-navigation__submenu-container{border:0!important;padding:0!important;background:none!important}';
 		}
 		return $out;
 	}
@@ -315,6 +627,8 @@ class Switcher {
 			// Opening upwards the two surfaces meet the other way round.
 			$out .= $scope . '.trrocket-dd-up .trrocket-dd-menu{border-radius:' . $rv . ' ' . $rv . ' 0 0;}';
 			$out .= $scope . '.trrocket-dd-up .trrocket-dd.is-open .trrocket-dd-toggle{border-radius:0 0 ' . $rv . ' ' . $rv . ';}';
+			// 1.8.51: a panel stands apart from its button, so both keep all their corners.
+			$out .= $scope . ' .trrocket-dd-panel .trrocket-dd-menu,' . $scope . ' .trrocket-dd.trrocket-dd-panel.is-open .trrocket-dd-toggle,' . $scope . ' .trrocket-dd.trrocket-dd-panel.trrocket-dd-hover:hover .trrocket-dd-toggle,' . $scope . '.trrocket-dd-up .trrocket-dd.trrocket-dd-panel.is-open .trrocket-dd-toggle{border-radius:' . $rv . ';}';
 		}
 
 		// Per-profile device visibility: hide this switcher entirely on one
@@ -394,6 +708,7 @@ class Switcher {
 		$id   = isset( $atts['id'] ) ? sanitize_key( $atts['id'] ) : 'default';
 		$s    = self::profile_settings( $id );
 		$this->divider = (string) ( $s['divider'] ?? 'none' );
+		$this->dd_setup( $s );
 		// Placement is one either/or choice: if the default switcher is floating,
 		// don't also output its inline shortcode/block, so the page never shows two.
 		if ( 'default' === $id && ! empty( $s['floating'] ) ) {
@@ -438,6 +753,7 @@ class Switcher {
 	 */
 	public function preview_parts( array $s, string $view ): array {
 		$this->divider = (string) ( $s['divider'] ?? 'none' );
+		$this->dd_setup( $s );
 		$atts          = array(
 			'id'      => 'preview',
 			'type'    => (string) ( $s['type'] ?? 'inline' ),
@@ -466,6 +782,18 @@ class Switcher {
 			},
 			$css
 		);
+		// 1.8.51: frontend.css gives a panel two columns below 600px, and the preview frame is often narrower than
+		// that: the «Desktop» view showed two columns whatever was chosen. There the panel keeps the chosen columns.
+		// And its height follows the screen (70vh): in a frame as tall as the closed switcher that left four rows to
+		// scroll. In the preview the panel is as tall as its languages, and the frame grows with it.
+		if ( $this->dd['cols'] > 1 ) {
+			$pan  = '.trrocket-sw-preview .trrocket-dd.trrocket-dd-panel .trrocket-dd-menu';
+			$css .= $pan . '{max-height:none;}';
+			if ( 'phone' !== $view ) {
+				$css .= $pan . '{grid-template-columns:repeat(' . (int) $this->dd['cols'] . ',minmax(max-content,1fr));}'
+					. $pan . ' a,' . $pan . ' .trrocket-current span{white-space:nowrap;overflow-wrap:normal;}';
+			}
+		}
 		return array(
 			'html' => ( '' === $html ? '' : '<div class="trrocket-sw trrocket-sw-preview" translate="no">' . $html . '</div>' )
 				. ( empty( $nascoste ) ? '' : '<p class="trr-sw-offline-note" style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;color:#6b7089;text-align:center">'
@@ -520,15 +848,30 @@ class Switcher {
 	 * Floating switcher in a fixed corner (enabled from settings).
 	 */
 	public function floating(): void {
-		if ( Preview::hidden() || \TranslateRocket\BuilderMode::active() ) {
+		if ( Preview::hidden() || \TranslateRocket\BuilderMode::active() || $this->placeholder_done ) {
 			return;
 		}
 		$s = self::settings();
-		if ( empty( $s['floating'] ) ) {
+		// In the menu: floating only on a page where that menu was not drawn (a landing page
+		// without header, a template that leaves the menu out), so the switcher never vanishes.
+		$ripiego = ! empty( $s['in_menu'] ) && ! $this->in_menu_done;
+		// The header menu got the languages, but the theme draws another menu on phones and that
+		// one did not (its location is empty: the theme lists the pages there). On phones only, float.
+		$solo_telefono = ! empty( $s['in_menu'] ) && $this->in_menu_done && ! $this->in_mobile_done
+			&& ! ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) && array() !== self::mobile_locations()
+			// phone menu left out by the owner: the phone still has the languages if the chosen menu was drawn twice
+			// (header + phone panel, as Blocksy does when the panel shows that menu); once only, they float on phones.
+			&& ( self::in_phone_menu() || $this->in_menu_times < 2 );
+		if ( empty( $s['floating'] ) && ! $ripiego && ! $solo_telefono ) {
 			return;
 		}
+		$ripiego = $ripiego || $solo_telefono;
 		$this->divider = (string) ( $s['divider'] ?? 'none' );
+		$this->dd_setup( $s );
 		$pos  = in_array( $s['float_pos'] ?? '', array( 'bottom-right', 'bottom-left', 'top-right', 'top-left', 'custom' ), true ) ? $s['float_pos'] : 'bottom-right';
+		if ( $ripiego ) {
+			$pos = 'bottom-right';
+		}
 		$html = $this->build(
 			array(
 				'type'    => $s['type'] ?? 'inline',
@@ -564,6 +907,9 @@ class Switcher {
 			}
 		}
 		$dd_extra = ( 'dropdown' === ( $s['type'] ?? '' ) ) ? ' trrocket-floating-dd' : '';
+		if ( ! empty( $solo_telefono ) ) {
+			$dd_extra .= ' trrocket-only-phone';
+		}
 		// Anchored to the bottom of the screen, a dropdown that opens downwards
 		// puts the whole list below the fold, where no visitor can reach it: it
 		// has to open upwards. Custom positions count when anchored from the bottom.
@@ -576,21 +922,652 @@ class Switcher {
 	}
 
 	/**
+	 * A row of languages at the bottom of every page (6/10/2026): flags and names side by side,
+	 * centred, wrapping on phones. Independent of where the main switcher is.
+	 */
+	public function footer_row(): void {
+		$s = self::footer_settings();
+		if ( empty( $s['footer_row'] ) || Preview::hidden() || \TranslateRocket\BuilderMode::active() ) {
+			return;
+		}
+		$this->divider = 'none';
+		$this->dd_setup( array() );
+		$entries       = $this->entries( array( 'type' => 'inline', 'current' => 'show' ), ! empty( $s['english_names'] ) );
+		if ( count( $entries ) < 2 ) {
+			return;
+		}
+		$grid  = 'grid' === ( $s['footer_layout'] ?? 'row' );
+		$html  = $this->render_list( $entries, false, (string) ( $s['show'] ?? 'both' ), $grid );
+		$align = in_array( (string) ( $s['footer_align'] ?? 'center' ), array( 'left', 'right' ), true ) ? (string) $s['footer_align'] : 'center';
+		$cols  = (int) ( $s['footer_cols'] ?? 0 );
+		$extra = ' trrocket-footer-' . $align . ( $grid && $cols >= 2 && $cols <= 6 ? ' trrocket-footer-cols-' . $cols : '' );
+		echo wp_kses( '<div class="trrocket-footer-row' . ( $grid ? ' trrocket-footer-grid' : '' ) . $extra . '" role="navigation" aria-label="' . esc_attr__( 'Languages', 'translate-rocket' ) . '" translate="no">' . $html . '</div>', \TranslateRocket\Kses::html_rules() );
+	}
+
+	/**
+	 * Is this page open in the spot picker (Switcher screen → «Choose on my page»)?
+	 */
+	public static function picking(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: it only draws the picker for an administrator.
+		return isset( $_GET['trrocket_pick'] ) && is_user_logged_in() && current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * A CSS selector as the picker writes it (tags, #id, .class, >, :nth-of-type): nothing else survives.
+	 *
+	 * @param string $sel Selector.
+	 */
+	public static function clean_selector( string $sel ): string {
+		$sel = (string) preg_replace( '/[^A-Za-z0-9_\-#.\s>:()]/', '', $sel );
+		return trim( substr( (string) preg_replace( '/\s+/', ' ', $sel ), 0, 300 ) );
+	}
+
+	/**
+	 * The picker's script, only in the picker.
+	 */
+	public function picker_assets(): void {
+		if ( ! self::picking() ) {
+			return;
+		}
+		wp_enqueue_script( 'trrocket-switcher-picker', TRROCKET_URL . 'assets/js/switcher-picker.js', array(), Plugin::asset_ver( 'assets/js/switcher-picker.js' ), true );
+		wp_localize_script(
+			'trrocket-switcher-picker',
+			'trrocketPicker',
+			array(
+				'hint'    => __( 'Click the place where the switcher should go.', 'translate-rocket' ),
+				'start'   => __( 'At the start', 'translate-rocket' ),
+				'end'     => __( 'At the end', 'translate-rocket' ),
+				'use'     => __( 'Use this spot', 'translate-rocket' ),
+				'cancel'  => __( 'Cancel', 'translate-rocket' ),
+				'done'    => __( 'Chosen. Save the switcher to keep it.', 'translate-rocket' ),
+				'header'  => __( 'Header', 'translate-rocket' ),
+				'menu'    => __( 'Menu', 'translate-rocket' ),
+				'footer'  => __( 'Footer', 'translate-rocket' ),
+				'sidebar' => __( 'Sidebar', 'translate-rocket' ),
+			)
+		);
+	}
+
+	/**
+	 * No admin bar in the picker: it is not part of the page the visitor sees.
+	 *
+	 * @param bool $show Show the bar.
+	 */
+	public function picker_no_bar( $show ) {
+		return self::picking() ? false : $show;
+	}
+
+	/**
+	 * The switcher in the spot chosen on the page. Drawn here, at the end of the page, and moved there
+	 * by a few lines of script; where the spot is missing or hidden (a page without that header, the
+	 * desktop menu on a phone) it floats in the corner instead, and it follows the screen when resized.
+	 */
+	public function spot(): void {
+		$s       = self::settings();
+		$picking = self::picking();
+		if ( ( empty( $s['in_spot'] ) && ! $picking ) || Preview::hidden() || \TranslateRocket\BuilderMode::active() ) {
+			return;
+		}
+		$this->divider = (string) ( $s['divider'] ?? 'none' );
+		$this->dd_setup( $s );
+		$type          = (string) ( $s['type'] ?? 'inline' );
+		$html          = $this->build(
+			array(
+				'type'    => $type,
+				'show'    => $s['show'] ?? 'both',
+				'current' => $s['current'] ?? 'show',
+				'trigger' => $s['dd_trigger'] ?? 'click',
+				'caret'   => empty( $s['dd_caret'] ) ? '0' : '1',
+			),
+			! empty( $s['english_names'] )
+		);
+		if ( '' === $html ) {
+			return;
+		}
+		$html = wp_kses( $html, \TranslateRocket\Kses::html_rules() );
+		if ( $picking ) {
+			// the picker shows the real switcher where the owner clicks
+			echo '<template id="trrocket-spot-tpl" class="trrocket-spot-tpl">' . $html . '</template>'; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- filtered by wp_kses above.
+			return;
+		}
+		$float = 'trrocket-floating trrocket-pos-bottom-right' . ( 'dropdown' === $type ? ' trrocket-floating-dd trrocket-dd-up' : '' );
+		echo '<div id="trrocket-spot" class="trrocket-sw trrocket-sw-default trrocket-spot" translate="no" hidden data-sel="' . esc_attr( self::clean_selector( (string) ( $s['spot_selector'] ?? '' ) ) ) . '" data-where="' . ( 'start' === ( $s['spot_where'] ?? 'end' ) ? 'start' : 'end' ) . '" data-float="' . esc_attr( $float ) . '">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- $html filtered by wp_kses above.
+		?>
+<script>( function () { var w = document.getElementById( 'trrocket-spot' ); if ( ! w ) { return; } var base = w.className, sel = w.getAttribute( 'data-sel' ), start = 'start' === w.getAttribute( 'data-where' ), fl = w.getAttribute( 'data-float' ); function place() { var t = null; try { t = sel ? document.querySelector( sel ) : null; } catch ( e ) { t = null; } var ok = t && t.getClientRects().length && 'hidden' !== getComputedStyle( t ).visibility; if ( ok ) { if ( w.parentNode !== t ) { if ( start ) { t.insertBefore( w, t.firstChild ); } else { t.appendChild( w ); } } w.className = base; } else { if ( w.parentNode !== document.body ) { document.body.appendChild( w ); } w.className = base + ' ' + fl; } w.hidden = false; } place(); var r; window.addEventListener( 'resize', function () { clearTimeout( r ); r = setTimeout( place, 200 ); } ); }() );</script>
+		<?php
+	}
+
+	/**
+	 * Is the default switcher placed in the theme's menu?
+	 */
+	public static function in_menu(): bool {
+		return ! empty( self::menu_settings()['in_menu'] );
+	}
+
+	/**
+	 * Menu locations of the theme that have a menu in them: location => «Location name — Menu name».
+	 *
+	 * @return array<string,string>
+	 */
+	public static function menu_locations(): array {
+		$out      = array();
+		$assigned = get_nav_menu_locations();
+		foreach ( get_registered_nav_menus() as $loc => $label ) {
+			$menu_id = (int) ( $assigned[ $loc ] ?? 0 );
+			$menu    = $menu_id > 0 ? wp_get_nav_menu_object( $menu_id ) : false;
+			if ( $menu ) {
+				$out[ (string) $loc ] = $label . ' — ' . $menu->name;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The location «Automatic» means: the theme's main menu by its usual names, else the first one used.
+	 */
+	public static function auto_location(): string {
+		$locs = self::menu_locations();
+		foreach ( array( 'primary', 'main', 'header', 'menu-1', 'main-menu', 'primary-menu', 'primary_navigation', 'main_menu', 'header-menu', 'top' ) as $want ) {
+			if ( isset( $locs[ $want ] ) ) {
+				return $want;
+			}
+		}
+		foreach ( array_keys( $locs ) as $loc ) {
+			if ( false === strpos( (string) $loc, 'footer' ) && false === strpos( (string) $loc, 'social' ) ) {
+				return (string) $loc;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The location chosen in the settings (or the automatic one).
+	 */
+	private static function wanted_location(): string {
+		$loc = (string) ( self::menu_settings()['menu_location'] ?? 'auto' );
+		return ( '' === $loc || 'auto' === $loc ) ? self::auto_location() : $loc;
+	}
+
+	/**
+	 * The theme's own phone menu locations (Astra «mobile_menu», Storefront «handheld»…): on a
+	 * phone they replace the header menu, so the languages go there too.
+	 *
+	 * @return string[]
+	 */
+	public static function mobile_locations(): array {
+		$out = array();
+		foreach ( array_keys( get_registered_nav_menus() ) as $loc ) {
+			if ( preg_match( '/mobile|handheld|off-?canvas|responsive/i', (string) $loc ) ) {
+				$out[] = (string) $loc;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * 23/10/2026 (piflarnakupuje.top, Blocksy: the «mobile» location held the category menu, shown on the computer too,
+	 * and got a second switcher): the theme's phone menu gets the languages unless the owner says no.
+	 */
+	public static function in_phone_menu(): bool {
+		return ! array_key_exists( 'menu_phone', self::menu_settings() ) || ! empty( self::menu_settings()['menu_phone'] );
+	}
+
+	/**
+	 * Does this wp_nav_menu() call draw the chosen menu? By location, or by the menu itself
+	 * (Elementor's Nav Menu widget and many headers name the menu, not the location).
+	 *
+	 * @param object $args wp_nav_menu() arguments.
+	 */
+	public static function is_also_menu( $args ): bool {
+		$also = array_map( 'strval', (array) ( self::menu_settings()['menu_also'] ?? array() ) );
+		if ( ! $also || ! is_object( $args ) ) {
+			return false;
+		}
+		$loc = isset( $args->theme_location ) ? (string) $args->theme_location : '';
+		if ( '' !== $loc && in_array( $loc, $also, true ) ) {
+			return true;
+		}
+		$menu = null;
+		if ( ! empty( $args->menu ) ) {
+			$menu = wp_get_nav_menu_object( $args->menu );
+		} elseif ( '' !== $loc ) {
+			$assigned = get_nav_menu_locations();
+			$menu     = ! empty( $assigned[ $loc ] ) ? wp_get_nav_menu_object( (int) $assigned[ $loc ] ) : null;
+		}
+		return $menu && in_array( 'menu:' . (int) $menu->term_id, $also, true );
+	}
+
+	/**
+	 * The menus «Also in these menus» can offer: the theme's places with a menu, then every menu of the site by name.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function also_choices(): array {
+		$out = self::menu_locations();
+		foreach ( wp_get_nav_menus() as $m ) {
+			/* translators: %s: name of a menu of the site. */
+			$out[ 'menu:' . (int) $m->term_id ] = sprintf( __( 'The menu «%s», wherever it is shown', 'translate-rocket' ), $m->name );
+		}
+		return $out;
+	}
+
+	public static function is_wanted_menu( $args ): bool { // public: the search box (1.8.8) goes in the same menu
+		$loc = self::wanted_location();
+		if ( '' === $loc || ! is_object( $args ) ) {
+			return false;
+		}
+		// 1.8.8 (WoodMart 8.5 code, header-elements/main-menu.php): the header builder's «Main menu» calls the
+		// menu picked in the builder by ID, not by location. Its class says it is the main one.
+		if ( isset( $args->menu_class ) && preg_match( '/\bwd-nav-(?:main|fs)\b/', (string) $args->menu_class ) ) {
+			return true;
+		}
+		// 23/10/2026 (piflarnakupuje.top, Blocksy: «one menu for desktop and a different one for tablet and mobile… it sets
+		// the menu only for one menu»): the other menus ticked under «Also in these menus», by place or by the menu itself
+		// (Blocksy's phone panel, Elementor's Nav Menu and many headers name the menu, not the place).
+		if ( self::is_also_menu( $args ) ) {
+			return true;
+		}
+		if ( isset( $args->theme_location ) && '' !== (string) $args->theme_location ) {
+			return (string) $args->theme_location === $loc || ( self::in_phone_menu() && in_array( (string) $args->theme_location, self::mobile_locations(), true ) );
+		}
+		$assigned = get_nav_menu_locations();
+		$want_id  = (int) ( $assigned[ $loc ] ?? 0 );
+		if ( $want_id <= 0 || empty( $args->menu ) ) {
+			return false;
+		}
+		$menu = wp_get_nav_menu_object( $args->menu );
+		return $menu && (int) $menu->term_id === $want_id;
+	}
+
+	/**
+	 * The languages as menu items, at the end of the chosen menu: the current one with the
+	 * others in its submenu (dropdown), or one item per language (the other layouts).
+	 *
+	 * @param array<int,mixed> $items Menu items.
+	 * @param object           $args  wp_nav_menu() arguments.
+	 * @return array<int,mixed>
+	 */
+	public function menu_items( $items, $args ) {
+		if ( ! is_array( $items ) ) {
+			return $items;
+		}
+		// 1.8.21: «Language switcher» put in this menu from Appearance → Menus — the languages go exactly there, in any
+		// menu, and only there (no automatic copy in the same menu).
+		$segnaposto = null;
+		foreach ( $items as $k => $it ) {
+			if ( is_object( $it ) && isset( $it->url ) && \TranslateRocket\Admin\NavMenuSwitcher::PLACEHOLDER === (string) $it->url ) {
+				$segnaposto = $k;
+				break;
+			}
+		}
+		if ( null !== $segnaposto && ( is_admin() || Preview::hidden() || \TranslateRocket\BuilderMode::active() ) ) {
+			unset( $items[ $segnaposto ] ); // never a dead «#» link
+			return $items;
+		}
+		if ( null === $segnaposto && ( ! self::in_menu() || is_admin() || Preview::hidden() || \TranslateRocket\BuilderMode::active() || ! self::is_wanted_menu( $args ) ) ) {
+			return $items;
+		}
+		$s             = null !== $segnaposto ? array_merge( self::settings(), self::in_menu() ? self::menu_settings() : array() ) : self::menu_settings();
+		$this->divider = (string) ( $s['divider'] ?? 'none' );
+		$this->dd_setup( $s );
+		$show          = (string) ( $s['show'] ?? 'both' );
+		$dropdown      = 'dropdown' === ( $s['type'] ?? '' );
+		$entries       = $this->entries( array( 'type' => $dropdown ? 'dropdown' : 'inline', 'current' => $s['current'] ?? 'show' ), ! empty( $s['english_names'] ) );
+		if ( count( $entries ) < ( $dropdown ? 2 : 1 ) ) {
+			if ( null !== $segnaposto ) {
+				unset( $items[ $segnaposto ] );
+			}
+			return $items;
+		}
+		$root  = null !== $segnaposto ? (int) ( $items[ $segnaposto ]->menu_item_parent ?? 0 ) : 0; // inside a submenu, if it was put there
+		$order = 0;
+		foreach ( $items as $it ) {
+			$order = max( $order, (int) ( $it->menu_order ?? 0 ) );
+		}
+		$id   = self::MENU_ID_BASE;
+		$make = function ( array $entry, int $parent, array $extra ) use ( &$id, &$order, $show ) {
+			++$id;
+			++$order;
+			$classes = array_merge( array( 'menu-item', 'menu-item-type-custom', 'menu-item-object-custom', 'trrocket-lang-item', 'trrocket-lang-' . $entry['code'] ), $extra );
+			return new \WP_Post(
+				(object) array(
+					'ID'                    => $id,
+					'db_id'                 => $id,
+					'post_type'             => 'nav_menu_item',
+					'post_status'           => 'publish',
+					'post_title'            => '',
+					'post_name'             => 'trrocket-lang-' . $entry['code'],
+					'post_parent'           => 0,
+					'menu_order'            => $order,
+					'menu_item_parent'      => (string) $parent,
+					'object_id'             => (string) $id,
+					'object'                => 'custom',
+					'type'                  => 'custom',
+					'type_label'            => 'Custom Link',
+					// HTML is what the walkers expect here (the_title is not escaped in menus):
+					// flag + name, kept away from the translation engine.
+					'title'                 => '<span class="trrocket-menu-lang" translate="no" lang="' . esc_attr( $entry['code'] ) . '">' . $this->label_html( $entry, $show ) . '</span>',
+					'url'                   => (string) $entry['href'],
+					'target'                => '',
+					'attr_title'            => (string) $entry['name'],
+					'description'           => '',
+					'classes'               => $classes,
+					'xfn'                   => '',
+					'current'               => false,
+					'current_item_ancestor' => false,
+					'current_item_parent'   => false,
+					'filter'                => 'raw',
+				)
+			);
+		};
+		$nuove = array();
+		if ( $dropdown ) {
+			$current = null;
+			foreach ( $entries as $e ) {
+				if ( $e['current'] ) {
+					$current = $e;
+				}
+			}
+			$current = $current ?? $entries[0];
+			// 1.8.49 (Tom, Astra: «mein Sprachmenü klappt immer auf wenn ich es mit dem Mauszeiger berühre… mit beiden
+			// Einstellungen»): in a classic theme's menu the theme opened our list on hover whatever «Open» said. On click,
+			// the list now waits for a click (switcher.js + frontend.css), as in the Navigation block.
+			// 17/11/2026 (Tom again: «the little arrow does not turn, with or without the Arrow option»): the arrow is the
+			// theme's; it turns while our list is open (frontend.css) and goes away when «Arrow» is off.
+			$parent  = $make( $current, $root, array_merge( array( 'menu-item-has-children', 'trrocket-lang-current' ), 'hover' === ( $s['dd_trigger'] ?? 'click' ) ? array() : array( 'trrocket-menu-click' ), empty( $s['dd_caret'] ) ? array( 'trrocket-menu-nocaret' ) : array() ) );
+			$nuove[] = $parent;
+			foreach ( $entries as $e ) {
+				if ( $e['code'] !== $current['code'] ) {
+					$nuove[] = $make( $e, (int) $parent->db_id, array() );
+				}
+			}
+		} else {
+			foreach ( $entries as $e ) {
+				$nuove[] = $make( $e, $root, $e['current'] ? array( 'trrocket-lang-current' ) : array() );
+			}
+		}
+		// The walkers draw the items in the order of this array: first or last in the menu (and in the
+		// phone menu, which is the same menu or the theme's own one).
+		if ( null !== $segnaposto ) {
+			$items = array_values( $items );
+			$at    = 0;
+			foreach ( $items as $k => $it ) {
+				if ( is_object( $it ) && isset( $it->url ) && \TranslateRocket\Admin\NavMenuSwitcher::PLACEHOLDER === (string) $it->url ) {
+					$at = $k;
+					break;
+				}
+			}
+			$items                   = array_merge( array_slice( $items, 0, $at ), $nuove, array_slice( $items, $at + 1 ) );
+			$this->in_menu_done      = true;
+			$this->placeholder_done  = true;
+			++$this->in_menu_times;
+			return $items;
+		}
+		$items = array_values( $items );
+		$pos   = (string) ( $s['menu_pos'] ?? 'end' );
+		$cut   = 'start' === $pos ? 0 : count( $items );
+		// 6/10/2026 (Federico): «right after this item» — after the chosen top-level item and its submenu.
+		if ( 'after' === $pos ) {
+			foreach ( $items as $k => $it ) {
+				if ( 0 === (int) ( $it->menu_item_parent ?? 0 ) && self::same_label( (string) ( $it->title ?? '' ), (string) ( $s['menu_after'] ?? '' ) ) ) {
+					for ( $cut = $k + 1; $cut < count( $items ) && 0 !== (int) ( $items[ $cut ]->menu_item_parent ?? 0 ); $cut++ ) {
+						continue;
+					}
+					break;
+				}
+			}
+		}
+		$items = array_merge( array_slice( $items, 0, $cut ), $nuove, array_slice( $items, $cut ) );
+		$this->in_menu_done = true;
+		++$this->in_menu_times;
+		if ( isset( $args->theme_location ) && in_array( (string) $args->theme_location, self::mobile_locations(), true ) ) {
+			$this->in_mobile_done = true;
+		}
+		return $items;
+	}
+
+	/**
+	 * Block themes: «the header menu» is the Navigation block. Every Navigation block of the
+	 * page gets the languages unless one menu was chosen (nav:<id>), then only that one.
+	 *
+	 * @param string[]                                                $hooked   Hooked block types.
+	 * @param string                                                  $position Relative position.
+	 * @param string                                                  $anchor   Anchor block type.
+	 * @param \WP_Block_Template|\WP_Post|array<string,mixed>|null $context  Where the anchor is.
+	 * @return string[]
+	 */
+	public function hook_navigation( $hooked, $position, $anchor, $context ) {
+		$pos = (string) ( self::menu_settings()['menu_pos'] ?? 'end' );
+		// «After this item»: hooked after every top-level link, kept only after the chosen one (hooked_submenu).
+		$ok = 'after' === $pos
+			? ( 'after' === $position && in_array( $anchor, array( 'core/navigation-link', 'core/navigation-submenu', 'core/home-link' ), true ) )
+			: ( ( 'start' === $pos ? 'first_child' : 'last_child' ) === $position && 'core/navigation' === $anchor );
+		if ( ! is_array( $hooked ) || ! $ok || is_admin() || ! self::in_menu() || ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() ) {
+			return $hooked;
+		}
+		$loc = (string) ( self::menu_settings()['menu_location'] ?? 'auto' );
+		if ( 0 === strpos( $loc, 'nav:' ) && ! ( $context instanceof \WP_Post && (int) substr( $loc, 4 ) === (int) $context->ID ) ) {
+			return $hooked;
+		}
+		$hooked[] = 'core/navigation-submenu';
+		return $hooked;
+	}
+
+	/**
+	 * The hooked submenu: the current language, the others inside. Labels are plain text
+	 * (the Navigation block does not take SVG in a label).
+	 *
+	 * @param array<string,mixed>|null $parsed   The hooked block.
+	 * @param string                   $type     Its type.
+	 * @param string                   $position Relative position.
+	 * @param array<string,mixed>      $anchor   The anchor block.
+	 * @param mixed                    $context  Where the anchor is.
+	 * @return array<string,mixed>|null
+	 */
+	public function hooked_submenu( $parsed, $type, $position, $anchor, $context ) {
+		unset( $type, $context );
+		if ( null === $parsed || Preview::hidden() ) {
+			return $parsed;
+		}
+		$s = self::menu_settings();
+		if ( 'after' === $position ) {
+			if ( 'after' !== ( $s['menu_pos'] ?? 'end' ) || false !== strpos( (string) ( $anchor['attrs']['className'] ?? '' ), 'trrocket-' )
+				|| ! self::same_label( (string) ( $anchor['attrs']['label'] ?? ( 'core/home-link' === ( $anchor['blockName'] ?? '' ) ? __( 'Home' ) : '' ) ), (string) ( $s['menu_after'] ?? '' ) ) ) { // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- the core label.
+				return null;
+			}
+		} elseif ( ! in_array( $position, array( 'first_child', 'last_child' ), true ) || 'core/navigation' !== ( $anchor['blockName'] ?? '' ) ) {
+			return $parsed;
+		}
+		$entries = $this->entries( array( 'type' => 'dropdown', 'current' => 'show' ), ! empty( $s['english_names'] ) );
+		if ( count( $entries ) < 2 ) {
+			return null;
+		}
+		$show = (string) ( $s['show'] ?? 'both' );
+		// The flag marks are for the site only: the block editor (which shows the header around the
+		// page too) would keep them as text in the label, and stalled on them.
+		$sito  = ! is_admin() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! wp_doing_ajax();
+		$label = function ( array $e ) use ( $show, $sito ) { // phpcs:ignore -- $this is bound.
+			$t    = self::label_text( $e, $show );
+			$this->nav_svg[ $e['code'] ] = (string) $e['svg'];
+			$flag = $sito && in_array( $show, array( 'both', 'flag', 'flagcode' ), true ) ? self::FLAG_MARK_OPEN . $e['code'] . self::FLAG_MARK_CLOSE . ( '' !== $t ? ' ' : '' ) : '';
+			return $flag . ( '' !== $t || '' !== $flag ? $t : strtoupper( explode( '-', (string) $e['code'] )[0] ) );
+		};
+		$current = $entries[0];
+		foreach ( $entries as $e ) {
+			if ( $e['current'] ) {
+				$current = $e;
+			}
+		}
+		$inner = array();
+		foreach ( $entries as $e ) {
+			if ( $e['code'] === $current['code'] ) {
+				continue;
+			}
+			$inner[] = array(
+				'blockName'    => 'core/navigation-link',
+				'attrs'        => array( 'label' => esc_html( $label( $e ) ), 'url' => (string) $e['href'], 'kind' => 'custom', 'isTopLevelLink' => false, 'className' => 'trrocket-lang-item trrocket-lang-' . $e['code'] ),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			);
+		}
+		$this->in_menu_done = true;
+		return array(
+			'blockName'    => 'core/navigation-submenu',
+			'attrs'        => array( 'label' => esc_html( $label( $current ) ), 'url' => (string) $current['href'], 'kind' => 'custom', 'className' => 'trrocket-lang-item trrocket-lang-current' ),
+			'innerBlocks'  => $inner,
+			'innerHTML'    => '',
+			'innerContent' => array_fill( 0, count( $inner ), null ),
+		);
+	}
+
+	/**
+	 * Two menu labels name the same item (tags, entities, case and spaces aside).
+	 *
+	 * @param string $a Label.
+	 * @param string $b Label.
+	 */
+	public static function same_label( string $a, string $b ): bool {
+		$n = static function ( string $x ): string {
+			$x = html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES, 'UTF-8' );
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) preg_replace( '/\s+/u', ' ', $x ) ), 'UTF-8' ) : strtolower( trim( $x ) );
+		};
+		return '' !== $n( $b ) && $n( $a ) === $n( $b );
+	}
+
+	const FLAG_MARK_OPEN  = '[[trrflag:';
+
+	/**
+	 * Flags (custom ones included) of the languages put in a Navigation block.
+	 *
+	 * @var array<string,string>
+	 */
+	private $nav_svg = array();
+
+	const FLAG_MARK_CLOSE = ']]';
+
+	/**
+	 * Our Navigation-block items: the flag marks become flags in the text, and are
+	 * dropped from attributes (aria-label «English submenu» must stay plain words).
+	 *
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function nav_flags( $html, $block ) {
+		if ( ! is_string( $html ) || false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'trrocket-lang-' ) ) {
+			return $html;
+		}
+		if ( false !== strpos( (string) ( $block['attrs']['className'] ?? '' ), 'trrocket-lang-current' ) && 'click' === ( self::menu_settings()['dd_trigger'] ?? '' ) ) {
+			$html = self::nav_on_click( $html );
+		}
+		// 26/10/2026 (sito di prova su Aruba, Twenty Twenty-Five: in /it/ la voce «English» del menu era diventata «Inglese»):
+		// the language names of the Navigation block are never translated — as the classic menu's (translate="no").
+		if ( class_exists( '\WP_HTML_Tag_Processor' ) && false !== strpos( $html, 'wp-block-navigation-item__label' ) ) {
+			$p = new \WP_HTML_Tag_Processor( $html );
+			while ( $p->next_tag( array( 'class_name' => 'wp-block-navigation-item__label' ) ) ) {
+				$p->set_attribute( 'translate', 'no' );
+			}
+			$html = $p->get_updated_html();
+		}
+		if ( false === strpos( $html, self::FLAG_MARK_OPEN ) ) {
+			return $html;
+		}
+		$mark = '/' . preg_quote( self::FLAG_MARK_OPEN, '/' ) . '([a-z0-9-]{2,12})' . preg_quote( self::FLAG_MARK_CLOSE, '/' ) . '\s*/';
+		$html = (string) preg_replace_callback(
+			'/="[^"]*"/',
+			static function ( $m ) use ( $mark ) {
+				return (string) preg_replace( $mark, '', $m[0] );
+			},
+			$html
+		);
+		return (string) preg_replace_callback(
+			$mark,
+			function ( $m ) {
+				$svg = $this->nav_svg[ $m[1] ] ?? \TranslateRocket\Flags::markup( $m[1] );
+				return '' !== $svg ? '<span class="trrocket-flag-wrap" aria-hidden="true">' . $svg . '</span> ' : '';
+			},
+			$html
+		);
+	}
+
+	/**
+	 * WordPress adds the «open on hover» handlers to every submenu once the whole
+	 * Navigation block is drawn: ours, when it opens on click, loses them again.
+	 *
+	 * @param string $html Rendered Navigation block.
+	 */
+	public function nav_no_hover( $html ) {
+		if ( ! is_string( $html ) || false === strpos( $html, 'trrocket-lang-current' ) || ! class_exists( '\WP_HTML_Tag_Processor' ) ) {
+			return $html;
+		}
+		$p = new \WP_HTML_Tag_Processor( $html );
+		while ( $p->next_tag( array( 'tag_name' => 'LI', 'class_name' => 'trrocket-lang-current' ) ) ) {
+			if ( $p->has_class( 'open-on-click' ) ) {
+				$p->remove_attribute( 'data-wp-on--pointerenter' );
+				$p->remove_attribute( 'data-wp-on--pointerleave' );
+			}
+		}
+		return $p->get_updated_html();
+	}
+
+	/**
+	 * «Open: on click» for our languages submenu in a Navigation block, without
+	 * changing how the theme's other submenus open. The block hands this choice
+	 * only to the whole menu, so our item is drawn the way WordPress draws an
+	 * on-click submenu: the label is the button, no opening on hover.
+	 *
+	 * @param string $html Rendered submenu.
+	 */
+	private static function nav_on_click( string $html ): string {
+		$first = strpos( $html, '<li' );
+		$end   = false !== $first ? strpos( $html, '>', $first ) : false;
+		if ( false === $end ) {
+			return $html;
+		}
+		$li   = substr( $html, $first, $end - $first + 1 );
+		$li2  = str_replace( 'open-on-hover-click', 'open-on-click', $li );
+		$li2  = (string) preg_replace( '/\s+data-wp-on--pointer(?:enter|leave)="[^"]*"/', '', $li2 );
+		$html = substr( $html, 0, $first ) . $li2 . substr( $html, $end + 1 );
+		return (string) preg_replace(
+			'#<a class="wp-block-navigation-item__content"[^>]*>(.*?)</a>\s*<button([^>]*?)aria-label="([^"]*)"([^>]*?)class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle"[^>]*>(.*?)</button>#s',
+			'<button$2aria-label="$3"$4class="wp-block-navigation-item__content wp-block-navigation-submenu__toggle" aria-expanded="false">$1</button><span class="wp-block-navigation__submenu-icon">$5</span>',
+			$html,
+			1
+		);
+	}
+
+	/**
 	 * Core builder shared by the shortcode, block and floating switcher.
 	 *
 	 * @param array{type:string,show:string,current:string} $atts    Resolved options.
 	 * @param bool                                           $english Use English language names.
 	 */
 	private function build( array $atts, bool $english ): string {
+		$entries = $this->entries( $atts, $english );
+		if ( empty( $entries ) ) {
+			return '';
+		}
+		return $this->draw( $entries, $atts );
+	}
+
+	/**
+	 * The languages to show, each with its address for the page being viewed.
+	 *
+	 * @param array<string,mixed> $atts    Resolved options (type, current).
+	 * @param bool                $english Use English language names.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function entries( array $atts, bool $english ): array {
 		$router = Plugin::instance()->router();
 		// Le lingue ancora in lavorazione non compaiono nel selettore: chi le
 		// sta traducendo (di norma l'amministratore) le vede lo stesso.
 		$langs  = $router->public_languages();
-		if ( $this->solo_pubbliche ) {
+		// The Switcher page's «Your site, live» is the visitors' view: no offline languages there either.
+		if ( $this->solo_pubbliche || null !== self::trying() ) {
 			$langs = array_values( array_diff( $langs, $router->offline_languages() ) );
 		}
 		if ( count( $langs ) < 2 ) {
-			return '';
+			return array();
 		}
 
 		$current = $router->current_language();
@@ -600,7 +1577,7 @@ class Switcher {
 		foreach ( $langs as $code ) {
 			$is_current = ( $code === $current );
 			// A dropdown always needs the current language for its toggle button.
-			if ( $is_current && 'hide' === $atts['current'] && 'dropdown' !== $atts['type'] ) {
+			if ( $is_current && 'hide' === ( $atts['current'] ?? 'show' ) && 'dropdown' !== ( $atts['type'] ?? '' ) ) {
 				continue;
 			}
 
@@ -629,10 +1606,16 @@ class Switcher {
 			);
 		}
 
-		if ( empty( $entries ) ) {
-			return '';
-		}
+		return $entries;
+	}
 
+	/**
+	 * Draw the entries in the chosen layout.
+	 *
+	 * @param array<int,array<string,mixed>> $entries Entries.
+	 * @param array<string,mixed>            $atts    Resolved options.
+	 */
+	private function draw( array $entries, array $atts ): string {
 		if ( 'dropdown' === $atts['type'] ) {
 			return $this->render_dropdown( $entries, (string) $atts['show'], (string) ( $atts['trigger'] ?? 'click' ), '0' !== (string) ( $atts['caret'] ?? '1' ) );
 		}
@@ -648,7 +1631,7 @@ class Switcher {
 			$nx = '<button type="button" class="trrocket-scroll-next" aria-label="' . esc_attr__( 'More', 'translate-rocket' ) . '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>';
 			return '<div class="trrocket-scroll">' . $pv . '<div class="trrocket-scroll-viewport"><ul class="trrocket-switcher trrocket-scroll-track">' . $items . '</ul></div>' . $nx . '</div>';
 		}
-		return $this->render_list( $entries, 'list' === $atts['type'], (string) $atts['show'] );
+		return $this->render_list( $entries, 'list' === $atts['type'], (string) $atts['show'], 'grid' === $atts['type'] );
 	}
 
 	/**
@@ -690,14 +1673,43 @@ class Switcher {
 	 * @param array<string,mixed> $entry Entry.
 	 * @param string              $show  both|flag|name|code|flagcode.
 	 */
+	private static function base_shared( string $code ): bool {
+		$code = strtolower( $code );
+		$base = explode( '-', $code )[0];
+		$s    = \TranslateRocket\Settings::get();
+		$all  = array_merge( (array) ( $s['target_languages'] ?? array() ), array( (string) ( $s['default_language'] ?? '' ) ) );
+		if ( class_exists( '\TranslateRocket\Plugin' ) ) {
+			$all[] = (string) \TranslateRocket\Plugin::instance()->router()->default_language();
+		}
+		foreach ( $all as $other ) {
+			$other = strtolower( (string) $other );
+			if ( $other !== $code && explode( '-', $other )[0] === $base ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The words next to the flag, if any (see label_text()).
+	 *
+	 * @param array<string,mixed> $entry Entry.
+	 * @param string              $show  both|flag|name|code|flagcode.
+	 */
 	private static function label_text( array $entry, string $show ): string {
 		if ( 'flag' === $show ) {
 			return '';
 		}
 		if ( 'code' === $show || 'flagcode' === $show ) {
 			// The bit before any region suffix, upper-cased: pt-br becomes PT.
-			$code = (string) ( $entry['code'] ?? '' );
-			return strtoupper( explode( '-', $code )[0] );
+			$code  = (string) ( $entry['code'] ?? '' );
+			$parts = explode( '-', $code );
+			// 7/11/2026 (lungomare.ee, «второй значок DE на CH»): with de and de-ch both on, two «DE» side by side.
+			// When another active language shares the base, the region is shown: DE-CH.
+			if ( count( $parts ) > 1 && self::base_shared( $code ) ) {
+				return strtoupper( $code );
+			}
+			return strtoupper( $parts[0] );
 		}
 		return (string) $entry['name'];
 	}
@@ -709,8 +1721,8 @@ class Switcher {
 	 * @param bool                           $vertical Stack vertically.
 	 * @param string                         $show     both|flag|name.
 	 */
-	private function render_list( array $entries, bool $vertical, string $show ): string {
-		$class = 'trrocket-switcher' . ( $vertical ? ' trrocket-vertical' : '' );
+	private function render_list( array $entries, bool $vertical, string $show, bool $grid = false ): string {
+		$class = 'trrocket-switcher' . ( $vertical ? ' trrocket-vertical' : '' ) . ( $grid ? ' trrocket-grid' : '' );
 		$items = '';
 		foreach ( $entries as $entry ) {
 			$label = $this->label_html( $entry, $show );
@@ -748,16 +1760,25 @@ class Switcher {
 			return '';
 		}
 
+		// 1.8.51: a panel lists every language in its usual order, the current one highlighted in its place.
+		$panel  = $this->dd['cols'] > 1;
+		$word   = 'word' === $this->dd['label'];
 		$menu   = '';
 		$widest = $current;
-		foreach ( $others as $entry ) {
+		foreach ( ( $panel ? $entries : $others ) as $entry ) {
+			if ( $panel && (string) $entry['code'] === (string) $current['code'] ) {
+				$menu .= '<li class="trrocket-current"><span>' . $this->label_html( $entry, $show ) . '</span></li>';
+				continue;
+			}
 			$menu .= '<li><a href="' . esc_url( $entry['href'] ) . '">' . $this->label_html( $entry, $show ) . '</a></li>';
 			if ( mb_strlen( self::label_text( $entry, $show ) ) > mb_strlen( self::label_text( $widest, $show ) ) ) {
 				$widest = $entry;
 			}
 		}
 
-		$dd_class   = 'trrocket-dd' . ( 'hover' === $trigger ? ' trrocket-dd-hover' : '' );
+		$dd_class   = 'trrocket-dd' . ( 'hover' === $trigger ? ' trrocket-dd-hover' : '' )
+			. ( $panel ? ' trrocket-dd-panel trrocket-dd-cols-' . (int) $this->dd['cols'] : '' )
+			. ( $word ? ' trrocket-dd-word' : '' );
 		$caret_html = $caret
 			? '<span class="trrocket-dd-caret" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
 			: '';
@@ -780,6 +1801,12 @@ class Switcher {
 		if ( '' !== self::label_text( $widest, $show ) && false !== strpos( $anchor_label, $nome_largo ) ) {
 			$anchor_label = str_replace( $nome_largo, '<span class="trrocket-name trrocket-dd-names">' . $tutti . '</span>', $anchor_label );
 		}
+		// The button says «Language» (or the owner's word) instead of the current language: the word alone gives the width.
+		$toggle_label = $this->label_html( $current, $show );
+		if ( $word ) {
+			$toggle_label = '<span class="trrocket-name trrocket-dd-wordtext">' . esc_html( '' !== $this->dd['text'] ? $this->dd['text'] : __( 'Language', 'translate-rocket' ) ) . '</span>';
+			$anchor_label = $toggle_label;
+		}
 		$anchor = '<div class="trrocket-dd-anchor" aria-hidden="true">'
 			. '<span class="trrocket-dd-toggle">' . $anchor_label . $caret_html . '</span>'
 			. '</div>';
@@ -788,7 +1815,7 @@ class Switcher {
 			. $anchor
 			. '<div class="trrocket-dd-overlay">'
 			. '<button type="button" class="trrocket-dd-toggle" aria-haspopup="true" aria-expanded="false">'
-			. $this->label_html( $current, $show )
+			. $toggle_label
 			. $caret_html
 			. '</button>'
 			. '<ul class="trrocket-dd-menu">' . $menu . '</ul>'

@@ -13,6 +13,7 @@ use TranslateRocket\Plugin;
 use TranslateRocket\Strings;
 use TranslateRocket\Settings;
 use TranslateRocket\NoTranslate;
+use TranslateRocket\Kses;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,6 +74,24 @@ class Gettext {
 	 * @var array<string,array{original:string,type:string,context:string}>
 	 */
 	private $collected = array();
+
+	/**
+	 * 24/10/2026 (Alexey: «Restore Original» in the visual editor, saved, «nothing changed»): with the interface in the
+	 * visitor's language, a theme or shop label reaches the page already translated by WordPress («In den Warenkorb»),
+	 * and the editor took that for the original. Here: text as WordPress translated it => its real original
+	 * («Add to cart»), for this request, so the editor's «Restore original» brings back the real one.
+	 *
+	 * @var array<string,string>
+	 */
+	public static $originals = array();
+
+	/**
+	 * 1/11/2026 (1.8.30.4): every label WordPress itself translated on this request, core included («Cerca», the
+	 * 404 page): the visitor already reads it in the page language, so the visual editor does not count it as missing.
+	 *
+	 * @var array<string,bool>
+	 */
+	public static $wp_translated = array();
 
 	/**
 	 * Whether the document <head> is done (global styles generated). We only
@@ -144,7 +163,52 @@ class Gettext {
 	 * @param string $domain      Text domain.
 	 */
 	public function filter( $translation, $text, $domain ): string {
+		self::remember( (string) $translation, (string) $text, (string) $domain );
 		return $this->handle( (string) $translation, (string) $domain );
+	}
+
+	/**
+	 * Remember the real original of a label WordPress translated (see $originals).
+	 */
+	/**
+	 * 24/10/2026: the visual editor of a translated page (?trr-edit): note the real original of every label WordPress
+	 * translates. Independent of this class's own layer (not booted): only remembers, changes nothing.
+	 */
+	public static function hook_originals(): void {
+		add_filter(
+			'gettext',
+			static function ( $translation, $text, $domain ) {
+				self::remember( (string) $translation, (string) $text, (string) $domain );
+				return $translation;
+			},
+			PHP_INT_MAX,
+			3
+		);
+		add_filter(
+			'gettext_with_context',
+			static function ( $translation, $text, $context, $domain ) {
+				self::remember( (string) $translation, (string) $text, (string) $domain );
+				return $translation;
+			},
+			PHP_INT_MAX,
+			4
+		);
+	}
+
+	private static function remember( string $translation, string $text, string $domain ): void {
+		if ( 'translate-rocket' !== $domain && $translation !== $text && count( self::$wp_translated ) < 5000 ) {
+			$t = trim( $translation );
+			if ( '' !== $t ) {
+				self::$wp_translated[ $t ] = true;
+			}
+		}
+		if ('translate-rocket' === $domain || 'default' === $domain || '' === $domain || $translation === $text || count( self::$originals ) > 3000 ) {
+			return;
+		}
+		$k = trim( $translation );
+		if ( '' !== $k && '' !== trim( $text ) && ! isset( self::$originals[ $k ] ) ) {
+			self::$originals[ $k ] = trim( $text );
+		}
 	}
 
 	/**
@@ -156,6 +220,7 @@ class Gettext {
 	 * @param string $domain      Text domain.
 	 */
 	public function filter_ctx( $translation, $text, $context, $domain ): string {
+		self::remember( (string) $translation, (string) $text, (string) $domain );
 		return $this->handle( (string) $translation, (string) $domain );
 	}
 
@@ -185,7 +250,7 @@ class Gettext {
 		if ( ! $this->do_collect ) {
 			$text = trim( $translation );
 			if ( '' !== $text && isset( $this->map[ $text ] ) ) {
-				return str_replace( $text, $this->map[ $text ], $translation );
+				return str_replace( $text, Kses::plain_like( $text, $this->map[ $text ] ), $translation );
 			}
 			return $translation;
 		}
@@ -209,7 +274,7 @@ class Gettext {
 		}
 
 		if ( isset( $this->map[ $text ] ) ) {
-			return str_replace( $text, $this->map[ $text ], $translation );
+			return str_replace( $text, Kses::plain_like( $text, $this->map[ $text ] ), $translation );
 		}
 		return $translation;
 	}

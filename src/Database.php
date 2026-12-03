@@ -24,7 +24,8 @@ class Database {
 	/**
 	 * Schema version. Bump when the table structure changes.
 	 */
-	const DB_VERSION = '5';
+	const DB_VERSION = '12'; // 12: code kept because translated somewhere, copied as it is into the other languages (1.8.37). 11: WordPress JS templates «<# … #>» (1.8.33). 10: the clean-up of schema 9 once more, with code examples made only of tags (1.8.12)
+	// 6: the search index (14/10/2026); 7: visits per language (1.8.6); 8: the pages of the search index, for the light suggestions (1.8.10); 9: addresses, codes and tags collected as sentences removed (1.8.11)
 
 	/**
 	 * Source strings table name.
@@ -59,7 +60,7 @@ class Database {
 	public static function missing_tables(): array {
 		global $wpdb;
 		$missing = array();
-		foreach ( array( self::strings_table(), self::translations_table(), self::occurrences_table() ) as $table ) {
+		foreach ( array( self::strings_table(), self::translations_table(), self::occurrences_table(), \TranslateRocket\Frontend\Search::table(), \TranslateRocket\Frontend\Search::posts_table(), \TranslateRocket\Stats::table() ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- schema check, table name is internal.
 			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
 			if ( $found !== $table ) {
@@ -76,11 +77,79 @@ class Database {
 		if ( get_option( 'trrocket_db_version' ) === self::DB_VERSION ) {
 			return;
 		}
-		self::create_tables();
-		self::backfill_text_hash();
-		self::remove_orphans();
-		self::remove_customer_details();
-		update_option( 'trrocket_db_version', self::DB_VERSION );
+		// 1.8.14 (oasicana.it on Aruba: «the update of TranslateRocket from 1.8.11 to 1.8.13 failed», and «it happens
+		// often»): right after an automatic update WordPress loads the home page once to look for a fatal error, and
+		// rolls the update back if that request fails or takes over 50 seconds. That request was the first one of the new
+		// version, so it ran the whole schema upgrade — tables, then every sentence scanned — on a slow shared host. The
+		// check is left alone: the upgrade runs on the next request.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only read to recognise WordPress's own check.
+		if ( isset( $_REQUEST['wp_scrape_key'], $_REQUEST['wp_scrape_nonce'] ) ) {
+			return;
+		}
+		// One request at a time: on a visited site the first seconds after an update brought several requests, each
+		// running the same upgrade. A lock older than 5 minutes (a request killed) is taken over.
+		if ( ! add_option( 'trrocket_db_upgrading', time(), '', 'no' ) ) {
+			if ( time() - (int) get_option( 'trrocket_db_upgrading', 0 ) < 5 * MINUTE_IN_SECONDS ) {
+				return;
+			}
+			update_option( 'trrocket_db_upgrading', time(), false );
+		}
+		try {
+			self::create_tables();
+			self::backfill_text_hash();
+			self::remove_orphans();
+			self::remove_customer_details();
+			self::remove_untranslatable();
+			update_option( 'trrocket_db_version', self::DB_VERSION );
+		} finally {
+			delete_option( 'trrocket_db_upgrading' );
+		}
+	}
+
+	/**
+	 * Sentences that are not sentences (schema 9, 1.8.11): addresses, paths, domains, bare tags, language codes
+	 * collected before Engine::is_noise() learnt to leave them out. They can never be translated, so they kept
+	 * every language short of 100%. Only the ones nobody translated go; a row somebody did translate stays.
+	 */
+	public static function remove_untranslatable(): void {
+		global $wpdb;
+		$st  = self::strings_table();
+		$tr  = self::translations_table();
+		$occ = self::occurrences_table();
+		$ids = array();
+		$da  = 0;
+		do {
+			$righe = $wpdb->get_results( $wpdb->prepare( "SELECT id, original FROM {$st} WHERE id > %d AND type <> 'image' ORDER BY id ASC LIMIT 2000", $da ) ); // phpcs:ignore WordPress.DB
+			foreach ( (array) $righe as $r ) {
+				$da = (int) $r->id;
+				if ( \TranslateRocket\Frontend\Engine::is_noise( (string) $r->original ) ) {
+					$ids[] = (int) $r->id;
+				}
+			}
+		} while ( count( (array) $righe ) === 2000 );
+		$tenute = array();
+		foreach ( array_chunk( $ids, 500 ) as $parte ) {
+			$lista    = implode( ',', $parte );
+			$tradotte = $wpdb->get_col( "SELECT DISTINCT string_id FROM {$tr} WHERE string_id IN ({$lista}) AND status > 0 AND translation IS NOT NULL AND translation <> ''" ); // phpcs:ignore WordPress.DB
+			$tenute   = array_merge( $tenute, array_map( 'intval', (array) $tradotte ) );
+			$via      = array_values( array_diff( $parte, array_map( 'intval', (array) $tradotte ) ) );
+			if ( empty( $via ) ) {
+				continue;
+			}
+			$lista = implode( ',', $via );
+			$wpdb->query( "DELETE FROM {$occ} WHERE string_id IN ({$lista})" ); // phpcs:ignore WordPress.DB
+			$wpdb->query( "DELETE FROM {$tr} WHERE string_id IN ({$lista})" ); // phpcs:ignore WordPress.DB
+			$wpdb->query( "DELETE FROM {$st} WHERE id IN ({$lista})" ); // phpcs:ignore WordPress.DB
+		}
+		// 1.8.37 (Federico, trqa-tre: Spanish «always 99%»): a piece of code («<# if ( lock ) { #>») that an engine had
+		// «translated» in one language («.») stayed, and every other language kept it as missing for ever. The ones kept
+		// are copied as they are into the languages that miss them: nothing is deleted, and every language can reach 100%.
+		if ( $tenute ) {
+			$lingue = (array) ( Settings::get()['target_languages'] ?? array() );
+			if ( $lingue ) {
+				Strings::keep_as_is( $tenute, $lingue );
+			}
+		}
 	}
 
 	/**
@@ -281,9 +350,47 @@ class Database {
 			KEY url_hash (url_hash)
 		) {$charset};";
 
+		// The search index (6, 14/10/2026): which content sentences each page has, and where (title, excerpt, body).
+		$search     = \TranslateRocket\Frontend\Search::table();
+		$sql_search = "CREATE TABLE {$search} (
+			post_id BIGINT UNSIGNED NOT NULL,
+			string_id BIGINT UNSIGNED NOT NULL,
+			weight TINYINT UNSIGNED NOT NULL DEFAULT 1,
+			PRIMARY KEY  (post_id,string_id),
+			KEY string_id (string_id)
+		) {$charset};";
+
+		// The pages of the search index (8, 1.8.10): address, title and kind of every indexed page, so the light
+		// suggestions endpoint (suggest.php, loaded with SHORTINIT) can answer without WordPress's permalinks.
+		$posts     = \TranslateRocket\Frontend\Search::posts_table();
+		$sql_posts = "CREATE TABLE {$posts} (
+			post_id BIGINT UNSIGNED NOT NULL,
+			url TEXT NOT NULL,
+			title TEXT NOT NULL,
+			ptype VARCHAR(40) NOT NULL DEFAULT '',
+			label VARCHAR(100) NOT NULL DEFAULT '',
+			PRIMARY KEY  (post_id)
+		) {$charset};";
+
+		// Visits per language (7, 1.8.6): one row per day, language, page and browser language — no visitor data.
+		$stats     = \TranslateRocket\Stats::table();
+		$sql_stats = "CREATE TABLE {$stats} (
+			day DATE NOT NULL,
+			lang VARCHAR(20) NOT NULL,
+			path_hash CHAR(40) NOT NULL,
+			path VARCHAR(191) NOT NULL,
+			browser VARCHAR(3) NOT NULL DEFAULT '',
+			views INT UNSIGNED NOT NULL DEFAULT 0,
+			PRIMARY KEY  (day,lang,path_hash,browser),
+			KEY lang_day (lang,day)
+		) {$charset};";
+
 		dbDelta( $sql_strings );
 		dbDelta( $sql_translations );
 		dbDelta( $sql_occurrences );
+		dbDelta( $sql_search );
+		dbDelta( $sql_posts );
+		dbDelta( $sql_stats );
 
 		// If a table still isn't there, the plugin can't store anything — make that
 		// loud rather than letting saves fail silently later.

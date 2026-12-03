@@ -21,7 +21,7 @@ class Growth {
 	const WELCOME_DONE   = 'trrocket_welcome_dismissed';
 	const DONATE_DONE    = 'trrocket_donate_dismissed';
 	const SITE           = 'https://translaterocket.com/';
-	const REVIEW_URL     = 'https://wordpress.org/support/plugin/translate-rocket/reviews/#new-post';
+	const REVIEW_URL     = 'https://www.trustpilot.com/evaluate/translaterocket.com'; // 28/10/2026: le recensioni su wp.org sono state azzerate
 
 	/** Ask for a review only once the plugin has actually done something useful. */
 	const REVIEW_MIN_STRINGS = 50;
@@ -271,7 +271,9 @@ class Growth {
 		$schermata = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$sul_wizard = ( $schermata && false !== strpos( (string) $schermata->id, 'translate-rocket-wizard' ) );
 
-		if ( ! $sul_wizard && ! get_option( self::WELCOME_DONE ) && $age < ( self::WELCOME_MAX_DAYS * DAY_IN_SECONDS ) ) {
+		// 25/10/2026 (sito di prova su Cloudways): after the wizard the languages are picked and the first page translated —
+		// «Start with … pick your languages» on the next screen read as if nothing had been done.
+		if ( ! $sul_wizard && ! get_option( 'trrocket_wizard_done' ) && ! get_option( self::WELCOME_DONE ) && $age < ( self::WELCOME_MAX_DAYS * DAY_IN_SECONDS ) ) {
 			// Finche' la procedura guidata non e' stata completata, e' li' che
 			// conviene mandare la gente: fa le stesse scelte, ma accompagnate.
 			$primo_passo = get_option( 'trrocket_wizard_done' )
@@ -303,8 +305,11 @@ class Growth {
 		if ( ! $nostra ) {
 			return;
 		}
+		// And only on «Next steps», the screen where the person looks at what is done: on every
+		// other screen it sat above the work (5/10/2026, «too invasive»).
+		$sui_passi = false !== strpos( (string) $schermata->id, 'translate-rocket-next' );
 		$done = ( get_option( self::REVIEW_DONE ) || self::snoozed( self::REVIEW_SNOOZE ) ) ? 0 : $this->translated_count();
-		if ( ! get_option( self::REVIEW_DONE )
+		if ( $sui_passi && ! get_option( self::REVIEW_DONE )
 			&& ! self::snoozed( self::REVIEW_SNOOZE )
 			&& $age > ( self::REVIEW_MIN_DAYS * DAY_IN_SECONDS )
 			&& $done >= self::REVIEW_MIN_STRINGS ) {
@@ -312,8 +317,8 @@ class Growth {
 			echo '<div class="notice notice-info is-dismissible" data-trrocket="review"><p>';
 			printf(
 				/* translators: %s: number of strings translated on this site. */
-				esc_html__( 'TranslateRocket has translated %s strings on this site, for free. It has no paid version: reviews are the only thing that helps other people find it. Would you leave one?', 'translate-rocket' ),
-				'<strong>' . esc_html( number_format_i18n( $done ) ) . '</strong>'
+				esc_html__( 'TranslateRocket has translated %s strings on this site, for free. Reviews are what helps other people find it. Would you leave one?', 'translate-rocket' ),
+				'<strong>' . esc_html( Formati::number( $done ) ) . '</strong>'
 			);
 			echo ' <a class="button button-primary button-small trr-review-go" style="margin-left:6px" href="' . esc_url( self::REVIEW_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Write a review', 'translate-rocket' ) . '</a>';
 			echo ' &middot; <a href="' . esc_url( $this->link( 'support' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Something is wrong instead', 'translate-rocket' ) . '</a>';
@@ -325,7 +330,7 @@ class Growth {
 		}
 
 		// After 30 days: a gentle, one-time donation nudge (no tracking — just a link).
-		if ( ! get_option( self::DONATE_DONE ) && ! self::snoozed( self::DONATE_SNOOZE ) && $age > ( 30 * DAY_IN_SECONDS ) ) {
+		if ( $sui_passi && ! get_option( self::DONATE_DONE ) && ! self::snoozed( self::DONATE_SNOOZE ) && $age > ( 30 * DAY_IN_SECONDS ) ) {
 			$this->notice_shown = true;
 			echo '<div class="notice notice-success is-dismissible" data-trrocket="donate"><p>';
 			echo '❤️ ' . esc_html__( 'You’ve been translating with TranslateRocket for a while now. It’s free forever, and it stays maintained either way — if it saved you a paid plugin, a donation is a nice way to say thanks.', 'translate-rocket' );
@@ -368,7 +373,7 @@ class Growth {
 
 			<div class="trrocket-card">
 				<h2>⭐ <?php esc_html_e( 'Leave a review', 'translate-rocket' ); ?></h2>
-				<p><?php esc_html_e( 'If TranslateRocket helps you, a review on WordPress.org means a lot.', 'translate-rocket' ); ?></p>
+				<p><?php esc_html_e( 'If TranslateRocket helps you, a review on Trustpilot means a lot.', 'translate-rocket' ); ?></p>
 				<a class="button" href="<?php echo esc_url( self::REVIEW_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Write a review', 'translate-rocket' ); ?></a>
 			</div>
 

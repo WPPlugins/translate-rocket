@@ -22,6 +22,10 @@ class Cache {
 	private const PREFIX     = 'trrocket_pc_';
 	/** Cron event of the CDN purge (see purge_remote_later()). */
 	public const REMOTE_EVENT = 'trrocket_purge_remote';
+	/** Cron event of the flush booked by background work (see flush_background()). */
+	public const QUIET_EVENT = 'trrocket_flush_quiet';
+	/** Option: when background work last emptied the caches. */
+	private const QUIET_LAST = 'trrocket_flush_quiet_last';
 	private const TTL        = 21600; // 6 hours.
 
 	/**
@@ -32,6 +36,12 @@ class Cache {
 			return false; // Never serve a shared cache to a logged-in user.
 		}
 		$on = ! empty( Settings::get()['cache_pages'] );
+		// 1.8.6: with another page cache on the site, ours steps aside by itself — two caches on top of each
+		// other keep serving an old translation even after the outer one is cleared (Conflicts). The saved
+		// setting does not change: without that cache, ours is back.
+		if ( $on && array() !== Conflicts::page_caches() ) {
+			$on = false;
+		}
 		return (bool) apply_filters( 'trrocket_enable_cache', $on );
 	}
 
@@ -128,10 +138,18 @@ class Cache {
 			return;
 		}
 		self::$da_svuotare = true;
+		// 1.8.38 (10/11/2026, dgtlagence.com on LiteSpeed: «the changes appear to be saved, but are not reflected on
+		// the live website»): server caches like LiteSpeed are emptied with a header of the response, and at the end
+		// of an AJAX or REST save the answer had already left — the request to empty them came too late and the
+		// visitors kept the old page. The small answer of such a save now waits in a buffer, and the flush runs
+		// before WordPress lets it go (its own shutdown step has priority 1).
+		if ( ! headers_sent() && ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) ) {
+			ob_start();
+		}
 		// On WP-CLI and inside `php -r` there is no shutdown action to lean on, so
 		// register with PHP itself: the cache must be dropped there too.
 		if ( function_exists( 'add_action' ) ) {
-			add_action( 'shutdown', array( __CLASS__, 'flush_booked' ), 1 );
+			add_action( 'shutdown', array( __CLASS__, 'flush_booked' ), 0 );
 		}
 		register_shutdown_function( array( __CLASS__, 'flush_booked' ) );
 	}
@@ -144,10 +162,115 @@ class Cache {
 			return;
 		}
 		self::$da_svuotare = false;
+		if ( self::$bulk ) {
+			self::flush_background();
+			return;
+		}
 		self::flush();
 	}
 
-	public static function flush(): void {
+	/**
+	 * Whether this request is one step of a long run over the whole site (see bulk_step()).
+	 *
+	 * @var bool
+	 */
+	private static $bulk = false;
+
+	/**
+	 * 2/11/2026 (1.8.30.5, a deactivation «slow»: a WooCommerce shop with 277,000 sentences, 110,000 translated in 20
+	 * hours by the browser engine, WP Fastest Cache): every batch of 60 sentences the browser saved emptied the whole
+	 * site's page cache, about every 40 s for the whole day, so the shop ran without its cache. The same for each
+	 * 25-second step of «Translate all». One step of such a run is now background work: the caches are emptied at most
+	 * every ten minutes (flush_background()), and the run's last step empties them at once (bulk_done()).
+	 */
+	public static function bulk_step(): void {
+		self::bulk_mode();
+		self::flush_later();
+	}
+
+	/**
+	 * This request is part of a long run: whatever books a flush here (a translation reused and saved while handing
+	 * out the next batch) empties the site's caches at most every ten minutes, not at once.
+	 */
+	public static function bulk_mode(): void {
+		self::$bulk = true;
+	}
+
+	/**
+	 * The last step of a long run: everything it translated shows now.
+	 */
+	public static function bulk_done(): void {
+		self::$bulk        = false;
+		self::$da_svuotare = false;
+		wp_clear_scheduled_hook( self::QUIET_EVENT );
+		update_option( self::QUIET_LAST, time(), false );
+		self::flush();
+	}
+
+	/**
+	 * A run found nothing left to do: if a flush is still waiting for its ten minutes, it happens now.
+	 */
+	public static function bulk_done_if_waiting(): void {
+		if ( wp_next_scheduled( self::QUIET_EVENT ) ) {
+			self::bulk_done();
+		}
+	}
+
+	/**
+	 * 21/10/2026 (translaterocket.com, a server with one CPU: the home page was a cache MISS three times in a minute,
+	 * visitors waited 4-7 s): background work — Labs translating the whole site, the hourly rounds, WP-CLI — emptied
+	 * EVERY cache (ours, Breeze, Varnish, the object cache) after each page, every two minutes for hours. Background
+	 * work now empties them at most once every ten minutes, and books the last flush so its last translation still
+	 * shows within ten minutes. What the owner does by hand keeps flushing at once.
+	 *
+	 * @param int $gap Seconds between two flushes.
+	 */
+	public static function flush_background( int $gap = 600 ): void {
+		$gap  = (int) apply_filters( 'trrocket_background_flush_gap', $gap );
+		$last = (int) get_option( self::QUIET_LAST, 0 );
+		if ( $gap <= 0 || time() - $last >= $gap ) {
+			self::flush_quiet_now();
+			return;
+		}
+		if ( ! wp_next_scheduled( self::QUIET_EVENT ) ) {
+			wp_schedule_single_event( $last + $gap, self::QUIET_EVENT );
+		}
+	}
+
+	/**
+	 * The booked background flush (cron event QUIET_EVENT), or one due now.
+	 */
+	public static function flush_quiet_now(): void {
+		update_option( self::QUIET_LAST, time(), false );
+		wp_clear_scheduled_hook( self::QUIET_EVENT );
+		// 1.8.25 (28/10/2026, globaltoolszone: 4.000 pages, 13 languages all OFFLINE while Labs translated them, «65% CPU
+		// with spikes» even after 1.8.24): every ten minutes this emptied the site's whole page cache (LiteSpeed, WP Rocket…)
+		// and the warm-up rebuilt 4.000 pages — for languages no visitor can see. While every language is offline, the
+		// background work only retires OUR copies (the owner's preview stays fresh); the site's caches are left alone.
+		self::flush( ! self::every_language_offline() );
+	}
+
+	/**
+	 * No translated page is visible to visitors: every secondary language is offline (or there is none).
+	 */
+	public static function every_language_offline(): bool {
+		$router = Plugin::instance()->router();
+		$lingue = $router->secondary_languages();
+		return empty( $lingue ) || ! array_diff( $lingue, $router->offline_languages() );
+	}
+
+	/**
+	 * Is this request background work (WP-Cron, WP-CLI)?
+	 */
+	public static function in_background(): bool {
+		return ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) || ( defined( 'WP_CLI' ) && WP_CLI );
+	}
+
+	/**
+	 * @param bool $anche_esterne Also empty the site's own page caches (cache plugins, host cache, CDN). False only for
+	 *                            background work while every language is offline: nothing a visitor sees has changed.
+	 */
+	public static function flush( bool $anche_esterne = true ): void {
 		// Se cambia il contenuto, puo' essere cambiato anche cosa resta da fare.
 		if ( class_exists( '\\TranslateRocket\\Admin\\NextSteps' ) ) {
 			\TranslateRocket\Admin\NextSteps::forget();
@@ -161,7 +284,9 @@ class Cache {
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $like, $tout ) ); // phpcs:ignore WordPress.DB
 		}
 
-		self::purge_external();
+		if ( $anche_esterne ) {
+			self::purge_external();
+		}
 	}
 
 	/**
@@ -211,6 +336,31 @@ class Cache {
 			if ( function_exists( $fn ) ) {
 				$fn();
 			}
+		}
+
+		// 1.8.8 (Aruba HiSpeed Cache 3.1.0, read from wordpress.org; a real deactivation on Aruba): its nginx cache
+		// is cleared by a request to the server's local purger, which only the plugin's own classes know.
+		\TranslateRocket\Integrations\ArubaHiSpeed::purge_all();
+		\TranslateRocket\Integrations\Themify::purge_all(); // 1.8.26: Themify's page cache (its files, one per language)
+
+		// 1.8.6 (cache research 14/10): the caches that were never cleared when a translation changed.
+		do_action( 'wphb_clear_page_cache' ); // Hummingbird.
+		if ( class_exists( '\FlyingPress\Purge' ) && method_exists( '\FlyingPress\Purge', 'purge_everything' ) ) {
+			\FlyingPress\Purge::purge_everything();
+		}
+		if ( class_exists( 'WpeCommon' ) ) { // WP Engine.
+			if ( method_exists( 'WpeCommon', 'purge_varnish_cache' ) ) {
+				\WpeCommon::purge_varnish_cache();
+			}
+			if ( method_exists( 'WpeCommon', 'purge_memcached' ) ) {
+				\WpeCommon::purge_memcached();
+			}
+		}
+		if ( isset( $GLOBALS['kinsta_cache'] ) && is_object( $GLOBALS['kinsta_cache'] ) && isset( $GLOBALS['kinsta_cache']->kinsta_cache_purge ) && method_exists( $GLOBALS['kinsta_cache']->kinsta_cache_purge, 'purge_complete_caches' ) ) {
+			$GLOBALS['kinsta_cache']->kinsta_cache_purge->purge_complete_caches(); // Kinsta.
+		}
+		if ( class_exists( 'VarnishPurger' ) ) { // Proxy Cache Purge: it purges everything on its own «full» events.
+			do_action( 'trrocket_varnish_purge_all' );
 		}
 
 		self::purge_remote_later();

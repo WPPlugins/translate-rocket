@@ -50,6 +50,22 @@ class Engine {
 		'data-success_message', // WoodMart: «“Mug” has been added to your cart» on the add-to-cart button.
 		'data-alt',             // Sliders and galleries park the picture's alt here (19 times on 115 real pages, 29/09/2026).
 		'data-bs-content',      // Bootstrap 5 popover text.
+		// ElementsKit's countdown (1M sites): the labels its script writes under the digits
+		// (countdown-timer.php:1898-1907). Named one by one: «data-day» elsewhere is a key.
+		'data-date-ekit-day',
+		'data-date-ekit-hour',
+		'data-date-ekit-minute',
+		'data-date-ekit-second',
+		// ElementsKit's image comparison: «Before» / «After» written over the slider.
+		'data-label_before',
+		'data-label_after',
+		// Kadence Blocks (700k+): the tooltip of the icon in an Advanced Heading.
+		'data-kb-tooltip-content',
+		// Variation Swatches for WooCommerce (300k): the colour or size name shown on hover.
+		'data-wvstooltip',
+		// An Elementor widget's settings as JSON: only the words inside are translated
+		// (see settings_doc()); Premium Addons' typing «Fancy Text» keeps its phrases here.
+		'data-settings',
 	);
 	private const SKIP_PARENTS = array( 'script', 'style', 'code', 'pre', 'textarea', 'title' );
 
@@ -160,6 +176,74 @@ class Engine {
 			}
 		}
 		return $out !== $value ? $out : null;
+	}
+
+	/**
+	 * The page's translated sentences of two words or more, by their first and last word, for with_affix().
+	 *
+	 * @param array<string,string> $map Translations of this page.
+	 * @return array{first:array<string,string[]>,last:array<string,string[]>}
+	 */
+	private static function affix_index( array $map ): array {
+		$idx = array(
+			'first' => array(),
+			'last'  => array(),
+		);
+		foreach ( $map as $k => $v ) {
+			$k   = (string) $k;
+			$len = mb_strlen( $k );
+			if ( $len < 8 || $len > 160 || '' === (string) $v || $v === $k || ! preg_match( '/\p{L}\S*\s+\S/u', $k ) ) {
+				continue;
+			}
+			$w                                     = preg_split( '/\s+/u', $k );
+			$idx['first'][ mb_strtolower( $w[0] ) ][] = $k;
+			$idx['last'][ mb_strtolower( end( $w ) ) ][] = $k;
+		}
+		return $idx;
+	}
+
+	/**
+	 * A sentence that starts or ends with a known name: «Continue reading Our terrace reopens» — WordPress puts
+	 * the post's title into its own wording (the more link's aria-label, «Leave a comment on…», a category feed's
+	 * title). The wording comes translated from the language pack; the title stayed in English (4/10/2026).
+	 * Pieces of a composed title («Site » Hotel news Feed») are looked at one by one.
+	 *
+	 * @param string               $value Text with no translation of its own.
+	 * @param array<string,string> $map   Translations of this page.
+	 * @param array                $idx   affix_index() of the map.
+	 */
+	private static function with_affix( string $value, array $map, array $idx ): ?string {
+		if ( ( empty( $idx['first'] ) && empty( $idx['last'] ) ) || mb_strlen( $value ) > 400 ) {
+			return null;
+		}
+		$split = self::title_pieces( $value );
+		list( $pieces, $seps ) = null !== $split ? $split : array( array( $value ), array() );
+		$out     = '';
+		$changed = false;
+		foreach ( $pieces as $i => $piece ) {
+			$t    = trim( $piece );
+			$best = '';
+			if ( '' !== $t && ! isset( $map[ $t ] ) ) {
+				$w = preg_split( '/\s+/u', $t );
+				foreach ( $idx['last'][ mb_strtolower( (string) end( $w ) ) ] ?? array() as $k ) {
+					$at = strlen( $t ) - strlen( $k );
+					if ( $at > 0 && substr( $t, $at ) === $k && preg_match( '/\s$/u', substr( $t, 0, $at ) ) && strlen( $k ) > strlen( $best ) ) {
+						$best = $k;
+					}
+				}
+				foreach ( $idx['first'][ mb_strtolower( (string) $w[0] ) ] ?? array() as $k ) {
+					if ( strlen( $k ) < strlen( $t ) && 0 === strpos( $t, $k ) && preg_match( '/^[\s,.:;!?)]/u', substr( $t, strlen( $k ) ) ) && strlen( $k ) > strlen( $best ) ) {
+						$best = $k;
+					}
+				}
+			}
+			if ( '' !== $best ) {
+				$piece   = str_replace( $best, $map[ $best ], $piece );
+				$changed = true;
+			}
+			$out .= $piece . ( $seps[ $i ] ?? '' );
+		}
+		return $changed ? $out : null;
 	}
 
 	/**
@@ -350,7 +434,82 @@ class Engine {
 	// The bare name counts too: WP User Frontend's «<li data-label="Post Title">», a
 	// table's «data-label» read on a phone, «data-caption» of a gallery.
 	// series of sentences (seen on a shop's «notify me» button, 29/09/2026).
-	const DATA_SUFFIX = '/^data-(?!(gtm|lazy|wp|wpr|elementor|trr|et|vc|wf)-)(?:[a-z0-9_-]*-)?(text|message|msg|label|title|tooltip|placeholder|alt|caption|cta|description|heading|subtitle|empty|error|success|confirm|notice)(-\d+)?$/';
+	// «data-payment_label» (Fluent Forms' payment items): the word may follow an underscore too.
+	// «data-day-label-plural»: Qi Addons' countdown keeps «Days» there and «Day» in data-day-label;
+	// the plural, the one shown nearly always, stayed English (3/10/2026).
+	const DATA_SUFFIX = '/^data-(?!(gtm|lazy|wp|wpr|elementor|trr|et|vc|wf)-)(?:[a-z0-9_-]*[-_])?(text|message|msg|label|title|tooltip|placeholder|alt|caption|cta|description|heading|subtitle|empty|error|success|confirm|notice)([-_](?:plural|singular))?(-\d+)?$/';
+
+	// The word glued to the one before it: Ultimate Blocks' countdown keeps the message shown when
+	// the offer ends in «data-expirymessage» (4/10/2026). Only words that cannot be the tail of
+	// another one: «text» and «title» stay out (data-context, data-entitle are not for the visitor).
+	const DATA_GLUED = '/^data-(?!(gtm|lazy|wp|wpr|elementor|trr|et|vc|wf)-)[a-z0-9]{2,}(message|msg|label|placeholder|tooltip|caption)$/';
+
+	/**
+	 * The phrases of a data-* value that is a list split on «|» by its script, or null.
+	 *
+	 * Essential Addons' «Fancy Text» writes «|the sea|fresh juice|a quiet garden» and types
+	 * one phrase after the other (Fancy_Text.php:615-624, 3/10/2026): sent whole, the AI may
+	 * move or drop the bars and the animation shows the wrong pieces. Only data-* attributes:
+	 * a title like «Rooms | Hotel» is one sentence.
+	 *
+	 * @param string $attr  Attribute name.
+	 * @param string $value Attribute value.
+	 * @return string[]|null
+	 */
+	private static function list_pieces( string $attr, string $value ): ?array {
+		if ( 0 !== strpos( $attr, 'data-' ) || false === strpos( $value, '|' ) ) {
+			return null;
+		}
+		$out = array();
+		foreach ( explode( '|', $value ) as $part ) {
+			$t = trim( $part );
+			if ( '' !== $t && preg_match( '/\p{L}/u', $t ) ) {
+				$out[] = $t;
+			}
+		}
+		return count( $out ) >= 2 ? $out : null;
+	}
+
+	/**
+	 * Whether a data-* attribute may carry a JSON document whose words are read
+	 * (an Elementor widget's data-settings, a chat box's data-button…). The same
+	 * internal prefixes as DATA_SUFFIX stay out: analytics, lazy loading, the WordPress
+	 * Interactivity API, builders' own state and TranslateRocket's.
+	 *
+	 * @param string $attr Attribute name.
+	 */
+	private static function json_attr( string $attr ): bool {
+		return 0 === strpos( $attr, 'data-' ) && ! preg_match( '/^data-(gtm|lazy|wp|wpr|elementor|trr|et|vc|wf)-/', $attr );
+	}
+
+	/**
+	 * The decoded «data-settings» JSON of an Elementor widget, or null.
+	 *
+	 * @param string $value Attribute value.
+	 */
+	private static function settings_doc( string $value ): ?array {
+		$v = ltrim( $value );
+		if ( '' === $v || ( '{' !== $v[0] && '[' !== $v[0] ) ) {
+			return null;
+		}
+		$doc = json_decode( $v, true );
+		return is_array( $doc ) ? $doc : null;
+	}
+
+	/**
+	 * The words inside a «data-settings» JSON (for the batch lookup).
+	 *
+	 * @param string $attr  Attribute name.
+	 * @param string $value Attribute value.
+	 * @return string[]
+	 */
+	private static function settings_strings( string $attr, string $value ): array {
+		if ( ! self::json_attr( $attr ) ) {
+			return array();
+		}
+		$doc = self::settings_doc( $value );
+		return null === $doc ? array() : ScriptData::json_strings( $doc );
+	}
 
 	/**
 	 * Elements carrying each translatable attribute, keyed by attribute name: the
@@ -376,7 +535,10 @@ class Engine {
 				// (The fixed list is already collected above; a data-* name is added for
 				// EVERY element that carries it — the probe caught only the first gallery
 				// caption being translated, 29/09/2026.)
-				if ( in_array( $name, self::ATTRIBUTES, true ) || ! preg_match( self::DATA_SUFFIX, $name ) ) {
+				// A data-* holding JSON is opened too (only its words count, see settings_doc()):
+				// Social Chat builds its WhatsApp box from data-button / data-box (3/10/2026).
+				$json = self::json_attr( $name ) && null !== self::settings_doc( (string) $a->nodeValue );
+				if ( in_array( $name, self::ATTRIBUTES, true ) || ( ! $json && ! preg_match( self::DATA_SUFFIX, $name ) && ! preg_match( self::DATA_GLUED, $name ) ) ) {
 					continue;
 				}
 				$nodes[ $name ][] = $el;
@@ -472,6 +634,20 @@ class Engine {
 	private $extra_tokens = array();
 
 	/**
+	 * Placeholders of MetForm's form templates (read by MetFormTemplate, not ScriptData).
+	 *
+	 * @var array<string,bool>
+	 */
+	private $mf_tokens = array();
+
+	/**
+	 * Tokens of Slider Revolution 7 modules (1.8.8: SR7.JSON, see Integrations\SliderRevolution).
+	 *
+	 * @var array<string,bool>
+	 */
+	private $sr7_tokens = array();
+
+	/**
 	 * Elements whose body the HTML spec treats as raw text / RCDATA: the browser
 	 * reads their content as text, never as markup. libxml does not, and quietly
 	 * DROPS any "</name>" sequence it finds inside them — so a perfectly valid
@@ -496,6 +672,8 @@ class Engine {
 		$this->raw_blocks    = array();
 		$this->schema_tokens = array();
 		$this->extra_tokens  = array();
+		$this->mf_tokens     = array();
+		$this->sr7_tokens    = array();
 
 		// One random salt per request: a placeholder must never collide with text
 		// that legitimately appears on the page.
@@ -522,13 +700,29 @@ class Engine {
 				// Structured data is the one script body worth reading (see Schema).
 				if ( 'script' === strtolower( $m[2] ) && preg_match( '#\btype\s*=\s*(["\']?)application/ld\+json\1#i', $m[1] ) ) {
 					$this->schema_tokens[] = $token;
-				} elseif ( 'script' === strtolower( $m[2] ) && preg_match( '#\bid\s*=\s*(["\']?)[\w-]+-js-(extra|before|after)\1#i', $m[1] ) ) {
+				} elseif ( 'script' === strtolower( $m[2] ) && MetFormTemplate::is_template( $m[1] ) ) {
+					// A MetForm form, written as a JavaScript template (see MetFormTemplate).
+					$this->extra_tokens[]      = $token;
+					$this->mf_tokens[ $token ] = true;
+				} elseif ( 'script' === strtolower( $m[2] ) && \TranslateRocket\Integrations\SliderRevolution::is_block( $m[3] ) ) {
+					// Slider Revolution 7 draws its layers from this JSON, not from the HTML (1.8.8).
+					$this->extra_tokens[]       = $token;
+					$this->sr7_tokens[ $token ] = true;
+				} elseif ( 'script' === strtolower( $m[2] ) && preg_match( '#\bid\s*=\s*(["\']?)([\w-]+)-js-(extra|before|after)\1#i', $m[1], $h ) ) {
 					// -js-extra: wp_localize_script(); -js-before/-js-after: wp_add_inline_script()
 					// (Elementor's «var elementorFrontendConfig = {…}» with its i18n lives there).
-					$this->extra_tokens[] = $token;
+					// 18/10/2026 (translaterocket.com, Federico: «63%… the translation is complete»): the editor WordPress
+					// loads for a signed-in administrator — quicktags, wplink, the media library — handed its 32 labels
+					// («Close all open tags») to every page the admin opened, and they counted as missing in every
+					// language. Scripts of the admin side are never what a visitor reads: left alone.
+					// 7/11/2026 (1.8.34): for a signed-in user, only the blocks a visitor gets too (see note_visitor_scripts()).
+					$solo_admin = is_user_logged_in() && ! isset( self::visitor_scripts()[ strtolower( $h[2] ) ] );
+					if ( ! $solo_admin && ! preg_match( '#^(quicktags|wplink|editor|wp-editor|media-(views|editor|models|audiovideo|grid)|wp-admin|admin-bar|heartbeat|wp-auth-check|autosave|word-count|common|utils|thickbox|password-strength-meter|customize-[\w-]+|wp-color-picker|wp-pointer|wp-api-fetch|wp-api-request|wp-i18n|wp-hooks|wp-polyfill[\w-]*|wp-emoji[\w-]*|comment-reply)$#i', $h[2] ) ) {
+						$this->extra_tokens[] = $token;
+					}
 				} elseif ( 'script' === strtolower( $m[2] ) && strlen( $m[3] ) <= 300000
 					&& ! preg_match( '#\bsrc\s*=#i', $m[1] )
-					&& ! preg_match( '#\btype\s*=\s*(["\']?)(?!(text/javascript|module|application/javascript))#i', $m[1] )
+					&& self::is_js_type( $m[1] )
 					&& preg_match( '#^\s*(?://[^\n]*\n\s*|/\*.*?\*/\s*)*(?:(?:var|let|const)\s+|window\.)[A-Za-z_$][\w$]*\s*=\s*[\[{]#s', $m[3] ) ) {
 					// A theme's own block printed by hand — «<script>var theme_i18n = {…}</script>»
 					// in wp_head — carries the same kind of sentences without the -js-extra id.
@@ -553,6 +747,105 @@ class Engine {
 	 *
 	 * @param string $html Serialized HTML holding the placeholders.
 	 */
+	/**
+	 * The prefixes WordPress puts before a title («Protected: », «Private: »), in the language of this
+	 * page (protected_title_format / private_title_format, localized by its language pack).
+	 *
+	 * @var string[]|null
+	 */
+	private $title_prefixes = null;
+
+	/**
+	 * «Protetto: Secret recipe» → array( 'Protetto: ', 'Secret recipe' ); null when there is no such prefix.
+	 *
+	 * @param string $text Text node, trimmed.
+	 * @return array{0:string,1:string}|null
+	 */
+	private function without_title_prefix( string $text ): ?array {
+		if ( null === $this->title_prefixes ) {
+			$this->title_prefixes = array();
+			foreach ( array( __( 'Protected: %s' ), __( 'Private: %s' ) ) as $fmt ) { // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own formats, on purpose
+				$pre = (string) str_replace( '%s', '', (string) $fmt );
+				if ( '' !== trim( $pre ) ) {
+					$this->title_prefixes[] = $pre;
+				}
+			}
+			foreach ( array( 'protected_title_format', 'private_title_format' ) as $f ) {
+				$pre = (string) str_replace( '%s', '', (string) apply_filters( $f, 'protected_title_format' === $f ? __( 'Protected: %s' ) : __( 'Private: %s' ), null ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
+				if ( '' !== trim( $pre ) && ! in_array( $pre, $this->title_prefixes, true ) ) {
+					$this->title_prefixes[] = $pre;
+				}
+			}
+		}
+		foreach ( $this->title_prefixes as $pre ) {
+			$p = rtrim( $pre );
+			if ( '' !== $p && 0 === strpos( $text, $p ) ) {
+				$rest = ltrim( substr( $text, strlen( $p ) ) );
+				if ( '' !== $rest && $rest !== $text && preg_match( '/\p{L}/u', $rest ) ) {
+					return array( $p . ' ', $rest );
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The HTML inside <script type="text/template"> (and x-template, text/html, handlebars, jquery-tmpl), collected
+	 * and translated like any fragment. Real JavaScript is never touched (is_js_type()).
+	 *
+	 * @param string $html The finished page.
+	 */
+	private function template_scripts( string $html ): string {
+		if ( ( ! $this->is_secondary && ! $this->do_collect ) || false === stripos( $html, 'text/' ) ) {
+			return $html;
+		}
+		$router    = Plugin::instance()->router();
+		$secondary = $router->secondary_languages();
+		$lang      = $this->is_secondary ? (string) $this->current : (string) ( $secondary[0] ?? '' );
+		if ( '' === $lang ) {
+			return $html;
+		}
+		$seen = array();
+		$out  = preg_replace_callback(
+			'#(<script\b[^>]*\btype\s*=\s*["\']text/(?:template|x-template|html|x-handlebars-template|x-jquery-tmpl)["\'][^>]*>)(.*?)(</script\s*>)#is',
+			function ( $m ) use ( $lang, &$seen ) {
+				$body = (string) $m[2];
+				// Only plain HTML: a template with bindings ({{ }}, <# #>, <% %>, ${ }) belongs to its script
+				// (Vue, wp.template, Underscore) and is left as written — collaudo-tipo-script.
+				if ( '' === trim( $body ) || false === strpos( $body, '<' ) || preg_match( '/\{\{|<#|<%|\$\{/', $body ) ) {
+					return $m[0];
+				}
+				if ( $this->do_collect ) {
+					Fragment::$seen = array();
+				}
+				$new = Fragment::translate( $body, $lang );
+				if ( $this->do_collect ) {
+					$seen           = array_merge( $seen, (array) Fragment::$seen );
+					Fragment::$seen = null;
+				}
+				return $m[1] . ( $this->is_secondary ? $new : $body ) . $m[3];
+			},
+			$html
+		);
+		if ( ! is_string( $out ) ) {
+			return $html;
+		}
+		if ( $this->do_collect && $seen && $secondary ) {
+			$items = array();
+			foreach ( $seen as $s ) {
+				$s = trim( (string) $s );
+				if ( '' !== $s && mb_strlen( $s ) <= 2000 && preg_match( '/\p{L}/u', $s ) && ! \TranslateRocket\NoTranslate::text_excluded( $s ) ) {
+					$items[ $s ] = array( 'original' => $s, 'type' => 'text' );
+				}
+			}
+			if ( $items ) {
+				$pid = (int) get_queried_object_id();
+				Strings::remember_batch( array_values( $items ), $secondary, $pid > 0 ? $router->canonical_path( $pid ) : '[script templates]', $pid > 0 ? wp_strip_all_tags( get_the_title( $pid ) ) : '' );
+			}
+		}
+		return $out;
+	}
+
 	private function unmask_raw_text( string $html ): string {
 		if ( empty( $this->raw_blocks ) ) {
 			return $html;
@@ -586,6 +879,34 @@ class Engine {
 		// Misure e parole chiave del CSS: "16px", "1.4em", "100%", "inherit".
 		if ( preg_match( '/^[\d.,\s]+(px|em|rem|pt|ex|ch|vh|vw|vmin|vmax|fr|%)$/i', $text ) ) {
 			return true;
+		}
+		// 18/10/2026 (translaterocket.com, Federico: «the count must reach 100%, or whoever runs a bulk translation
+		// thinks the plugin does not work»): an address, a path, a domain, a bare tag, a language code are not
+		// sentences — no engine can translate them and they stayed «missing» for ever: «https://…», «/de/»,
+		// «translaterocket.com/it/», «<head>», «en-GB», «x-default».
+		if ( preg_match( '#^(https?://|//)[^\s]+$#i', $text ) || preg_match( '#^/[\w\-./]*$#', $text ) || preg_match( '#^[\w-]+(\.[\w-]+)+(/[^\s]*)?$#', $text ) ) {
+			return true;
+		}
+		// A language code only with its region («en-GB», «pt-br», «x-default») or as a three-letter ISO code: a bare
+		// two-letter one («it», «no», «de») is a word in too many languages to be sure.
+		// 20/10/2026: also a code example made only of tags («<link rel="alternate" hreflang="en" … /> <link …/>»):
+		// nothing in it is a word to translate, and no engine may change it.
+		// 26/10/2026 (Divi, «Graphic · Digital · On-line»: «On-line» stayed in English): «2-3 letters - 2-4 letters» also
+		// matched words — «On-line», «re-use», «pre-sale». A language code is a known language + a region or a script.
+		if ( preg_match( '/^(\s*<\/?[a-z][\w-]*(\s[^<>]*)?\/?>)+\s*$/i', $text )
+			|| ( preg_match( '/^([a-z]{2,3})-([a-z]{2}|hans|hant|latn|cyrl|arab)$/i', $text, $lc ) && ( \TranslateRocket\Languages::exists( strtolower( $lc[1] ) ) || \TranslateRocket\Languages::exists( strtolower( $text ) ) ) )
+			|| 'x-default' === strtolower( $text )
+			|| in_array( strtolower( $text ), array( 'eng', 'ita', 'deu', 'fra', 'spa', 'por', 'nld', 'rus', 'jpn', 'zho', 'kor', 'ara', 'pol', 'tur', 'ukr', 'ell', 'ron', 'ind', 'vie', 'tha', 'hin' ), true ) ) {
+			return true;
+		}
+		// 7/11/2026 (trqa-tre, Federico: «la lingua deve andare al 100%»): the code of a WordPress JavaScript template
+		// («<# if ( closeType ) { #>», «<# jQuery.each( actions, function() { #>») is not a sentence: once its <# … #>
+		// tags and {{ }} placeholders are taken out, nothing readable is left. Such rows stayed «missing» for ever.
+		if ( false !== strpos( $text, '<#' ) || false !== strpos( $text, '#>' ) ) {
+			$resto = preg_replace( '/<#.*?#>|\{\{\{?[^{}]*\}?\}\}/s', '', $text );
+			if ( ! preg_match( '/\p{L}/u', (string) $resto ) ) {
+				return true;
+			}
 		}
 		if ( in_array( strtolower( $text ), array( 'inherit', 'initial', 'unset', 'revert' ), true ) ) {
 			return true;
@@ -641,6 +962,45 @@ class Engine {
 			return;
 		}
 		add_action( 'template_redirect', array( $this, 'maybe_start' ), 1 );
+		add_action( 'wp_print_footer_scripts', array( self::class, 'note_visitor_scripts' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * 7/11/2026 (lungomare.ee, 1.8.34): the script blocks a visitor really gets. Wordfence hands its 121 KB of admin
+	 * labels (wfi18njs-js-extra) only to a signed-in user: 1702 «sentences» of the home page counted as missing in
+	 * every language. Pages are read by an administrator, so the handles a signed-out visitor receives are noted here
+	 * (one small option, written only when a new one shows up) and only those are read for a signed-in user.
+	 */
+	public static function note_visitor_scripts(): void {
+		if ( is_user_logged_in() || ! function_exists( 'wp_scripts' ) ) {
+			return;
+		}
+		$ws   = wp_scripts();
+		$seen = self::visitor_scripts();
+		$new  = false;
+		foreach ( (array) $ws->done as $h ) {
+			$h = strtolower( (string) $h );
+			if ( isset( $seen[ $h ] ) || '' === $h ) {
+				continue;
+			}
+			if ( $ws->get_data( $h, 'data' ) || $ws->get_data( $h, 'before' ) || $ws->get_data( $h, 'after' ) ) {
+				$seen[ $h ] = 1;
+				$new        = true;
+			}
+		}
+		if ( $new && count( $seen ) <= 2000 ) {
+			update_option( 'trrocket_visitor_scripts', $seen, true );
+		}
+	}
+
+	/**
+	 * Script handles with sentences that a signed-out visitor has received (see note_visitor_scripts()).
+	 *
+	 * @return array<string,int>
+	 */
+	public static function visitor_scripts(): array {
+		$v = get_option( 'trrocket_visitor_scripts', array() );
+		return is_array( $v ) ? $v : array();
 	}
 
 	/**
@@ -776,6 +1136,21 @@ class Engine {
 		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
 			return false;
 		}
+		// 14/10/2026 (security research): a visitor who is not logged in can still see a page of their own —
+		// a password-protected post they unlocked, their name and e-mail in the comment form, their comment
+		// waiting for moderation, their cart. Stored, it was served to everyone for six hours. As the page-cache
+		// plugins do: no cache for such visitors, and none for a password-protected post at all.
+		foreach ( array_keys( $_COOKIE ) as $c ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only the names are compared.
+			if ( preg_match( '/^(wp-postpass_|comment_author_|woocommerce_items_in_cart|woocommerce_cart_hash|wp_woocommerce_session_|wordpress_logged_in_|wp-settings-)/', (string) $c ) ) {
+				return false;
+			}
+		}
+		if ( function_exists( 'is_singular' ) && is_singular() ) {
+			$p = get_queried_object();
+			if ( $p instanceof \WP_Post && '' !== (string) $p->post_password ) {
+				return false;
+			}
+		}
 		return true;
 	}
 
@@ -789,10 +1164,15 @@ class Engine {
 		// QR sarebbe una voce di cache diversa — cioe' il traffico che costa di piu'
 		// non userebbe mai la cache.
 		$pezzi = explode( '?', $uri, 2 );
+		// Security audit 7/10/2026: /Garden/, /garden/ and /g%61rden/ are the same page for WordPress;
+		// one cache entry for all of them, or a visitor could fill the cache with spellings.
+		$pezzi[0] = strtolower( rawurldecode( $pezzi[0] ) );
 		if ( isset( $pezzi[1] ) ) {
 			parse_str( $pezzi[1], $par );
 			$resta = array_diff_key( $par, array_flip( self::tracking_params() ) );
 			$uri   = $pezzi[0] . ( empty( $resta ) ? '' : '?' . http_build_query( $resta ) );
+		} else {
+			$uri = $pezzi[0];
 		}
 		return $uri;
 	}
@@ -866,6 +1246,74 @@ class Engine {
 	 * @param string $home_path Path prefix of home_url() ('' unless WP lives in a sub-directory).
 	 * @return string Localized (or original) href.
 	 */
+	/**
+	 * An attribute value that is an address, or JSON holding addresses under «url», «link» or «href»: the addresses
+	 * of this site get the language (22/10/2026, builders' «link on the whole box»).
+	 *
+	 * @param string $val       Attribute value.
+	 * @param string $home_host Site host.
+	 * @param string $home_path Site path.
+	 */
+	/**
+	 * The «url» values of Divi's et_link_options_data script, localized (22/10/2026).
+	 *
+	 * @param string $out Finished page.
+	 */
+	private function localize_divi_links( string $out ): string {
+		$raw_home  = (string) get_option( 'home' );
+		$home_host = (string) wp_parse_url( $raw_home, PHP_URL_HOST );
+		$home_path = rtrim( (string) wp_parse_url( $raw_home, PHP_URL_PATH ), '/' );
+		return (string) preg_replace_callback(
+			'/(et_link_options_data\s*=\s*)(\[[^;]*?\])\s*;/',
+			function ( $s ) use ( $home_host, $home_path ) {
+				$json = (string) preg_replace_callback(
+					'/("url"\s*:\s*)"((?:[^"\\\\]|\\\\.)*)"/',
+					function ( $m ) use ( $home_host, $home_path ) {
+						$u = json_decode( '"' . $m[2] . '"' );
+						if ( ! is_string( $u ) ) {
+							return $m[0];
+						}
+						$l = $this->localize_href( $u, $home_host, $home_path );
+						return $l === $u ? $m[0] : $m[1] . wp_json_encode( $l );
+					},
+					$s[2]
+				);
+				return $s[1] . $json . ';';
+			},
+			$out
+		);
+	}
+
+	private function localize_in_value( string $val, string $home_host, string $home_path ): string {
+		$t = ltrim( $val );
+		if ( '' === $t ) {
+			return $val;
+		}
+		if ( '{' !== $t[0] && '[' !== $t[0] ) {
+			return $this->localize_href( $val, $home_host, $home_path );
+		}
+		$data = json_decode( $val, true );
+		if ( ! is_array( $data ) ) {
+			return $val;
+		}
+		$changed = false;
+		$walk    = function ( &$node ) use ( &$walk, &$changed, $home_host, $home_path ) {
+			foreach ( $node as $k => &$v ) {
+				if ( is_array( $v ) ) {
+					$walk( $v );
+				} elseif ( is_string( $v ) && in_array( (string) $k, array( 'url', 'link', 'href' ), true ) ) {
+					$n = $this->localize_href( $v, $home_host, $home_path );
+					if ( $n !== $v ) {
+						$v       = $n;
+						$changed = true;
+					}
+				}
+			}
+		};
+		$walk( $data );
+		return $changed ? (string) wp_json_encode( $data, JSON_UNESCAPED_UNICODE ) : $val;
+	}
+
 	private function localize_href( string $href, string $home_host, string $home_path ): string {
 		return self::localize_link( $href, $home_host, $home_path, $this->current, $this->secondary );
 	}
@@ -923,13 +1371,40 @@ class Engine {
 		// (e.g. switcher links) — including via a nulled-prefix exact match.
 		foreach ( array_merge( array( $current ), $secondary ) as $code ) {
 			if ( $rest === '/' . $code || 0 === strpos( $rest, '/' . $code . '/' ) ) {
+				// 25/10/2026 (translaterocket.com navigated as a visitor: the theme writes home_url( '/support/' ), which
+				// is already /it/support/ here, and every click went through a 301 to /it/assistenza/): a link in the
+				// CURRENT language still gets the page's translated address. Other languages (the switcher) stay as they are.
+				if ( $code === $current && strlen( $rest ) > strlen( '/' . $code . '/' ) ) {
+					$router = Plugin::instance()->router();
+					if ( null !== $router ) {
+						$dentro = (string) substr( $rest, strlen( '/' . $code ) );
+						$nuovo  = $router->translated_link_path( $dentro, $current );
+						if ( $nuovo !== $dentro ) {
+							$suffix = ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) . ( isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '' );
+							$path2  = $home_path . '/' . $code . $nuovo;
+							return isset( $parts['host'] ) ? ( isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '//' ) . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) . $path2 . $suffix : $path2 . $suffix;
+						}
+					}
+				}
 				return $href;
 			}
 		}
 
-		$new_path = $home_path . '/' . $current . $rest;
 		$suffix   = ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' )
 			. ( isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '' );
+		// A language on a domain of its own (mywebsite.de): no /de/ prefix. A root-relative link is
+		// already right (the browser resolves it on that domain); an absolute one moves to the domain.
+		$router = Plugin::instance()->router();
+		// 20/10/2026: the target page's translated slug, not only the language prefix (/it/albergo-aurora/, not
+		// /it/aurora/): the link lands where the switcher, canonical and hreflang point. Only the path is
+		// looked at; the query and the fragment stay as written.
+		if ( null !== $router ) {
+			$rest = $router->translated_link_path( $rest, $current );
+		}
+		if ( null !== $router && $router->has_own_domain( $current ) ) {
+			return isset( $parts['host'] ) ? $router->language_base( $current ) . $rest . $suffix : $href;
+		}
+		$new_path = $home_path . '/' . $current . $rest;
 		if ( isset( $parts['host'] ) ) {
 			$scheme = isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '//';
 			$port   = isset( $parts['port'] ) ? ':' . $parts['port'] : '';
@@ -939,13 +1414,88 @@ class Engine {
 	}
 
 	/**
+	 * Whether this request is a page shown inside a frame that its plugin prints without <html> (GiveWP's
+	 * donation form and receipt views).
+	 */
+	private static function is_frame_view(): bool {
+		$route = isset( $_GET['givewp-route'] ) ? sanitize_key( wp_unslash( $_GET['givewp-route'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$views = array( 'donation-form-view', 'donation-confirmation-receipt-view' );
+		/**
+		 * Whether a page printed without <html> is translated as a whole page.
+		 *
+		 * @param bool $is_view Default: GiveWP's form and receipt views.
+		 */
+		return (bool) apply_filters( 'trrocket_translate_frame_view', in_array( $route, $views, true ) );
+	}
+
+	/**
+	 * Whether a <script>'s attributes say JavaScript: no type, or text/javascript, module,
+	 * application/javascript. (The old test let the optional quote match nothing and read
+	 * «"text/javascript» as another type: every block a plugin printed by hand with
+	 * type="text/javascript" was skipped — Ultimate FAQ's question list, 4/10/2026.)
+	 *
+	 * @param string $attrs The tag's attributes.
+	 */
+	private static function is_js_type( string $attrs ): bool {
+		if ( ! preg_match( '#\btype\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))#i', $attrs, $t ) ) {
+			return true;
+		}
+		$type = strtolower( trim( (string) ( '' !== ( $t[1] ?? '' ) ? $t[1] : ( '' !== ( $t[2] ?? '' ) ? $t[2] : ( $t[3] ?? '' ) ) ) ) );
+		return in_array( $type, array( '', 'text/javascript', 'module', 'application/javascript' ), true );
+	}
+
+	/**
+	 * Give the <body> back the attributes the page wrote on it. A plugin that prints an element
+	 * the <head> cannot hold (a <div> from an assistant, a bar, a tracking pixel) makes the parser
+	 * open <body> right there; the real <body id="the7-body" class="elementor-kit-7 …"> that comes
+	 * later is then dropped with all its attributes. Browsers merge them; the translated page lost
+	 * them and with them the theme's fonts, colours, fixed header and footer menus (report from a
+	 * site with The7, Elementor, WooCommerce and Angie, 5/10/2026).
+	 *
+	 * @param \DOMDocument $dom  Parsed page.
+	 * @param string       $html The HTML it was parsed from.
+	 */
+	private static function keep_body_attributes( \DOMDocument $dom, string $html ): void {
+		if ( ! preg_match( '#<body\b([^>]*)>#i', $html, $m ) || '' === trim( $m[1] ) ) {
+			return;
+		}
+		$body = $dom->getElementsByTagName( 'body' )->item( 0 );
+		if ( ! ( $body instanceof \DOMElement ) ) {
+			return;
+		}
+		$probe = new \DOMDocument();
+		$prev  = libxml_use_internal_errors( true );
+		\TranslateRocket\Frontend\Utf8Html::load( $probe, '<html><body' . $m[1] . '></body></html>', LIBXML_NOWARNING | LIBXML_NOERROR );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $prev );
+		$orig = $probe->getElementsByTagName( 'body' )->item( 0 );
+		if ( ! ( $orig instanceof \DOMElement ) ) {
+			return;
+		}
+		foreach ( $orig->attributes as $a ) {
+			if ( ! $body->hasAttribute( $a->nodeName ) ) {
+				$body->setAttribute( $a->nodeName, $a->nodeValue );
+			}
+		}
+	}
+
+	/**
 	 * Output-buffer callback.
 	 *
 	 * @param string $html Buffered page HTML.
 	 */
 	public function process( $html ) {
-		if ( ! is_string( $html ) || false === stripos( $html, '<html' ) ) {
+		if ( ! is_string( $html ) ) {
 			return $html;
+		}
+		if ( false === stripos( $html, '<html' ) ) {
+			if ( ( ! $this->is_secondary && ! $this->do_collect ) || ! self::is_frame_view() || false === strpos( $html, '<' ) ) {
+				return $html;
+			}
+			// GiveWP 3 (100k sites) shows its donation form inside an iframe whose page it prints without
+			// <html> or <body>; on /it/ every label, amount and button of the form stayed in English
+			// (4/10/2026). That fragment is the whole page of the frame: it is read as a document.
+			$html = "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"></head><body>" . $html . '</body></html>';
 		}
 
 		// Shield <script>/<style>/<textarea> bodies from the parser before it can
@@ -955,11 +1505,12 @@ class Engine {
 
 		$previous = libxml_use_internal_errors( true );
 		$dom      = new \DOMDocument();
-		$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $masked, LIBXML_NOWARNING | LIBXML_NOERROR );
+		\TranslateRocket\Frontend\Utf8Html::load( $dom, $masked, LIBXML_NOWARNING | LIBXML_NOERROR ); // 26/10/2026: UTF-8 on every libxml (Arabic read as «Ø / Ù»)
 		libxml_clear_errors();
 		libxml_use_internal_errors( $previous );
 
 		$xpath = new \DOMXPath( $dom );
+		self::keep_body_attributes( $dom, $masked );
 
 		$skip = '';
 		foreach ( self::SKIP_PARENTS as $tag ) {
@@ -986,8 +1537,22 @@ class Engine {
 		$skip_el .= ' or ancestor-or-self::*' . $segni;
 		// Tooling that only administrators see (debug panels, page-builder helpers): not
 		// page content, so never collected — and never translated either.
+		// 16/10/2026 (WoodMart demo: 11,8 s to find the text, 92% of it here): only the prefixes that are in
+		// this page at all. 23 prefixes, three ancestor walks each, for every piece of text, cost seconds on a
+		// heavy theme; a prefix absent from the HTML can never match, so leaving it out changes nothing.
+		// NoTranslate::EXACT_CLASSES are whole class names: «elementor-hidden» as a prefix also caught
+		// «elementor-hidden-mobile/-tablet/-desktop», Elementor's per-device visibility, and those blocks
+		// were never translated.
 		foreach ( NoTranslate::tool_prefixes() as $prefix ) {
-			$p        = str_replace( "'", '', (string) $prefix );
+			$p = str_replace( "'", '', (string) $prefix );
+			if ( '' === $p || false === stripos( $html, $p ) ) {
+				continue;
+			}
+			if ( in_array( $p, NoTranslate::EXACT_CLASSES, true ) ) {
+				$skip    .= " or ancestor::*[contains(concat(' ',normalize-space(@class),' '),' {$p} ')]";
+				$skip_el .= " or ancestor-or-self::*[contains(concat(' ',normalize-space(@class),' '),' {$p} ')]";
+				continue;
+			}
 			$skip    .= " or ancestor::*[starts-with(@id,'{$p}')] or ancestor::*[contains(concat(' ',normalize-space(@class),' '),' {$p}')] or ancestor::*[starts-with(@class,'{$p}')]";
 			$skip_el .= " or ancestor-or-self::*[starts-with(@id,'{$p}')] or ancestor-or-self::*[contains(concat(' ',normalize-space(@class),' '),' {$p}')] or ancestor-or-self::*[starts-with(@class,'{$p}')]";
 		}
@@ -1053,6 +1618,9 @@ class Engine {
 		// del testo dentro, una locandina, un banner: tradurre la didascalia non
 		// basta se l'immagine stessa parla un'altra lingua.
 		$img_nodes = self::media_nodes( $xpath, $skip_el );
+		// 1.8.30: alt / title / ARIA label added for this language to elements that have none in the original. The
+		// elements are marked now, while they still have their original text and address, and filled at the end.
+		$props_marked = $this->is_secondary && AddedProps::mark( $xpath, $skip_el, $this->current, VisualEditor::is_editing() );
 
 		$desc_nodes   = iterator_to_array( $xpath->query( '//meta[@name="description"]/@content' ) );
 		// Social e parole chiave. ⚠️ Prima questi venivano SOLO tradotti se il
@@ -1075,11 +1643,19 @@ class Engine {
 		$extra_texts = array();
 		foreach ( $this->extra_tokens as $token ) {
 			if ( isset( $this->raw_blocks[ $token ] ) ) {
-				$extra_texts[ $token ] = ScriptData::strings( $this->raw_blocks[ $token ] );
+				if ( isset( $this->sr7_tokens[ $token ] ) ) {
+					$extra_texts[ $token ] = \TranslateRocket\Integrations\SliderRevolution::strings( $this->raw_blocks[ $token ] );
+					continue;
+				}
+				$extra_texts[ $token ] = isset( $this->mf_tokens[ $token ] ) ? MetFormTemplate::strings( $this->raw_blocks[ $token ] ) : ScriptData::strings( $this->raw_blocks[ $token ] );
 			}
 		}
 
-		$map = array();
+		$map   = array();
+		$affix = array(
+			'first' => array(),
+			'last'  => array(),
+		);
 		if ( $this->is_secondary ) {
 			$candidates = array();
 			foreach ( $schema_texts as $texts ) {
@@ -1101,6 +1677,12 @@ class Engine {
 			}
 			foreach ( $text_nodes as $node ) {
 				$candidates[] = trim( (string) $node->nodeValue );
+				// «Protetto: Titolo» in a list: the prefix is WordPress's own and localized, the title alone is
+				// the string that was collected (8/10/2026, titles of protected posts stayed untranslated).
+				$senza = $this->without_title_prefix( trim( (string) $node->nodeValue ) );
+				if ( null !== $senza ) {
+					$candidates[] = $senza[1];
+				}
 				foreach ( self::quoted( (string) $node->nodeValue ) as $q ) {
 					$candidates[] = $q;
 				}
@@ -1108,6 +1690,12 @@ class Engine {
 			foreach ( $attr_nodes as $attr => $els ) {
 				foreach ( $els as $el ) {
 					$candidates[] = trim( (string) $el->getAttribute( $attr ) );
+					foreach ( (array) self::list_pieces( $attr, (string) $el->getAttribute( $attr ) ) as $piece ) {
+						$candidates[] = $piece;
+					}
+					foreach ( self::settings_strings( $attr, (string) $el->getAttribute( $attr ) ) as $piece ) {
+						$candidates[] = $piece;
+					}
 					foreach ( self::quoted( (string) $el->getAttribute( $attr ) ) as $q ) {
 						$candidates[] = $q;
 					}
@@ -1137,6 +1725,7 @@ class Engine {
 				}
 			}
 			$map = Strings::translate_texts( $candidates, $this->current );
+			$affix = self::affix_index( $map );
 		}
 
 		// On a translated page, set the document language for SEO/accessibility, and
@@ -1151,6 +1740,15 @@ class Engine {
 				foreach ( $xpath->query( '//meta[@property="og:locale"]/@content' ) as $og ) {
 					if ( $og->ownerElement instanceof \DOMElement && trim( (string) $og->nodeValue ) !== $og_locale ) {
 						$og->ownerElement->setAttribute( 'content', $og_locale );
+						$changed = true;
+					}
+				}
+				// 21/10/2026: one og:locale only. An SEO plugin we do not recognise prints its own and we add ours:
+				// Facebook reads the first, validators flag the repeat. The first one stays.
+				$tutti = iterator_to_array( $xpath->query( '//head/meta[@property="og:locale"]' ) );
+				foreach ( array_slice( $tutti, 1 ) as $doppio ) {
+					if ( $doppio instanceof \DOMElement && $doppio->parentNode ) {
+						$doppio->parentNode->removeChild( $doppio );
 						$changed = true;
 					}
 				}
@@ -1206,9 +1804,12 @@ class Engine {
 				// Nell'editor visivo la frase si clicca tutta insieme: il pezzo
 				// dentro il link non ha vita propria.
 				$cls = (string) $unit['el']->getAttribute( 'class' );
-				$add = ( isset( $map[ $src ] ) || null !== $composto ) ? 'trrocket-ed' : 'trrocket-ed trrocket-ed-untr';
+				$add = ( isset( $map[ $src ] ) || null !== $composto || isset( Gettext::$wp_translated[ trim( wp_strip_all_tags( $src ) ) ] ) ) ? 'trrocket-ed' : 'trrocket-ed trrocket-ed-untr';
 				$unit['el']->setAttribute( 'class', '' === $cls ? $add : $cls . ' ' . $add );
 				$unit['el']->setAttribute( 'data-trr-src', rawurlencode( $src ) );
+				if ( isset( Gettext::$originals[ trim( wp_strip_all_tags( $src ) ) ] ) ) { // a label WordPress translated (1.8.21)
+					$unit['el']->setAttribute( 'data-trr-orig', rawurlencode( Gettext::$originals[ trim( wp_strip_all_tags( $src ) ) ] ) );
+				}
 				// La frase intera ha dei segnaposto: nel riquadro dell'editor non si puo'
 				// mettere il testo come si vede sulla pagina, perche' li' i segnaposto non
 				// ci sono e chi corregge a mano si vedrebbe rifiutare il salvataggio senza
@@ -1238,19 +1839,32 @@ class Engine {
 			// il pezzo no. Resta pero' la traduzione vecchia, se c'e', cosi' i siti che
 			// hanno gia' tradotto a pezzi non peggiorano da un aggiornamento all'altro.
 			$is_piece = isset( $unit_texts[ spl_object_id( $node ) ] );
+			$senza    = $this->without_title_prefix( $text ); // «Protected: Title» → the title alone
 			if ( $this->do_collect && ! $is_piece ) {
 				$collected[] = array(
-					'original' => $text,
+					'original' => null !== $senza ? $senza[1] : $text,
 					'type'     => 'text',
 					'context'  => null,
 				);
 			}
+			// The visitor already reads this text in the page language: our translation, or a label
+			// WordPress itself translated («Cerca», the 404 page). The visual editor must not count
+			// it as missing (73% on a page translated in full, 1.8.30.4).
+			$tradotto = isset( Gettext::$wp_translated[ $text ] );
 			if ( isset( $map[ $text ] ) ) {
 				$node->nodeValue = str_replace( $text, $map[ $text ], (string) $node->nodeValue );
 				$changed         = true;
+				$tradotto        = true;
+			} elseif ( null !== $senza && isset( $map[ $senza[1] ] ) ) {
+				$node->nodeValue = str_replace( $text, $senza[0] . $map[ $senza[1] ], (string) $node->nodeValue );
+				$changed         = true;
+				$tradotto        = true;
 			} else {
 				$with = self::with_quoted( $text, $map );
-				if ( null !== $with ) {
+				if ( null === $with ) {
+					$with = self::with_affix( $text, $map, $affix );
+				}
+				if ( null !== $with ) { // only a name inside the sentence: the rest may still be in the source language
 					$node->nodeValue = str_replace( $text, $with, (string) $node->nodeValue );
 					$changed         = true;
 				}
@@ -1259,8 +1873,12 @@ class Engine {
 				$span = $dom->createElement( 'span' );
 				// Flag nodes still showing the source (no translation yet) so the
 				// editor can mark them as "to translate".
-				$span->setAttribute( 'class', isset( $map[ $text ] ) ? 'trrocket-ed' : 'trrocket-ed trrocket-ed-untr' );
+				$span->setAttribute( 'class', $tradotto ? 'trrocket-ed' : 'trrocket-ed trrocket-ed-untr' );
 				$span->setAttribute( 'data-trr-src', rawurlencode( $text ) );
+				// a theme or shop label WordPress translated: its real original, for «Restore original» (1.8.21)
+				if ( isset( Gettext::$originals[ trim( $text ) ] ) ) {
+					$span->setAttribute( 'data-trr-orig', rawurlencode( Gettext::$originals[ trim( $text ) ] ) );
+				}
 				$span->appendChild( $dom->createTextNode( (string) $node->nodeValue ) );
 				$node->parentNode->replaceChild( $span, $node );
 				$changed = true;
@@ -1283,9 +1901,69 @@ class Engine {
 		foreach ( $attr_nodes as $attr => $els ) {
 			foreach ( $els as $el ) {
 				$value = trim( (string) $el->getAttribute( $attr ) );
+				// A data-* holding JSON — an Elementor widget's data-settings, a chat box's data-button —
+				// only its words, never its keys or effect names (Premium Addons' typing «Fancy Text»,
+				// Social Chat's WhatsApp button and greeting, 3/10/2026).
+				$doc = self::json_attr( $attr ) ? self::settings_doc( $value ) : null;
+				if ( null !== $doc || 'data-settings' === $attr ) {
+					if ( null !== $doc ) {
+						foreach ( ScriptData::json_strings( $doc ) as $t ) {
+							if ( $this->do_collect && ! self::is_noise( $t ) && ! NoTranslate::text_excluded( $t ) ) {
+								$collected[] = array(
+									'original' => $t,
+									'type'     => 'attribute',
+									'context'  => $attr,
+								);
+							}
+						}
+						$nuovo = ScriptData::json_translate( $doc, $map );
+						if ( null !== $nuovo ) {
+							$json = wp_json_encode( $nuovo );
+							if ( is_string( $json ) ) {
+								$el->setAttribute( $attr, $json );
+								$changed = true;
+							}
+						}
+					}
+					continue;
+				}
 				// Il filtro del rumore vale anche qui: negli attributi finiscono nomi di
 				// file, segnaposto di modello e stringhe di stile piu' che nel testo.
 				if ( '' === $value || ! preg_match( '/\p{L}/u', $value ) || self::is_noise( $value ) || NoTranslate::text_excluded( $value ) ) {
+					continue;
+				}
+				// A switch, not words: Essential Blocks writes data-show-label="true", others
+				// data-hide-label="no". By its NAME it looks like text; translated («vero»), the
+				// block's script breaks (3/10/2026). Lower case only: a visible «Yes» stays text.
+				if ( preg_match( '/^(true|false|yes|no|on|off|show|hide|none|auto|null|enabled|disabled)$/', $value ) ) {
+					continue;
+				}
+				// A list the script splits on «|» (Essential Addons' rotating «Fancy Text»,
+				// 1M sites): each phrase is a sentence of its own, put back in its place.
+				$pieces = self::list_pieces( $attr, $value );
+				if ( null !== $pieces ) {
+					$parts = explode( '|', $value );
+					foreach ( $parts as $i => $part ) {
+						$t = trim( $part );
+						if ( '' === $t || ! preg_match( '/\p{L}/u', $t ) || self::is_noise( $t ) || NoTranslate::text_excluded( $t ) ) {
+							continue;
+						}
+						if ( $this->do_collect ) {
+							$collected[] = array(
+								'original' => $t,
+								'type'     => 'attribute',
+								'context'  => $attr,
+							);
+						}
+						if ( isset( $map[ $t ] ) ) {
+							$parts[ $i ] = str_replace( $t, str_replace( '|', '&#124;', $map[ $t ] ), $part );
+						}
+					}
+					$joined = implode( '|', $parts );
+					if ( $joined !== $value ) {
+						$el->setAttribute( $attr, $joined );
+						$changed = true;
+					}
 					continue;
 				}
 				if ( $this->do_collect ) {
@@ -1300,6 +1978,9 @@ class Engine {
 					$changed = true;
 				} else {
 					$with = self::with_quoted( $value, $map );
+					if ( null === $with ) {
+						$with = self::with_affix( $value, $map, $affix );
+					}
 					if ( null !== $with ) {
 						$el->setAttribute( $attr, $with );
 						$changed = true;
@@ -1504,7 +2185,11 @@ class Engine {
 				}
 			}
 			if ( $this->is_secondary && isset( $this->raw_blocks[ $token ] ) ) {
-				$translated = ScriptData::translate( $this->raw_blocks[ $token ], $map );
+				if ( isset( $this->sr7_tokens[ $token ] ) ) {
+					$translated = \TranslateRocket\Integrations\SliderRevolution::translate( $this->raw_blocks[ $token ], $map, (string) $this->current, (array) $this->secondary );
+				} else {
+					$translated = isset( $this->mf_tokens[ $token ] ) ? MetFormTemplate::translate( $this->raw_blocks[ $token ], $map ) : ScriptData::translate( $this->raw_blocks[ $token ], $map );
+				}
 				if ( null !== $translated ) {
 					$this->raw_blocks[ $token ] = $translated;
 					$changed                    = true;
@@ -1533,6 +2218,11 @@ class Engine {
 			// language. Same for explicit translate="no" regions (hand-made
 			// language menus can opt out the same way content does).
 			$link_nodes = iterator_to_array( $xpath->query( "//a[@href][not(ancestor-or-self::*[@id='wpadminbar'] or ancestor-or-self::*[@id='trrocket-ve-bar'] or ancestor-or-self::*[contains(@class,'trrocket')] or ancestor-or-self::*[@translate='no'][not(self::html or self::body)])]" ) );
+			// 1.8.30: every linked page resolved at once (a menu of thousands of pages cost 3 queries per link).
+			$router_l = Plugin::instance()->router();
+			if ( null !== $router_l && count( $link_nodes ) > 20 ) {
+				$router_l->prime_links( array_map( static function ( $a ) { return $a instanceof \DOMElement ? (string) $a->getAttribute( 'href' ) : ''; }, $link_nodes ), $this->current, $home_host, $home_path );
+			}
 			foreach ( $link_nodes as $a ) {
 				if ( ! $a instanceof \DOMElement ) {
 					continue;
@@ -1560,6 +2250,33 @@ class Engine {
 					$changed = true;
 				}
 			}
+			// 22/10/2026 (compatibility pass, wpLingua's URL attributes): «link on the whole box» of page builders lives in
+			// data-* attributes, as an address or as JSON — Essential Addons' wrapper link (1M sites), Premium Addons'
+			// element link, Divi Supreme's lightbox, clickable columns — and Divi 4 writes the links of modules, rows and
+			// sections in an inline script (et_link_options_data). On /it/ they led to the page in the source language.
+			/**
+			 * Attributes that hold a link of the page (an address, or JSON with «url»/«link»/«href» keys).
+			 *
+			 * @param string[] $attrs Attribute names.
+			 */
+			$url_attrs = (array) apply_filters( 'trrocket_url_attributes', array( 'data-mfp-src', 'data-premium-element-link', 'data-eael-wrapper-link', 'data-column-clickable', 'data-href' ) );
+			foreach ( $url_attrs as $attr ) {
+				$attr = preg_replace( '/[^a-z0-9_-]/i', '', (string) $attr );
+				if ( '' === $attr ) {
+					continue;
+				}
+				foreach ( iterator_to_array( $xpath->query( '//*[@' . $attr . '][not(ancestor-or-self::*[@id=\'wpadminbar\'] or ancestor-or-self::*[contains(@class,\'trrocket\')] or ancestor-or-self::*[@translate=\'no\'][not(self::html or self::body)])]' ) ) as $el ) {
+					if ( ! $el instanceof \DOMElement ) {
+						continue;
+					}
+					$val = (string) $el->getAttribute( $attr );
+					$new = $this->localize_in_value( $val, $home_host, $home_path );
+					if ( $new !== $val ) {
+						$el->setAttribute( $attr, $new );
+						$changed = true;
+					}
+				}
+			}
 		}
 
 		// Persist everything found on this page in one batch — but never record
@@ -1568,9 +2285,15 @@ class Engine {
 		if ( $this->do_collect && ! empty( $collected ) && ! ( function_exists( 'is_404' ) && is_404() ) ) {
 			$router = Plugin::instance()->router();
 			$qid    = ( function_exists( 'is_singular' ) && is_singular() ) ? (int) get_queried_object_id() : 0;
-			$url    = $qid > 0 ? $router->canonical_path( $qid ) : $router->current_clean_path();
+			// 23/11/2026 (lungomare.ee: the SEO box of the Home showed the title and description of another page;
+			// reproduced with collaudo-bozza-home). A page that is not published — a draft opened in preview, and so
+			// every independent copy — has /?page_id=N for an address: its path is «/», and its sentences were filed
+			// under the homepage. Such a page has no address of its own yet: its sentences are still learnt (they get
+			// translated), but they are filed under no page.
+			$sola = $qid > 0 && ( \TranslateRocket\Copies::is_copy( $qid ) || in_array( (string) get_post_status( $qid ), array( 'draft', 'pending', 'auto-draft', 'future' ), true ) );
+			$url    = $sola ? '' : ( $qid > 0 ? $router->canonical_path( $qid ) : $router->current_clean_path() );
 			$title  = function_exists( 'wp_get_document_title' ) ? wp_strip_all_tags( wp_get_document_title() ) : '';
-			Strings::remember_batch( $collected, $this->secondary, $url, $title );
+			Strings::remember_batch( $collected, $this->secondary, $url, $title, ! $sola );
 			// This page has just been read: it is no longer waiting for a scan.
 			if ( $qid > 0 ) {
 				\TranslateRocket\Rescan::forget( $qid );
@@ -1580,10 +2303,31 @@ class Engine {
 			if ( ! $this->is_secondary ) {
 				GuestScan::schedule( $router->current_clean_path() );
 			}
+		} elseif ( $this->is_secondary && ! $this->do_collect && function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ) && ! ( function_exists( 'is_404' ) && is_404() ) ) {
+			// 25/10/2026 (sito di prova su Cloudways: procedura guidata → «Translate my homepage now» → /it/, poi Traduzioni:
+			// «0 strings out of 0 detected», «Everything is translated»): on a translated page nothing is collected (its
+			// interface is already in that language), and a new site's owner may never open the source page. The site
+			// reads the source page itself, as a guest, in the background — once a day at most per page, and only for a
+			// page the plugin knows nothing about yet (an extra page render costs a PHP worker on a small host).
+			global $wpdb;
+			$rt   = Plugin::instance()->router();
+			$qid  = ( function_exists( 'is_singular' ) && is_singular() ) ? (int) get_queried_object_id() : 0;
+			$cp   = $qid > 0 ? $rt->canonical_path( $qid ) : $rt->current_clean_path(); // the address the sentences are filed under
+			$nota = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . \TranslateRocket\Database::occurrences_table() . ' WHERE url_hash = %s LIMIT 1', Strings::url_hash( $cp ) ) ); // phpcs:ignore WordPress.DB
+			if ( ! $nota ) {
+				GuestScan::schedule( $cp );
+			}
+		}
+
+		// 1.8.30: the properties added for this language (marked at the start, see AddedProps).
+		if ( $props_marked && AddedProps::apply( $xpath, $this->current, $editing ) ) {
+			$changed = true;
 		}
 
 		if ( ! $changed ) {
-			return $html;
+			// A source page read by an administrator changes nothing — but its template scripts still have to be
+			// read (CookieYes' banner lives in one; it never reached the memory before 16/10/2026).
+			return $this->do_collect ? $this->template_scripts( $html ) : $html;
 		}
 
 		// Serialize from the root NODE, not the document: whole-document saveHTML()
@@ -1602,6 +2346,22 @@ class Engine {
 
 		// Scripts, styles and textareas go back exactly as the page authored them.
 		$out = $this->unmask_raw_text( $out );
+		// 16/10/2026 (competitors' code: CookieYes 3M sites, Cookie Law Info, many themes): a <script type="text/template">
+		// holds HTML the page draws later — the cookie banner, a modal. It travelled untouched with the scripts; it is
+		// a fragment of the page: collected on the source pages, translated on the others.
+		$out = $this->template_scripts( $out );
+		// 22/10/2026: Divi 4 writes the links of modules, rows and sections in an inline script; scripts go back into the
+		// page after the DOM pass, so their addresses get the language here, on the finished page.
+		if ( $this->is_secondary && false !== strpos( $out, 'et_link_options_data' ) ) {
+			$out = $this->localize_divi_links( $out );
+		}
+
+		// 1.8.8: iubenda, Cookiebot and Usercentrics told the language of the page (their own legal texts).
+		if ( $this->is_secondary ) {
+			$out = \TranslateRocket\Integrations\ConsentBanners::adapt( $out, (string) $this->current );
+			// 1.8.36: the alphabet the owner chose for Serbian, on the whole finished page.
+			$out = \TranslateRocket\Script::page( (string) $this->current, $out );
+		}
 
 		// Store the finished translated page for the next anonymous visitor.
 		if ( $this->serve_cache && $this->is_secondary ) {

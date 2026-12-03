@@ -132,16 +132,24 @@ class NextSteps {
 		// dello stesso pannello che si contraddicono. Con l'impronta non serve sperare
 		// che qualcuno si ricordi di svuotare la cache.
 		$firma = md5( (string) wp_json_encode( Settings::get() ) );
-		$c     = get_transient( self::CACHE );
-		if ( is_array( $c ) && isset( $c['firma'], $c['passi'] ) && $firma === $c['firma'] ) {
-			return (array) $c['passi'];
+		// 1.8.29 (28/10/2026, globaltoolszone: «next steps function and all the counters in wp admin are cpu killers… my
+		// server shut down»): this was a transient. LiteSpeed/Redis «purge all» empties the object cache, so every admin
+		// screen found nothing and rebuilt the list (13 languages of counts) — and every saved translation emptied it
+		// again (forget). Now an option that never disappears, good for five minutes; a saved translation only marks it
+		// «to redo», and the list is rebuilt at most once every two minutes, by the first screen that needs it.
+		$c = get_option( self::CACHE );
+		if ( is_array( $c ) && isset( $c['firma'], $c['passi'], $c['at'] ) && $firma === $c['firma'] ) {
+			$eta = time() - (int) $c['at'];
+			if ( $eta < ( empty( $c['dirty'] ) ? 5 * MINUTE_IN_SECONDS : 2 * MINUTE_IN_SECONDS ) ) {
+				return (array) $c['passi'];
+			}
 		}
 		try {
 			$passi = self::steps();
 		} catch ( \Throwable $e ) {
 			$passi = array();
 		}
-		set_transient( self::CACHE, array( 'firma' => $firma, 'passi' => $passi ), 5 * MINUTE_IN_SECONDS );
+		update_option( self::CACHE, array( 'firma' => $firma, 'passi' => $passi, 'at' => time() ), false );
 		return $passi;
 	}
 
@@ -225,9 +233,10 @@ class NextSteps {
 	 * single admin page, and it must never be the reason wp-admin feels slow.
 	 */
 	public static function pending(): int {
-		$n = get_transient( self::PENDING );
-		if ( false !== $n ) {
-			return (int) $n;
+		// 1.8.29: no transient of its own any more — counted from the list, which is kept in an option (see steps_cached).
+		static $memo = null;
+		if ( null !== $memo ) {
+			return $memo;
 		}
 		$n = 0;
 		try {
@@ -239,8 +248,8 @@ class NextSteps {
 		} catch ( \Throwable $e ) {
 			$n = 0;   // nel dubbio nessun numero: meglio niente che un numero sbagliato.
 		}
-		set_transient( self::PENDING, $n, 5 * MINUTE_IN_SECONDS );
-		return (int) $n;
+		$memo = (int) $n;
+		return $memo;
 	}
 
 	/**
@@ -255,8 +264,16 @@ class NextSteps {
 			return;
 		}
 		$fatto = true;
-		delete_transient( self::PENDING );
-		delete_transient( self::CACHE );
+		delete_transient( self::PENDING ); // up to 1.8.28
+		// 1.8.29: the list is not thrown away, it is marked «to redo» (a big site saves a translation every second:
+		// throwing it away meant rebuilding it on every screen). One write per request, and none if already marked.
+		$c = get_option( self::CACHE );
+		if ( is_array( $c ) && isset( $c['passi'] ) && empty( $c['dirty'] ) ) {
+			$c['dirty'] = 1;
+			update_option( self::CACHE, $c, false );
+		} elseif ( ! is_array( $c ) ) {
+			delete_transient( self::CACHE ); // up to 1.8.28
+		}
 	}
 
 	/**
@@ -329,7 +346,7 @@ class NextSteps {
 		// 1. Le lingue.
 		$passi[] = empty( $targets )
 			? self::step( 'da-fare', __( 'Choose your languages', 'translate-rocket' ), __( 'Which language your site is written in, and which ones you want it to speak.', 'translate-rocket' ), __( 'Open the setup', 'translate-rocket' ), admin_url( 'admin.php?page=translate-rocket-wizard' ) )
-			: self::step( 'fatto', __( 'Your languages', 'translate-rocket' ), self::lingue_testo( $targets ), __( 'Change them', 'translate-rocket' ), admin_url( 'admin.php?page=translate-rocket' ) );
+			: self::step( 'fatto', __( 'Your languages', 'translate-rocket' ), self::lingue_testo( $targets ), __( 'Edit languages', 'translate-rocket' ), admin_url( 'admin.php?page=translate-rocket' ) );
 		if ( empty( $targets ) ) {
 			return $passi;   // senza lingue il resto non ha senso.
 		}
@@ -379,6 +396,19 @@ class NextSteps {
 				: self::step( 'fatto', __( 'All your languages are online', 'translate-rocket' ), __( 'Visitors and search engines can reach every one of them.', 'translate-rocket' ), '', '' );
 		}
 
+		// 6b. Automatic updates (14/10/2026, Federico: «automatic updates recommended, in Labs and in the plugin»):
+		// a security fix reached the sites the same day only where they were on.
+		if ( current_user_can( 'update_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/update.php';
+			if ( function_exists( 'wp_is_auto_update_enabled_for_type' ) && ! wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+				$passi[] = self::step( 'nota', __( 'Automatic updates are off on this site', 'translate-rocket' ), __( 'Your host or a setting switched them off for every plugin. Fixes, security ones included, reach your site only when you update by hand: look at Plugins now and then, or ask your host to turn them on.', 'translate-rocket' ), '', '' );
+			} elseif ( ! empty( self::without_auto_updates() ) ) {
+				$passi[] = self::step( 'da-fare', __( 'Turn on automatic updates (recommended)', 'translate-rocket' ), __( 'Fixes, security ones above all, reach your site the same day, without you having to remember. Your settings and translations stay as they are; WordPress updates TranslateRocket (and Labs, if you have it) by itself.', 'translate-rocket' ), __( 'Turn them on', 'translate-rocket' ), wp_nonce_url( admin_url( 'admin-post.php?action=trrocket_auto_updates' ), 'trrocket_auto_updates' ) );
+			} else {
+				$passi[] = self::step( 'fatto', __( 'Automatic updates are on', 'translate-rocket' ), __( 'Fixes reach your site by themselves.', 'translate-rocket' ), '', '' );
+			}
+		}
+
 		// 7. Cosa lascia indietro l'altro plugin: pagine, modelli, menu.
 		// ⚠️ Da qui in poi si leggono i dati di un plugin che non e' nostro: se cambia
 		// forma, si perde questo pezzo dell'elenco, non tutto il pannello.
@@ -408,6 +438,36 @@ class NextSteps {
 		}
 
 		return $passi;
+	}
+
+	/**
+	 * TranslateRocket and Labs files that WordPress does not update by itself yet.
+	 *
+	 * @return string[]
+	 */
+	public static function without_auto_updates(): array {
+		$nostri = array( plugin_basename( TRROCKET_FILE ) );
+		if ( defined( 'TRRLABS_FILE' ) ) {
+			$nostri[] = plugin_basename( TRRLABS_FILE );
+		}
+		return array_values( array_diff( $nostri, (array) get_site_option( 'auto_update_plugins', array() ) ) );
+	}
+
+	/**
+	 * «Turn them on»: WordPress's own automatic updates, for TranslateRocket and Labs (the same switch as the
+	 * Plugins screen's «Enable auto-updates»).
+	 */
+	public static function auto_updates(): void {
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'translate-rocket' ) );
+		}
+		check_admin_referer( 'trrocket_auto_updates' );
+		$auto = (array) get_site_option( 'auto_update_plugins', array() );
+		update_site_option( 'auto_update_plugins', array_values( array_unique( array_merge( $auto, self::without_auto_updates() ) ) ) );
+		self::forget();
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url( 'admin.php?page=translate-rocket-next' ) );
+		exit;
 	}
 
 	/**

@@ -182,6 +182,10 @@ class DynamicContent {
 				'sig'   => wp_hash( 'trrocket_dyn_collect|' . $page ),
 				'title' => $title,
 				'tools' => array_values( \TranslateRocket\NoTranslate::tool_prefixes() ),
+				'exact' => \TranslateRocket\NoTranslate::EXACT_CLASSES,
+				// 22/10/2026 (translaterocket.com: the text of SupportCandy tickets, loaded by JavaScript for the
+				// administrator, ended up among the strings): the «Exclude selectors» count here too.
+				'sel'   => array_values( array_unique( array_merge( \TranslateRocket\NoTranslate::selectors(), \TranslateRocket\NoTranslate::factory_selectors() ) ) ),
 			)
 		);
 		wp_enqueue_script( $handle );
@@ -265,7 +269,8 @@ class DynamicContent {
 
 		$router = Plugin::instance()->router();
 		if ( '' === $lang || ! is_array( $items ) || $router->is_default( $lang )
-			|| ! in_array( $lang, $router->secondary_languages(), true ) ) {
+			|| ! in_array( $lang, $router->secondary_languages(), true )
+			|| ! in_array( $lang, $router->public_languages(), true ) ) { // offline: only whoever may preview
 			wp_send_json_error();
 		}
 

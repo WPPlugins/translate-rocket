@@ -66,12 +66,15 @@ final class Universal {
 	 * A page as a visitor gets it (no cookies), or null.
 	 */
 	public static function fetch( string $url ): ?string {
+		if ( ! self::own_url( $url ) ) {
+			return null; // security audit 7/10/2026: the importer reads this site, never another host
+		}
 		$r = wp_remote_get(
 			$url,
 			array(
 				'timeout'     => 25,
 				'redirection' => 3,
-				'sslverify'   => false, // a site calling itself: certificates fail on many local set-ups.
+				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // a site calling itself, as WordPress does for its cron: certificates fail on many local set-ups.
 				'headers'     => array( 'Accept-Language' => '', 'User-Agent' => 'TranslateRocket-Universal-Importer' ),
 				'cookies'     => array(),
 			)
@@ -84,6 +87,16 @@ final class Universal {
 	}
 
 	/**
+	 * Whether an address belongs to this site (same host as the home address).
+	 */
+	public static function own_url( string $url ): bool {
+		$h = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$s = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_SCHEME ) );
+		$u = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		return '' !== $h && $h === strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) && in_array( $u, array( 'http', 'https', $s ), true );
+	}
+
+	/**
 	 * Several pages at once (WordPress' Requests library), each as fetch() would get it.
 	 *
 	 * @param array<string,string> $urls key => url.
@@ -92,6 +105,7 @@ final class Universal {
 	public static function fetch_many( array $urls ): array {
 		$out = array();
 		$cls = class_exists( '\\WpOrg\\Requests\\Requests' ) ? '\\WpOrg\\Requests\\Requests' : ( class_exists( '\\Requests' ) ? '\\Requests' : '' );
+		$urls = array_filter( $urls, array( __CLASS__, 'own_url' ) );
 		if ( '' === $cls || count( $urls ) < 2 ) {
 			foreach ( $urls as $k => $u ) {
 				$out[ $k ] = self::fetch( $u );
@@ -123,7 +137,7 @@ final class Universal {
 	private static function dom( string $html ): ?\DOMXPath {
 		$d = new \DOMDocument();
 		$v = libxml_use_internal_errors( true );
-		$ok = $d->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET | LIBXML_COMPACT );
+		$ok = \TranslateRocket\Frontend\Utf8Html::load( $d, $html, LIBXML_NONET | LIBXML_COMPACT );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $v );
 		return $ok ? new \DOMXPath( $d ) : null;

@@ -311,9 +311,12 @@
 }
 
 /* Keep the primary Save button visible while scrolling long settings pages,
-   centred horizontally and vertically in its bar. */
+   centred horizontally and vertically in its bar.
+   17/10/2026 (Federico, on a screenshot: «the Save part looks badly laid out» — the bar floated over the
+   last options): it sits at the end of the form, and follows the scroll only once something was changed
+   and is waiting to be saved (admin-info.js marks the form). */
 .trrocket-wrap form .submit {
-	position: sticky;
+	position: static;
 	bottom: 0;
 	z-index: 30;
 	display: flex;
@@ -330,6 +333,12 @@
 
 .trrocket-wrap form .submit .button {
 	margin: 0;
+}
+
+.trrocket-wrap form.trr-dirty .submit {
+	position: sticky;
+	border-color: #c7c4f5;
+	box-shadow: 0 -3px 18px rgba( 79, 70, 229, 0.18 );
 }
 
 /* AI page: keep the active-provider dropdown next to its label. */
@@ -842,6 +851,10 @@
 	border-radius: 8px;
 	box-shadow: 0 6px 24px rgba( 0, 0, 0, 0.25 );
 }
+/* 21/10/2026: the link to the feature's page on translaterocket.com */
+.trr-info-pop .trr-info-more { display: inline-block; margin-top: 8px; color: #a5b4fc; font-weight: 600; text-decoration: none; }
+.trr-info-pop .trr-info-more:hover,
+.trr-info-pop .trr-info-more:focus { color: #fff; text-decoration: underline; }
 
 .trr-eblockwrap h3,
 .trrocket-card h3 {
@@ -927,7 +940,8 @@ th.trr-sortable:hover {
 }
 
 /* The hero replaces the per-page brand title; keep page <h1> as a section title. */
-.trr-hero {
+.trr-hero,
+.trr-wiz-head {
 	display: flex;
 	align-items: center;
 	gap: 16px;
@@ -1147,10 +1161,21 @@ th.trr-sortable:hover {
 	overflow: hidden;
 }
 
+/* 13/11/2026 (Federico: «il banner stellato col logo, non questo scarno»): the same night sky of .trr-hero (the
+   background comes from the rule above), with the white lockup instead of the small icon and the words. */
 .trr-wiz-head {
-	background: linear-gradient( 120deg, #4f46e5, #7c3aed 55%, #c026d3 );
+	display: block;
+	margin: 0;
+	border-radius: 0;
+	box-shadow: none;
 	color: #fff;
-	padding: 18px 24px;
+	padding: 20px 24px 18px;
+}
+
+.trr-wiz-logo {
+	width: min( 250px, 58% );
+	height: auto;
+	filter: drop-shadow( 0 3px 10px rgba( 0, 0, 0, 0.35 ) );
 }
 
 .trr-wiz-brand {
@@ -1266,6 +1291,22 @@ th.trr-sortable:hover {
 	gap: 8px;
 	flex-wrap: wrap;
 	margin: -2px 0 12px 30px;
+}
+
+.trr-wiz-ai .trr-wiz-keylink {
+	flex-basis: 100%;
+	margin: 0;
+	min-width: 0;
+}
+
+.trr-wiz-ai .trr-wiz-keylink .button {
+	box-sizing: border-box;
+	max-width: 100%;
+	height: auto;
+	white-space: normal;
+	line-height: 1.5;
+	padding-top: 4px;
+	padding-bottom: 4px;
 }
 
 .trr-wiz-nav {
@@ -1847,3 +1888,960 @@ textarea.trr-etr { width: 100%; box-sizing: border-box; resize: vertical; overfl
 .trr-models-msg.is-bad{border-left-color:#d63638;background:#fcf0f1}
 .trr-models-msg.is-ok{border-left-color:#00a32a;background:#edfaef}
 .trr-models-select{margin:6px 0 0!important;width:100%;max-width:25em!important;box-sizing:border-box}
+
+/* Telefono (2/10/2026, foto di Federico): la pastiglia ONLINE usciva dalla tabella delle lingue (nome, barra
+   larga 190px e pastiglia non stavano in 390px) e nella pagina AI le caselle arrivavano sul bordo della scheda
+   (oltre, col testo grande dei telefoni veri). Le righe vanno a capo e le tabelle restano nella loro scheda. */
+.trr-ai-providers > * {
+	min-width: 0;
+}
+
+@media screen and ( max-width: 782px ) {
+	.trr-lang-state-table,
+	.trr-lang-state-table tbody {
+		display: block;
+		width: 100%;
+	}
+
+	.trr-lang-state-table tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 10px;
+		padding: 10px 0;
+		border-bottom: 1px solid #e6e7f0;
+	}
+
+	.trr-lang-state-table th,
+	.trr-lang-state-table td {
+		display: block;
+		padding: 0;
+		border: 0;
+	}
+
+	.trr-lang-state-table th {
+		flex: 1 0 100%;
+	}
+
+	.trr-lang-state-prog {
+		width: auto;
+		flex: 1 1 auto;
+	}
+
+	.trr-lang-state-prog .trr-prog {
+		width: min( 120px, 40vw );
+	}
+
+	.trr-ai-provider {
+		overflow-wrap: anywhere;
+	}
+
+	.trr-ai-provider .form-table,
+	.trr-ai-provider .form-table tbody,
+	.trr-ai-provider .form-table tr,
+	.trr-ai-provider .form-table th,
+	.trr-ai-provider .form-table td {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+
+	.trr-ai-provider .form-table th {
+		white-space: normal;
+		padding-bottom: 0;
+	}
+
+	.trr-ai-provider .button {
+		white-space: normal;
+		max-width: 100%;
+		height: auto;
+		box-sizing: border-box;
+	}
+}
+
+/* Menu della lingua del plugin, nell'intestazione (3/10/2026). */
+.trr-plugin-lang {
+	margin-top: 8px;
+	font-size: 12px;
+}
+
+.trr-plugin-lang label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.trr-plugin-lang .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.trr-plugin-lang select {
+	min-height: 28px;
+	font-size: 12px;
+	padding: 0 24px 0 8px;
+	max-width: 100%;
+}
+
+@media ( max-width: 782px ) {
+	.trr-plugin-lang label {
+		justify-content: center;
+	}
+}
+
+/* 5/10/2026: other plugins' notices on the plugin's screens, folded under one line (NoticeTidy). */
+.notice.trr-altri-avvisi{padding:0;border-left-color:#c3c4c7;background:#fff}
+.notice.trr-altri-avvisi.ha-errori{border-left-color:#d63638}
+.trr-altri-avvisi > details > summary{cursor:pointer;padding:8px 12px;color:#50575e;font-size:13px;list-style-position:inside}
+.trr-altri-avvisi > details[open] > summary{border-bottom:1px solid #f0f0f1}
+.trr-altri-avvisi-dentro{padding:4px 12px 8px}
+.trr-altri-avvisi-dentro .notice{margin:8px 0}
+
+/* 5/10/2026: on the phone the header and its 12 buttons took half the screen before any work.
+   Smaller banner (no slogan), buttons in one row that scrolls sideways; the current one is
+   brought into view by admin-nav (inline script in Admin::header). */
+@media ( max-width: 782px ) {
+	.trr-hero { flex-direction: row; justify-content: space-between; padding: 10px 12px; gap: 10px; }
+	.trr-hero-full { width: min( 150px, 42% ); }
+	.trr-hero-info .trr-hero-tag, .trr-hero-sub { display: none; }
+	.trr-hero-info { text-align: right; font-size: 12px; }
+	.trr-nav {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		margin: 10px 0 14px;
+		padding: 2px 2px 6px;
+		scroll-snap-type: x proximity;
+	}
+	.trr-nav::-webkit-scrollbar { display: none; }
+	.trr-nav-item { flex: 0 0 auto; scroll-snap-align: start; }
+}
+
+/* 5/10/2026: search over the language grids, English name next to the native one. */
+.trr-lang-cerca{margin:6px 0 10px}
+.trr-lang-cerca-in{width:min(320px,100%);padding:6px 10px}
+.trr-lang-cerca-nulla{color:#646970;margin-left:8px}
+.trr-lang-en{color:#8c8f94;font-size:12px;margin-left:4px;font-weight:400}
+.button .trrocket-flag-svg,td .trrocket-flag-svg,.trrocket-flag .trrocket-flag-svg{vertical-align:middle;border-radius:2px}
+
+/* 5/10/2026: Translations list: one action in view, «Start over» and «Hide» behind «⋯». */
+.trr-ptodo{margin:0 12px;white-space:nowrap}
+.trr-more{display:inline-block;position:relative;vertical-align:top}
+.trr-more>summary{list-style:none;min-width:30px;text-align:center}
+.trr-more>summary::-webkit-details-marker{display:none}
+.trr-more-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #c3c4c7;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:150px}
+.trr-more-menu .button{margin:0!important;text-align:left;white-space:nowrap}
+
+/* 5/10/2026: AI page: providers not in use fold to one line. */
+.trrocket-wrap .trr-ai-phead .trr-ai-fold{margin-left:auto;font-size:13px}
+.trr-ai-providers{align-items:start}
+.trr-ai-provider.is-folded .trr-ai-pbody{display:none}
+.trr-ai-provider.is-folded{background:#fff;padding:10px 14px}
+.trr-ai-provider.is-folded .trr-ai-phead{margin-bottom:0}
+/* 5/10/2026: longer source-language labels («Српски (Serbian)») must not push the wizard past a phone screen. */
+.trr-wiz-srclabel{flex-wrap:wrap;max-width:100%}
+#trr-wiz-source{max-width:100%;min-width:0}
+@media screen and ( max-width: 782px ) {
+	/* on a phone «⋯» sits at the left of the row: open the menu to the right */
+	.trr-more-menu{left:0;right:auto}
+	.trr-ptodo{display:inline-block;margin:6px 0}
+}
+/* an open provider takes the whole row; folded ones pair up, with no holes beside a tall card */
+.trr-ai-providers{grid-auto-flow:row dense}
+.trr-ai-provider:not(.is-folded){grid-column:1/-1}
+
+/* 5/10/2026: Switcher page: placement first, then layout; the rest folded. */
+.trr-sw-more{margin:0 0 16px}
+.trr-sw-more>summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 16px;background:#fff;border:1px solid #e4e4ec;border-radius:10px}
+.trr-sw-more[open]>summary{margin-bottom:12px}
+.trr-sw-more>summary .description{font-weight:400;margin-left:6px}
+/* a finger-sized «Show» / «Hide» on the AI page */
+.trrocket-wrap .trr-ai-phead .trr-ai-fold{min-width:56px;min-height:32px;padding:4px 10px;text-align:center;border-radius:6px}
+.trrocket-wrap .trr-ai-phead .trr-ai-fold:hover{background:#f0f0f1}
+/* 6/10/2026: Switcher page — where in the menu, row at the bottom */
+.trr-sw-menupos{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.trr-sw-menupos > span{font-weight:600}
+.trr-sw-footer{margin-top:14px;padding-top:12px;border-top:1px solid #eef0f3}
+.trr-sw-footer-lay{display:flex;gap:16px;margin:4px 0 0 24px}
+/* 6/10/2026: the spot picker */
+.trr-sw-picker{position:fixed;inset:0;z-index:100000;background:rgba(17,24,39,.6);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.trr-sw-picker[hidden]{display:none}
+.trr-sw-picker-box{background:#fff;border-radius:12px;width:min(1280px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.trr-sw-picker-head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #e4e4ec}
+.trr-sw-picker-head strong{margin-right:auto}
+.trr-sw-picker-views{display:flex;gap:4px}
+.trr-sw-picker-views .is-on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+#sw-picker-frame{flex:1;width:100%;margin:0 auto;border:0;background:#f6f7f7;transition:width .2s}
+.trr-sw-spot-now{margin:6px 0}
+@media (max-width:782px){.trr-sw-picker{padding:0}.trr-sw-picker-box{border-radius:0;height:100%}}
+
+/* 6/10/2026: the real site in the Switcher page (languages in the header menu or in a spot) */
+#trr-sw-site{margin:0 0 20px}
+.trr-sw-site-wrap{position:relative;overflow:hidden;height:300px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
+.trr-sw-site-wrap iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.trr-sw-site-wrap.is-loading::before{content:attr(data-wait);position:absolute;inset:0;background:#f6f7f7;z-index:2;display:flex;align-items:center;justify-content:center;padding-top:64px;box-sizing:border-box;font-size:13px;color:#50575e;text-align:center}
+.trr-sw-site-wrap.is-loading::after{content:"";position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid #c3c4c7;border-top-color:#2271b1;border-radius:50%;animation:trr-sw-spin .8s linear infinite;z-index:3}
+@keyframes trr-sw-spin{to{transform:rotate(360deg)}}
+#trr-sw-site.is-phone .trr-sw-site-wrap{height:560px;max-width:400px;margin:0 auto}
+#trr-sw-site[hidden]{display:none}
+.trr-sw-footer-align{display:flex;gap:16px;margin:6px 0 0 24px;align-items:center;flex-wrap:wrap}
+.trr-sw-site-wrap + h3{margin:14px 0 6px;font-size:13px}
+
+/* 9/10/2026: the bar and percentage of a language open its Strings page. */
+.trr-lang-state-link {
+	color: inherit;
+	text-decoration: none;
+	display: inline-block;
+}
+
+.trr-lang-state-link:hover .trr-lang-state-pc,
+.trr-lang-state-link:focus .trr-lang-state-pc {
+	color: #2271b1;
+	text-decoration: underline;
+}
+
+.trr-lang-state-go {
+	width: 1%;
+	white-space: nowrap;
+}
+
+/* 10/10/2026 (collaudo-visivo, admin-telefono): on phones the rows are already flexible (block above at 782px);
+   the «Translate» column must not keep its desktop 1% width (it shrank to 15px) and no padding is added. */
+@media screen and ( max-width: 782px ) {
+	.trr-lang-state-table .trr-lang-state-go {
+		width: auto;
+		flex: 0 0 auto;
+	}
+	.trr-lang-state-table .trr-lang-state-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		flex-wrap: wrap;
+	}
+}
+
+/* 9/10/2026: «Everything you can do — all free» on the plugin home. */
+.trr-ov { padding: 0; }
+.trr-ov-head { cursor: pointer; padding: 16px 20px; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.trr-ov-head::-webkit-details-marker { display: none; }
+.trr-ov-tit { font-size: 16px; font-weight: 600; color: #1d2327; }
+/* 21/10/2026 (Federico: «free ben visibile e con del verde») */
+.trr-ov-tit .trr-ov-free { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 3px 12px 3px 8px; border-radius: 999px; background: #00a32a; color: #fff; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; box-shadow: 0 2px 6px rgba(0,163,42,.25); }
+.trr-ov-tit .trr-ov-free .dashicons { font-size: 18px; width: 18px; height: 18px; }
+.trr-ov-sub { color: #50575e; font-size: 13px; }
+.trr-ov-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #e6e7f0; }
+.trr-ov-col { padding: 14px 20px 6px; }
+.trr-ov-labs { background: linear-gradient(180deg, #f7f5ff, #fff); border-left: 1px solid #e6e7f0; }
+.trr-ov-col h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.trr-ov-tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: #f0f0f1; color: #50575e; }
+.trr-ov-free { background: #e7f5ec; color: #0a5c2e; }
+/* 14/10/2026 (Federico: «Labs: put FREE in green, make it clear it is really free»). */
+.trr-free-badge { display: inline-block; margin-left: 5px; padding: 0 7px; border-radius: 999px; background: #00a32a; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 17px; vertical-align: middle; }
+.trr-free-big { font-size: 12px; line-height: 20px; padding: 0 10px; }
+.trr-nav-labs .trr-free-badge { margin-left: 2px; }
+.trr-ov-col ul { margin: 0; }
+.trr-ov-col li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; margin: 0; border-bottom: 1px dashed #eceef3; }
+.trr-ov-col li:last-child { border-bottom: 0; }
+.trr-ov-dot { flex: 0 0 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; background: #f0f0f1; color: #50575e; }
+.trr-ov-col li.is-on .trr-ov-dot { background: #d1fae5; color: #047857; font-weight: 700; }
+.trr-ov-col li.is-todo .trr-ov-dot { background: #fef3c7; color: #b45309; }
+.trr-ov-col li.is-locked .trr-ov-dot { background: transparent; }
+.trr-ov-txt { display: flex; flex-direction: column; line-height: 1.4; }
+.trr-ov-txt strong { font-weight: 600; color: #1d2327; }
+.trr-ov-txt a, .trr-ov-txt span { font-size: 12.5px; color: #50575e; }
+.trr-ov-txt a { color: #2271b1; text-decoration: none; }
+.trr-ov-txt a:hover { text-decoration: underline; }
+.trr-ov-col li.is-todo .trr-ov-txt a { color: #b45309; font-weight: 600; }
+.trr-ov-cta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 12px; }
+.trr-ov-help { margin: 0; padding: 10px 20px; border-top: 1px solid #e6e7f0; background: #edfaef; font-size: 13px; }
+@media (max-width: 782px) {
+	.trr-ov-cols { grid-template-columns: 1fr; }
+	.trr-ov-labs { border-left: 0; border-top: 1px solid #e6e7f0; }
+	.trr-ov-head, .trr-ov-col, .trr-ov-help { padding-left: 14px; padding-right: 14px; }
+}
+
+/* 9/10/2026: one-word test inside each AI provider. */
+.trr-ai-try-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.trr-ai-try-out { font-weight: 600; }
+.trr-ai-try-out.is-ok { color: #047857; }
+.trr-ai-try-out.is-fail { color: #b32d2e; }
+.trr-ai-try-out.is-pending { color: #50575e; font-weight: 400; }
+.trr-ai-try-tip { flex-basis: 100%; font-size: 12px; }
+.trr-ai-tested { background: #d1fae5 !important; color: #047857 !important; border-color: #6ee7b7 !important; }
+.trr-ai-try-text { flex: 1 1 260px; max-width: 420px; }
+
+/* 9/10/2026: Automatic translation page, live bars, hourglass on the language being translated. */
+.trr-busy { display: inline-block; margin: 0 2px 0 6px; animation: trr-busy-pulse 1.4s ease-in-out infinite; }
+.trr-busy[hidden] { display: none; }
+@keyframes trr-busy-pulse { 0%, 100% { opacity: 1; transform: rotate(0); } 50% { opacity: .55; transform: rotate(180deg); } }
+.is-busy .trr-prog-fill { background-image: linear-gradient(45deg, rgba(255,255,255,.35) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.35) 50%, rgba(255,255,255,.35) 75%, transparent 75%, transparent) !important; background-size: 16px 16px !important; animation: trr-busy-stripes .8s linear infinite; }
+@keyframes trr-busy-stripes { from { background-position: 0 0; } to { background-position: 16px 0; } }
+.trr-prog-fill { transition: width .8s ease; }
+@media (prefers-reduced-motion: reduce) { .trr-busy, .is-busy .trr-prog-fill { animation: none; } }
+
+.trr-auto-main { display: flex; flex-direction: column; gap: 14px; }
+.trr-auto-switch { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.trr-auto-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.trr-auto-knob { flex: 0 0 46px; height: 26px; border-radius: 13px; background: #c3c4c7; position: relative; transition: background .2s; margin-top: 2px; }
+.trr-auto-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.trr-auto-switch input:checked + .trr-auto-knob { background: #00a32a; }
+.trr-auto-switch input:checked + .trr-auto-knob::after { left: 23px; }
+.trr-auto-switch input:focus-visible + .trr-auto-knob { outline: 2px solid #2271b1; outline-offset: 2px; }
+.trr-auto-switch strong { display: block; font-size: 15px; }
+.trr-auto-switch .description, .trr-auto-check .description { display: block; }
+.trr-auto-job { margin: 0; color: #50575e; }
+/* 1.8.30: sentences still missing across every language, with the days left */
+.trr-auto-tot { margin: 4px 0 0; font-weight: 600; color: #1d2327; }
+/* 1.8.24: what is being translated right now (engine, page), rebuilt at every tick */
+.trr-auto-now { margin: 6px 0 0; padding: 0; list-style: none; color: #1d2327; }
+.trr-auto-now li { margin: 2px 0; }
+/* 1.8.24: pause, engines resting, pages just finished */
+.trr-auto-rest { margin: 6px 0 0; color: #996800; }
+.trr-auto-ctl { margin: 8px 0 0; }
+.trr-auto-recent { margin: 8px 0 0; }
+.trr-auto-recent ul { margin: 4px 0 0 18px; list-style: disc; }
+.trr-auto-recent li { margin: 1px 0; }
+.trr-auto-chain .trr-busy, [data-trr-eng] .trr-busy { margin-left: 4px; }
+.trr-auto-check { display: block; }
+.trr-auto-locked p { margin: 6px 0; }
+.trr-auto-livebadge { font-size: 11px; font-weight: 600; color: #b32d2e; border: 1px solid #f0b8b8; border-radius: 10px; padding: 1px 8px; vertical-align: middle; }
+.trr-auto-livebadge::before { content: "●"; margin-right: 4px; animation: trr-busy-pulse 1.4s ease-in-out infinite; display: inline-block; }
+.trr-auto-table { width: 100%; border-collapse: collapse; }
+.trr-auto-table th, .trr-auto-table td { padding: 8px 6px; border-bottom: 1px solid #eceef3; text-align: left; font-weight: 400; vertical-align: middle; }
+.trr-auto-table th { white-space: nowrap; }
+.trr-auto-bar { width: 45%; white-space: nowrap; }
+.trr-auto-bar .trr-prog { display: inline-block; width: calc(100% - 90px); vertical-align: middle; }
+.trr-auto-bar .trr-prog-fill { background: #00a32a; }
+.trr-auto-pc { font-variant-numeric: tabular-nums; margin-left: 4px; }
+.trr-auto-n { font-variant-numeric: tabular-nums; color: #50575e; white-space: nowrap; }
+.trr-auto-table tr.is-busy th { font-weight: 600; }
+.trr-auto-engines { margin: 6px 0 10px; }
+.trr-auto-engines li { display: flex; align-items: center; gap: 8px; padding: 6px 0; margin: 0; border-bottom: 1px dashed #eceef3; }
+.trr-auto-engines li label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trr-auto-engines li.is-on .trr-ov-dot { background: #d1fae5; color: #047857; font-weight: 700; }
+.trr-auto-terms { margin: 6px 0 0; font-size: 12.5px; color: #50575e; }
+.trr-auto-adv summary { cursor: pointer; }
+.trr-auto-radio { display: block; margin: 4px 0; }
+@media (max-width: 782px) {
+	.trr-auto-table, .trr-auto-table tbody, .trr-auto-table tr, .trr-auto-table th, .trr-auto-table td { display: block; width: 100%; }
+	.trr-auto-table tr { border-bottom: 1px solid #eceef3; padding: 6px 0; }
+	.trr-auto-table th, .trr-auto-table td { border: 0; padding: 2px 0; }
+	.trr-auto-bar .trr-prog { width: calc(100% - 80px); }
+}
+
+/* Strings page: progress under each flag. */
+.trr-langbar-live { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.trr-langbtn.button { display: inline-flex; flex-direction: column; align-items: stretch; height: auto; line-height: 1.3; padding: 4px 10px 5px; }
+.trr-langbtn-prog { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.trr-langbtn-prog .trr-prog { flex: 1 1 auto; min-width: 46px; }
+.trr-langbtn-prog .trr-prog-bar { height: 4px; }
+.trr-langbtn-prog .trr-prog-fill { background: #00a32a; }
+.trr-langbtn .trr-busy { margin: 0; font-size: 11px; }
+.trr-langbtn.button-primary .trr-prog-bar { background: rgba(255,255,255,.35); }
+.trr-langbtn.button-primary .trr-prog-fill { background: #fff; }
+
+.trr-auto-chain { margin: 6px 0 10px; padding: 0; list-style: none; }
+.trr-auto-chain li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; margin: 0; border-bottom: 1px dashed #eceef3; }
+.trr-auto-chain li.is-on .trr-ov-dot { background: #d1fae5; color: #047857; font-weight: 700; }
+.trr-auto-chain li.is-off { opacity: .7; }
+.trr-auto-chain li.is-todo .trr-ov-dot { background: #fef3c7; color: #b45309; }
+.trr-auto-chain-txt { line-height: 1.6; }
+.trr-auto-key { white-space: nowrap; }
+.trr-auto-key.is-todo { color: #b45309; margin-left: 8px; }
+
+.trr-auto-pill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.trr-auto-pill.is-online { background: #e6f6ea; color: #047857; }
+.trr-auto-pill.is-offline { background: #f0f0f1; color: #50575e; }
+
+/* 1.8.1: «Translate with» engine menu on the Translations screen */
+.trr-engine-label{font-weight:600}
+.trr-engine{max-width:440px}
+.trr-engine-ack{display:flex;flex-direction:column;gap:4px;flex-basis:100%;max-width:720px;padding:8px 10px;background:#fff8e5;border-left:4px solid #dba617;font-size:12px}
+.trr-engine-ack[hidden]{display:none}
+/* 13/10/2026 (Federico: «tutto allineato bruttissimo… il box largo come gli altri»): the form takes no box of its own,
+   so its menu and button sit in the bar's row and every note under the menu (conditions, Labs note, MyMemory e-mail,
+   the progress bar) takes the bar's whole width, from its left edge. */
+#trr-engine-form{display:contents}
+.trr-engine{max-width:380px;min-width:0}
+.trr-actionbar .trr-engine-ack,.trr-actionbar .trr-engine-labsnote,.trr-actionbar .trr-step{flex:0 0 100%;max-width:none;box-sizing:border-box;margin:2px 0 0}
+.trr-engine-mm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid #c5d9ed}
+.trr-engine-mm input[type=email]{min-width:220px;flex:1 1 220px;max-width:320px}
+@media (max-width:782px){.trr-engine{max-width:100%;width:100%}#trr-engine-form{width:100%}}
+
+/* 1.8.1: the ⓘ at the end of each overview title (not on a line of its own) */
+.trr-ov-txt strong .trr-info { vertical-align: -3px; margin-left: 2px; }
+.trr-ov-txt strong .trr-info .dashicons { font-size: 16px; width: 16px; height: 16px; color: #787c82; }
+
+/* 1.8.1: the note under «Translate with» when a Labs engine is chosen (11/10/2026) */
+.trr-engine-labsnote{display:block;flex-basis:100%;max-width:720px;padding:8px 10px;background:#f0f6fc;border-left:4px solid #72aee6;font-size:12px;line-height:1.5}
+.trr-engine-labsnote.is-unofficial{background:#fff8e5;border-left-color:#dba617}
+.trr-engine-labsnote[hidden]{display:none}
+/* 13/10/2026: «Translate all missing» in short steps */
+.trr-step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;max-width:720px;font-size:13px}
+.trr-step[hidden]{display:none}
+.trr-step .trr-prog-bar{flex:0 0 220px;max-width:100%;height:10px;background:#e6e6ec;border-radius:6px;overflow:hidden}
+.trr-step .trr-prog-fill{display:block;height:100%;background:#2271b1;transition:width .4s}
+.trr-step.is-error{padding:8px 10px;background:#fcf0f1;border-left:4px solid #d63638}
+.trr-step.is-error .trr-prog-bar{display:none}
+
+/* 13/10/2026: who translated each page (Translations list), the largest first. */
+.trr-etags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.trr-etag{display:inline-block;padding:1px 7px;border-radius:10px;background:#f0f0f1;color:#3c434a;font-size:11px;line-height:18px;white-space:nowrap}
+.trr-etag b{font-weight:600}
+.trr-etag-browser{background:#e7f5ec;color:#0a5c2e}
+.trr-etag-visual,.trr-etag-manual{background:#fdf2e3;color:#7a4a00}
+.trr-etag-import{background:#efeafc;color:#4b2a9e}
+.trr-etag-reuse,.trr-etag-pieces,.trr-etag-glossary{background:#eef1f4;color:#50575e}
+.trr-etag-unknown{background:#fff;border:1px dashed #c3c4c7;color:#787c82}
+
+/* 14/10/2026: «More ▾» in the header — a drop-down on a computer; on a phone (one row scrolling sideways, where a
+   drop-down would be cut off) its pages are plain buttons at the end of the row. */
+.trr-nav-more { position: relative; }
+.trr-nav-more > summary { list-style: none; cursor: pointer; }
+.trr-nav-more > summary::-webkit-details-marker { display: none; }
+.trr-nav-more-menu { position: absolute; z-index: 50; top: calc( 100% + 6px ); left: 0; display: flex; flex-direction: column; gap: 4px; min-width: 190px; padding: 8px; background: #fff; border: 1px solid #e2e2e7; border-radius: 12px; box-shadow: 0 10px 30px rgba( 0, 0, 0, .12 ); }
+.trr-nav-more-menu .trr-nav-item { border-color: transparent; box-shadow: none; justify-content: flex-start; }
+.trr-nav-more-menu .trr-nav-item:hover { border-color: #e2e2e7; }
+.trr-nav-phone { display: none; }
+@media ( max-width: 782px ) {
+	.trr-nav-more { display: none; }
+	.trr-nav-phone { display: inline-flex; flex: 0 0 auto; }
+}
+
+/* 14/10/2026: the language grid folded to the chosen languages (Languages page); a search shows every match. */
+.trr-lang-grid.is-folded:not(.is-searching) .trrocket-lang-item:not(.is-chosen) { display: none; }
+
+/* 14/10/2026: a newer TranslateRocket or Labs, beside the version in the header (red for a security release). */
+.trr-hero-update { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #00a32a; color: #fff !important; font-weight: 700; font-size: 11px; text-decoration: none; }
+.trr-hero-update:hover { background: #008a20; }
+.trr-hero-update.is-security { background: #d63638; }
+.trr-hero-update.is-security:hover { background: #b32d2e; }
+
+/* 1.8.6: visits per language */
+.trr-stats .trr-stats-line { width: 100%; height: 60px; display: block; margin: 6px 0 12px; background: #fafaff; border-radius: 6px; }
+.trr-stats-table { width: 100%; border-collapse: collapse; }
+.trr-stats-table th { text-align: left; font-weight: 600; padding: 6px 8px 2px 0; white-space: nowrap; width: 1%; }
+.trr-stats-table th svg, .trr-stats-browser svg { width: 18px; height: 13px; vertical-align: -2px; border-radius: 2px; }
+.trr-stats-bar { padding: 6px 8px 2px; }
+.trr-stats-bar span { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #4f46e5, #22d3ee); }
+.trr-stats-n { white-space: nowrap; width: 1%; padding: 6px 0 2px; text-align: right; }
+.trr-stats-pages td { padding: 0 0 8px; font-size: 12px; color: #50575e; overflow-wrap: anywhere; }
+.trr-stats-browser { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; }
+.trr-stats-new { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; background: #fff4e5; color: #8a4b00; }
+.trr-stats-hint { background: #f0f6fc; border-left: 4px solid #2271b1; padding: 8px 12px; margin: 10px 0 0; }
+@media (max-width: 782px) { .trr-stats-table th { white-space: normal; } }
+
+/* 1.8.6: a different menu per language */
+/* 15/10/2026 (full check, 1.8.6): with one column per language the table widened the whole settings table to 1,738 px.
+   width:0 + min-width:100% = as wide as its cell and no wider; more languages scroll inside the box. */
+.trr-menu-lang-wrap { overflow-x: auto; width: 0; min-width: 100%; max-width: 100%; }
+.trr-menu-lang { min-width: 420px; }
+.trr-menu-lang select { max-width: 180px; }
+
+/* 1.8.6: another plugin doing the same job */
+.trr-conflict-note { margin: 6px 0 0; padding: 6px 10px; background: #f0f6fc; border-left: 4px solid #72aee6; font-size: 13px; }
+.trr-conflict-js { margin: 12px 0; }
+
+/* 1.8.6 (14/10/2026, Federico: «spunte verdi più importanti, più carattere, ogni riga porta alla sua pagina») */
+.trr-ov-col li { position: relative; align-items: center; padding: 9px 8px; margin: 0 -8px; border-radius: 8px; transition: background .15s ease; }
+.trr-ov-col li:hover { background: #f6f7fb; }
+.trr-ov-labs li:hover { background: #efeaff; }
+.trr-ov-ico { flex: 0 0 34px; width: 34px; height: 34px; font-size: 18px; line-height: 34px; text-align: center; border-radius: 9px; background: #eef2ff; color: #4f46e5; }
+.trr-ov-labs .trr-ov-ico { background: #f3e8ff; color: #7c3aed; }
+.trr-ov-col li.is-on .trr-ov-ico { background: #dcfce7; color: #047857; }
+.trr-ov-txt { flex: 1 1 auto; min-width: 0; }
+.trr-ov-txt strong { font-size: 13.5px; }
+.trr-ov-go { font-weight: 600; }
+.trr-ov-go::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.trr-ov-col li .trr-info { position: relative; z-index: 2; }
+.trr-ov-dot { flex: 0 0 26px; height: 26px; font-size: 14px; font-weight: 800; }
+.trr-ov-col li.is-on .trr-ov-dot { background: #16a34a; color: #fff; box-shadow: 0 0 0 3px #dcfce7; }
+.trr-ov-col li.is-todo .trr-ov-dot { background: #f59e0b; color: #fff; }
+.trr-ov-col li.is-off .trr-ov-dot { background: #fff; color: #94a3b8; border: 2px solid #cbd5e1; }
+.trr-ov-col li.is-locked .trr-ov-dot { background: #7c3aed; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .trr-ov-col li { transition: none; } }
+
+/* 1.8.6 (14/10/2026): «Translate into» aligned with «Site language» — label left, field column right */
+.trr-into-row { display: flex; align-items: baseline; gap: 0; margin: 6px 0 8px; }
+.trr-into-th { flex: 0 0 200px; margin: 0; padding-right: 20px; font-size: 14px; }
+.trr-into-td { margin: 0; flex: 1 1 auto; }
+.trr-card-langs > .trr-lang-cerca, .trr-card-langs > .trr-lang-allp { margin-left: 220px; }
+.trr-card-langs > .trr-lang-cerca .trr-lang-cerca-in { width: 100%; max-width: 360px; }
+@media (max-width: 782px) {
+	.trr-into-row { display: block; }
+	.trr-into-th { margin-bottom: 4px; }
+	.trr-card-langs > .trr-lang-cerca, .trr-card-langs > .trr-lang-allp { margin-left: 0; }
+}
+
+/* 14/10/2026 (Federico: «one menu, the browser in it as the default, free and unlimited on the left in green, the
+   limits in full, and the quality»): the «Translate with» picker drawn over the menu. The menu itself stays in the
+   page (keyboard fallback, the form, the tests), just out of sight. */
+.trr-engine-native.is-replaced{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;clip-path:inset(50%);pointer-events:none}
+.trr-epick{position:relative;display:inline-block;min-width:0;max-width:100%}
+.trr-epick[hidden]{display:none}
+.trr-epick-btn{display:flex;align-items:center;gap:8px;width:420px;max-width:100%;min-height:36px;padding:4px 8px 4px 6px;background:#fff;border:1px solid #8c8f94;border-radius:6px;cursor:pointer;text-align:left;font:inherit;color:#1d2327}
+.trr-epick-btn:hover{border-color:#2271b1}
+.trr-epick-btn:focus{outline:2px solid #2271b1;outline-offset:1px}
+.trr-epick-btn .trr-ename small{display:none}
+.trr-epick-caret{margin-left:auto;color:#50575e;font-size:12px}
+.trr-epick-list{position:absolute;z-index:1000;top:calc(100% + 4px);left:0;width:520px;max-width:calc(100vw - 32px);max-height:min(60vh,520px);overflow:auto;padding:6px;background:#fff;border:1px solid #c3c4c7;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);outline:none}
+.trr-epick-list[hidden]{display:none}
+.trr-epick-group{display:block;margin:8px 4px 4px;padding:0 4px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#50575e}
+.trr-epick-group:first-child{margin-top:2px}
+.trr-epick-group-free{color:#008a20}
+.trr-epick-group-limit{color:#996800}
+.trr-epick-group-paid{color:#135e96}
+.trr-epick-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer}
+.trr-epick-item:hover,.trr-epick-item.is-focus{background:#f0f6fc}
+.trr-epick-item.is-on{background:#e7f0fa;box-shadow:inset 3px 0 0 #2271b1}
+.trr-epick-item.is-off{cursor:not-allowed;opacity:.55}
+.trr-epick-item.is-off:hover{background:none}
+.trr-ename{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;line-height:1.3}
+.trr-ename strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trr-ename small{color:#646970;font-size:12px;white-space:normal}
+.trr-etier{flex:0 0 auto;min-width:64px;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-align:center;text-transform:uppercase;line-height:1.5}
+.trr-etier:empty{min-width:0;padding:0}
+.trr-etier-free{background:#00a32a;color:#fff}
+.trr-etier-limit{background:#fcf0c3;color:#6e4b00;border:1px solid #dba617}
+.trr-etier-paid{background:#e7f0fa;color:#135e96;border:1px solid #72aee6}
+.trr-equal{flex:0 0 auto;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;background:#f0f0f1;color:#50575e}
+.trr-equal-good{background:#e0f3f5;color:#0a6b78}
+.trr-equal-very-good{background:#e6f6ea;color:#047857}
+.trr-equal-excellent{background:#047857;color:#fff}
+/* the box under the menu: what the chosen engine is, in full */
+/* 16/10/2026 (Federico: «il testo è tutto a sinistra»): the facts side by side, label above value, across the width; one under the other on a phone */
+.trr-engine-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;flex:0 0 100%;box-sizing:border-box;max-width:none;margin:2px 0 0;padding:10px 14px;background:#f6f7f7;border-left:4px solid #c3c4c7;font-size:12px;line-height:1.45}
+.trr-einfo-row b{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:#50575e;margin-bottom:1px}
+.trr-engine-info[hidden]{display:none}
+.trr-engine-info-free{background:#edfaef;border-left-color:#00a32a}
+.trr-engine-info-limit{background:#fcf9e8;border-left-color:#dba617}
+.trr-engine-info-paid{background:#f0f6fc;border-left-color:#72aee6}
+.trr-einfo-row b{font-weight:600}
+/* 21/10/2026 (Federico: «più leggibile, chiara e gradevole»): a tile per fact on the tinted band — icon and small
+   label above, the value at reading size and dark; five across on a computer, two on a tablet, one on a phone. */
+.trr-engine-info{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:12px;border-left-width:5px;border-radius:0 10px 10px 0;font-size:13px}
+.trr-einfo-row{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:8px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.trr-einfo-lab{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#646970}
+.trr-einfo-lab .dashicons{font-size:15px;width:15px;height:15px;color:#8c8f94}
+.trr-engine-info-free .trr-einfo-lab .dashicons{color:#00a32a}
+.trr-engine-info-limit .trr-einfo-lab .dashicons{color:#b26200}
+.trr-engine-info-paid .trr-einfo-lab .dashicons{color:#2271b1}
+.trr-einfo-val{display:flex;align-items:center;gap:7px;font-size:13.5px;line-height:1.45;font-weight:500;color:#1d2327}
+.trr-einfo-quality .trr-einfo-val{font-weight:700}
+.trr-einfo-quality .trr-qbars{color:#00a32a;height:13px}
+@media (max-width:600px){.trr-engine-info{grid-template-columns:1fr}}
+@media (max-width:782px){.trr-epick,.trr-epick-btn{width:100%}.trr-epick-list{width:100%;max-width:none}}
+
+/* 15/10/2026 (visual check on a phone, 390 px): the bar of each language had «as much room as needed», so the
+   «Translate» button sat beside it on some rows and below it on others. One line for the bar, then the button and
+   the online/offline state, always below and from the left. The menus-per-language table needs no minimum width
+   now that its rows are the languages: it fits the phone. */
+@media screen and ( max-width: 782px ) {
+	.trr-lang-state-prog { flex: 1 0 100%; }
+	.trr-lang-state-table .trr-lang-state-go,
+	.trr-lang-state-table .trr-lang-state-switch { flex: 0 0 auto; }
+	.trr-menu-lang { min-width: 0; width: 100%; }
+	.trr-menu-lang select { width: 100%; max-width: 100%; }
+}
+
+/* 15/10/2026 (visual check, Arabic on a phone): the «⋯» menu of a row floated out of the screen by 21 px in
+   right-to-left languages. On a phone it opens inside the row, full width: it cannot leave the screen. */
+@media screen and ( max-width: 782px ) {
+	.trrocket-wrap table#trr-ptable details.trr-more[open] { flex-basis: 100%; width: 100%; display: block; }
+	.trrocket-wrap table#trr-ptable .trr-more-menu { position: static; margin-top: 6px; box-shadow: none; width: 100%; box-sizing: border-box; }
+	.trrocket-wrap table#trr-ptable .trr-more-menu .button { width: 100%; white-space: normal; text-align: start; }
+}
+
+/* 1.8.8 — Simple / Advanced (Federico, 16/10/2026: «what is free, immediate and fast at first sight»).
+   In the Simple view the advanced parts stay in the page (saving keeps them) but are not shown. */
+.trr-simple .trr-adv { display: none !important; }
+.trr-view {
+	display: inline-flex;
+	margin-left: auto;
+	border: 1px solid #c3c4c7;
+	border-radius: 999px;
+	overflow: hidden;
+	background: #fff;
+	flex: 0 0 auto;
+}
+.trr-view-btn {
+	padding: 6px 14px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #3c434a;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.trr-view-btn:hover, .trr-view-btn:focus { color: #4f46e5; }
+.trr-view-btn.is-on { background: #4f46e5; color: #fff; }
+.trr-view-btn.is-on:hover, .trr-view-btn.is-on:focus { color: #fff; }
+[dir="rtl"] .trr-view { margin-left: 0; margin-right: auto; }
+.trr-steps3 {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 12px 0 16px;
+	padding: 0;
+	list-style: none;
+	counter-reset: trr-step;
+}
+.trr-steps3 li {
+	position: relative;
+	margin: 0;
+	padding: 14px 14px 14px 52px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	counter-increment: trr-step;
+}
+.trr-steps3 li::before {
+	content: counter(trr-step);
+	position: absolute;
+	left: 14px;
+	top: 14px;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-weight: 600;
+	text-align: center;
+	line-height: 26px;
+}
+[dir="rtl"] .trr-steps3 li { padding: 14px 52px 14px 14px; }
+[dir="rtl"] .trr-steps3 li::before { left: auto; right: 14px; }
+.trr-steps3 li.is-now { border-color: #4f46e5; box-shadow: 0 0 0 1px #4f46e5; }
+.trr-steps3 li.is-now::before { background: #4f46e5; color: #fff; }
+.trr-steps3 li.is-done::before { content: "\2713"; background: #00a32a; color: #fff; }
+.trr-steps3 strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.trr-steps3 span { color: #50575e; font-size: 13px; }
+.trr-steps3-look { margin: -4px 0 16px; }
+@media (max-width: 782px) {
+	.trr-steps3 { grid-template-columns: 1fr; }
+	.trr-view { margin-left: 0; }
+}
+/* 1.8.8 — search box options */
+.trr-sbox-opts { margin: 8px 0 0; padding: 8px 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #f6f7f7; }
+.trr-sbox-opts p { margin: 6px 0; }
+.trr-sbox-opts label { margin-right: 14px; display: inline-block; }
+.trr-sbox-type { margin: 4px 14px 0 0; }
+
+/* 1.8.8 — «Recommended: …» under the options */
+.trr-consigliato{margin:6px 0 0;font-size:12px;color:#1a7a33}
+.trr-consigliato::before{content:"\2714";margin-right:5px}
+[dir="rtl"] .trr-consigliato::before{margin-right:0;margin-left:5px}
+/* 16/10/2026 — quality as four bars (like a phone's signal), the word beside them */
+.trr-equal{display:inline-flex;align-items:center;gap:6px}
+.trr-qbars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.trr-qbars i{display:block;width:3px;border-radius:1px;background:currentColor;opacity:.22}
+.trr-qbars i:nth-child(1){height:4px}.trr-qbars i:nth-child(2){height:7px}.trr-qbars i:nth-child(3){height:10px}.trr-qbars i:nth-child(4){height:12px}
+.trr-qbars i.on{opacity:1}
+.trr-step.is-warn{padding:8px 10px;background:#fcf9e8;border-left:4px solid #dba617}
+.trr-step.is-warn .trr-prog-bar{display:none}
+/* 16/10/2026 — the pages table while it reloads (filter, search, sort): faded, with a spinner */
+#trr-ptable{position:relative}
+#trr-ptable.trr-loading tbody{opacity:.35;pointer-events:none;transition:opacity .15s}
+#trr-ptable.trr-loading::after{content:"";position:absolute;left:50%;top:80px;width:28px;height:28px;margin-left:-14px;border:3px solid #c3c4c7;border-top-color:#4f46e5;border-radius:50%;animation:trr-gira .8s linear infinite}
+@keyframes trr-gira{to{transform:rotate(360deg)}}
+.trr-ptodo-wait{display:none;margin-left:6px;color:#4f46e5;font-size:12px}
+.trr-ptodo.is-loading .trr-ptodo-wait{display:inline}
+
+/* 16/10/2026 — the gear beside each engine in the picker, the «kept as it was» tag, the description under «Find a language» */
+.trr-egear{margin-left:auto;padding:2px 6px;color:#50575e;text-decoration:none;font-size:15px;line-height:1;border-radius:4px}
+.trr-egear:hover,.trr-egear:focus{color:#4f46e5;background:#f0f0f1}
+.trr-etag-kept{background:#f0f0f1;color:#50575e;border:1px dashed #c3c4c7}
+.trr-under-search{margin:6px 0 0}
+
+/* 1.8.8 — Search screen: the preview at computer and phone width */
+.trr-sbp{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.trr-sbp-one{flex:1 1 320px;min-width:0}
+.trr-sbp-label{font-size:12px;color:#50575e;margin-bottom:6px}
+.trr-sbp-frame{border:1px solid #dcdcde;border-radius:8px;background:#fff;padding:18px;min-height:90px;position:relative;overflow:visible}
+.trr-sbp-phone{max-width:390px}
+.trr-sbp-frame .trrocket-search--overlay .trrocket-search-panel{position:absolute;inset:0;padding:24px 12px}
+/* 17/10/2026: the overlay fills the preview frame, not the tiny box of the magnifier (it was 27px wide) */
+.trr-sbp-frame .trrocket-search--overlay{position:static}
+.trr-sbp-frame .trrocket-search--icon .trrocket-search-panel{position:absolute!important;top:100%!important;right:auto!important;left:0!important;margin-top:6px}
+.trr-sbp-frame .trrocket-search--icon{position:relative}
+.trr-sbp-frame .trrocket-search--icon .trrocket-search-panel{width:min(300px,calc(100vw - 120px))}
+.trr-sbp-frame .trrocket-search--icon .trrocket-search-form,.trr-sbp-frame .trrocket-search--icon .trrocket-search-row{width:100%}
+.trr-sbp-frame .trrocket-search--icon input[type=search]{flex:1 1 auto;min-width:0}
+.trr-sbp-frame:has(.trrocket-search--icon){min-height:120px}
+.trr-sbp-frame:has(.trrocket-search--overlay){min-height:150px}
+.trr-sbp-frame .trrocket-search--overlay .trrocket-search-close{font-size:1.6em;top:4px;right:8px}
+.trr-sb-style{display:inline-block;margin:0 16px 6px 0}
+
+/* 16/10/2026: preset clicked = lit at once; preview veiled with a wheel until the server draws it */
+.trr-preset.is-picked { outline: 2px solid #2271b1; outline-offset: 1px; border-color: #2271b1; }
+.trr-preset.is-busy .trr-preset-label::after { content: ""; display: inline-block; width: 11px; height: 11px; margin-left: 6px; vertical-align: -1px; border: 2px solid #c3c4c7; border-top-color: #2271b1; border-radius: 50%; animation: trr-sw-spin .8s linear infinite; }
+#trr-sw-preview { position: relative; }
+#trr-sw-preview.is-loading > * { opacity: .45; transition: opacity .15s; }
+#trr-sw-preview.is-loading::after { content: ""; position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 3px solid #c3c4c7; border-top-color: #2271b1; border-radius: 50%; animation: trr-sw-spin .8s linear infinite; z-index: 3; }
+
+/* 21/10/2026: the step-by-step setup guide on translaterocket.com, from the wizard and the Start screen */
+.trr-wiz-brand .trr-wiz-guide { margin-left: auto; color: #fff; opacity: .9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.trr-wiz-brand .trr-wiz-guide:hover, .trr-wiz-brand .trr-wiz-guide:focus { opacity: 1; color: #fff; }
+.trr-guide-link { margin: -4px 0 14px; font-size: 14px; color: #50575e; }
+.trr-guide-link a { font-weight: 600; }
+
+/* 1.8.28: an engine ticked but not working says why, right under its name; the conditions box lights up when it is the thing to do. */
+.trr-auto-why { display: block; margin-top: 4px; font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 4px 8px; }
+.trr-auto-why-go { margin-left: 6px; font-weight: 600; }
+.trr-auto-ack-now { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 6px; background: #fffbeb; }
+.trr-auto-chain li.trr-auto-how { border-bottom: 0; opacity: 1; }
+
+/* 1.8.30: search box colours */
+.trr-sb-presets { margin-bottom: 10px; }
+.trr-sb-colors td { padding: 3px 10px 3px 0; vertical-align: middle; }
+.trr-sb-colors input[type=color] { width: 34px; height: 28px; padding: 0 2px; vertical-align: middle; cursor: pointer; }
+/* 3/11/2026: wizard step 1 as a form — labels on the left, select / search / languages on the right; one column on phones. */
+.trr-wiz-form{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px 22px;align-items:start;margin-top:6px}
+.trr-wiz-lab{font-weight:600;padding-top:7px;margin:0}
+.trr-wiz-ctl{min-width:0}
+.trr-wiz-ctl > .trr-lang-cerca{margin-top:0}
+.trr-wiz-ctl #trr-wiz-source,.trr-wiz-ctl .trr-lang-cerca-in{width:min(320px,100%);box-sizing:border-box}
+@media screen and ( max-width: 600px ){.trr-wiz-form{grid-template-columns:minmax(0,1fr);gap:6px}.trr-wiz-lab{padding-top:10px}.trr-wiz-ctl #trr-wiz-source{min-width:0;width:100%}}
+
+/* 5/11/2026: «Translate my site» — one button (Simple view) */
+/* 7/11/2026 (Federico): the one-click card is the heart of the plugin — centred, coloured, with a rocket */
+.trr-oneclick{border-left:0;max-width:none;padding:0;overflow:hidden;background:linear-gradient(135deg,#eef2ff 0%,#f5f3ff 45%,#ecfeff 100%);border:1px solid #c7d2fe}
+.trr-oneclick h2{margin-top:0}
+.trr-oneclick-hero{text-align:center;padding:28px 28px 24px;max-width:1100px;margin:0 auto}
+.trr-oneclick-steps{list-style:none;margin:6px 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.trr-oneclick-steps li{margin:0;background:rgba(255,255,255,.75);border:1px solid #e0e7ff;border-radius:12px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 8px -4px rgba(79,70,229,.25)}
+.trr-oneclick-steps .trr-ocs-ico{font-size:26px;line-height:1;margin-bottom:2px}
+.trr-oneclick-steps strong{font-size:14.5px;color:#1e1b4b}
+.trr-oneclick-steps li > span:last-child{font-size:12.5px;color:#52525b;line-height:1.4}
+@media screen and (max-width:900px){.trr-oneclick-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (max-width:420px){.trr-oneclick-steps{grid-template-columns:minmax(0,1fr)}}
+.trr-oneclick-free{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.trr-ocf-pill{display:inline-block;background:rgba(255,255,255,.7);border:1px solid #e0e7ff;border-radius:999px;padding:3px 12px;font-size:12.5px;color:#3f3f46}
+.trr-ocf-pill strong{color:#1e1b4b}
+.trr-oneclick-hero .trr-oneclick-langs{font-size:14px}
+.trr-oneclick-rocket{font-size:46px;line-height:1;margin-bottom:6px;display:inline-block;animation:trr-rocket-float 3s ease-in-out infinite}
+@keyframes trr-rocket-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.trr-oneclick-rocket{animation:none}}
+.trr-oneclick-title{font-size:24px;font-weight:800;color:#1e1b4b;margin:4px 0 14px}
+.trr-oneclick-what{font-size:14px;line-height:1.55;color:#3f3f46;margin:0 auto 14px;max-width:600px}
+.trr-oneclick-hero .trr-oneclick-langs{margin:0 0 16px;color:#52525b}
+.trr-oneclick-btnrow{margin:0 0 10px}
+.trr-oneclick .button-hero#trr-oneclick-go{font-size:18px;font-weight:600;padding:10px 34px;height:auto;line-height:1.6;border:0;border-radius:999px;color:#fff;background:linear-gradient(90deg,#4f46e5,#7c3aed 55%,#db2777);box-shadow:0 8px 22px -8px rgba(79,70,229,.65);transition:transform .15s,box-shadow .15s,filter .15s}
+.trr-oneclick .button-hero#trr-oneclick-go:hover,.trr-oneclick .button-hero#trr-oneclick-go:focus{transform:translateY(-1px);box-shadow:0 12px 26px -8px rgba(124,58,237,.7);filter:brightness(1.05);color:#fff}
+.trr-oneclick .button-hero#trr-oneclick-go:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px}
+.trr-oneclick .button-hero#trr-oneclick-go:disabled{filter:grayscale(.4) opacity(.7);transform:none;box-shadow:none;color:#fff!important;background:linear-gradient(90deg,#4f46e5,#7c3aed 55%,#db2777)!important}
+.trr-oneclick-free{margin:0;color:#52525b}
+.trr-oneclick > .trr-oneclick-consent,.trr-oneclick > .trr-oneclick-mm-on{margin:0 auto 16px;padding:0 24px;max-width:680px}
+.trr-oneclick-run,.trr-oneclick-end{background:#fff;border-top:1px solid #e0e7ff;padding:16px 24px;text-align:center}
+.trr-oneclick-run .trr-prog{margin:4px auto 8px!important}
+.trr-oneclick-run.is-paused .trr-prog-fill{background:#a1a1aa!important}
+.trr-oneclick-ctrl{margin:10px 0 0}.trr-oneclick-ctrl .button{margin:0 4px;min-width:110px}
+.trr-oneclick-consent{max-width:680px}.trr-oneclick-consent label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.trr-oneclick-consent label input{margin-top:3px}.trr-oneclick-consent .description{display:block;margin:4px 0 0 26px}
+.trr-oneclick-run .trr-prog{max-width:520px;margin:12px 0 6px}
+.trr-oneclick-run .trr-prog-fill{background:#4f46e5;transition:width .4s}
+.trr-oneclick-ok{font-size:16px;font-weight:600;color:#065f46}
+.trr-oneclick-part{font-size:15px;font-weight:600;color:#92400e}
+.trr-oneclick-end .button{margin:0 6px 6px 0}
+/* 3/12/2026: the free key offered when the daily limit ends; the long label wraps on a phone */
+.trr-oneclick-key .button{white-space:normal;height:auto;line-height:1.4;padding-top:6px;padding-bottom:6px;max-width:100%}
+.trr-oneclick-first{font-size:15px;max-width:760px}
+/* 5/11/2026: in the Simple view «Translate my site» does it all: no per-language Translate button, no online switch */
+.trr-simple .trr-lang-state-go,
+.trr-simple .trr-lang-state-switch,
+.trr-simple .trrocket-lang-item .trr-onoff,
+.trr-simple .trr-offline-hint { display: none !important; }
+
+/* 6/11/2026: the pencil next to the MyMemory e-mail and the field it opens */
+.trr-mm-edit { vertical-align: middle; text-decoration: none; color: #2271b1; cursor: pointer; }
+.trr-mm-edit .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.trr-mm-input { width: 16em; max-width: 100%; margin: 2px 4px 2px 0; }
+.trr-mm-save { vertical-align: middle; }
+.trr-mm-bad { display: block; color: #b32d2e; }
+.trr-mm-bad:empty { display: none; }
+
+/* 7/11/2026 (Federico: «migliora la grafica… centra… metti colori»): the Languages card, centred and coloured.
+   Only CSS: the markup and the scripts of the card stay as they are. */
+.trr-card-langs{padding:0;overflow:hidden;border-color:#c7d2fe}
+.trr-card-langs > h2{margin:0;padding:14px 20px;text-align:center;font-size:17px;color:#1e1b4b;background:linear-gradient(90deg,#eef2ff,#f5f3ff 50%,#ecfeff);border-bottom:1px solid #e0e7ff}
+.trr-card-langs > h2::before{content:"🌍";margin-right:8px}
+.trr-card-langs > .form-table,.trr-card-langs > .trr-into-row,.trr-card-langs > .trr-lang-cerca,.trr-card-langs > .trr-under-search,.trr-card-langs > .trr-lang-allp{max-width:560px;margin-left:auto!important;margin-right:auto!important;text-align:center}
+.trr-card-langs > .form-table{margin-top:18px}
+.trr-card-langs > .form-table,.trr-card-langs > .form-table tbody,.trr-card-langs > .form-table tr,.trr-card-langs > .form-table th,.trr-card-langs > .form-table td{display:block;width:auto;padding:0}
+.trr-card-langs > .form-table th{margin-bottom:6px;font-size:14px;color:#312e81}
+.trr-card-langs > .form-table td .description{margin-top:6px}
+.trr-card-langs #trrocket-source,.trr-card-langs > .trr-lang-cerca .trr-lang-cerca-in{width:100%;max-width:100%;box-sizing:border-box;min-height:40px;border:1px solid #c7d2fe;border-radius:8px;padding:6px 12px;background-color:#fff}
+.trr-card-langs #trrocket-source:focus,.trr-card-langs .trr-lang-cerca-in:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.18);outline:0}
+.trr-card-langs > .trr-into-row{display:block;margin-top:22px;margin-bottom:6px}
+.trr-card-langs .trr-into-th{flex:none;padding:0;font-size:14px;color:#312e81}
+.trr-card-langs > .trr-lang-cerca{margin-top:4px;margin-bottom:4px}
+.trr-card-langs > .trr-lang-cerca .trr-lang-cerca-in{padding-left:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center}
+.trr-card-langs > .trr-under-search{font-size:12.5px}
+.trr-card-langs > .trr-lang-allp{margin-top:10px!important;margin-bottom:6px!important}
+.trr-card-langs #trr-lang-all{border-radius:999px;border-color:#a5b4fc;color:#4338ca;background:#eef2ff;padding:2px 14px}
+.trr-card-langs #trr-lang-all:hover{background:#e0e7ff;border-color:#818cf8}
+.trr-card-langs > .trr-lang-grid{margin:14px 20px 18px;padding-top:14px;border-top:1px dashed #e0e7ff}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item{border-radius:8px;padding:7px 10px;transition:background .15s,border-color .15s}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item:hover{background:#f5f3ff;border-color:#ddd6fe}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item.is-chosen{background:linear-gradient(90deg,#eef2ff,#f5f3ff);border-color:#a5b4fc;box-shadow:0 1px 2px rgba(79,70,229,.08)}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item.is-chosen .trrocket-lang-name{font-weight:600;color:#1e1b4b}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item.is-chosen.is-offline{background:#fafafa;border-color:#e4e4e7}
+.trr-card-langs .trr-lang-grid .trrocket-lang-item.is-chosen.is-offline .trrocket-lang-name{color:#71717a}
+.trr-card-langs > *:last-child{margin-bottom:18px}
+@media (max-width:782px){.trr-card-langs > .form-table,.trr-card-langs > .trr-into-row,.trr-card-langs > .trr-lang-cerca,.trr-card-langs > .trr-under-search,.trr-card-langs > .trr-lang-allp{margin-left:16px!important;margin-right:16px!important}.trr-card-langs > .trr-lang-grid{margin:12px 12px 14px}}
+.trr-card-langs > .trr-lang-state,.trr-card-langs > p.submit,.trr-card-langs > div:not(.trr-lang-grid):not(.trr-into-row){margin-left:20px;margin-right:20px}
+.trr-card-langs > .trr-lang-state{border-top:1px dashed #e0e7ff;padding-top:12px}
+.trr-card-langs > .form-table th,.trr-card-langs .trr-into-th{text-align:center}.trr-card-langs > h2{font-weight:600}
+
+/* 7/11/2026 (Federico): «Save changes» always visible while scrolling the language list */
+.trrocket-card.trr-card-langs{overflow:visible}
+.trr-card-langs > p.submit{position:sticky;bottom:0;z-index:20;margin:16px 0 0;padding:12px 24px;text-align:center;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-top:1px solid #e0e7ff;border-radius:0 0 12px 12px;box-shadow:0 -8px 18px -12px rgba(30,27,75,.35)}
+.trr-card-langs > p.submit .button-primary{font-size:15px;font-weight:600;padding:6px 30px;height:auto;line-height:1.7;border:0;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed);box-shadow:0 6px 16px -8px rgba(79,70,229,.7)}
+.trr-card-langs > p.submit .button-primary:hover,.trr-card-langs > p.submit .button-primary:focus{background:linear-gradient(90deg,#4338ca,#6d28d9);color:#fff}
+
+/* 7/11/2026 (Federico): target languages as flag chips above «Translate my site» */
+.trr-oneclick-into{margin:0 0 8px;font-size:13px;font-weight:600;color:#4338ca;text-transform:uppercase;letter-spacing:.04em}
+.trr-oneclick-langchips{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.trr-oneclick-langchips li{margin:0;display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #c7d2fe;border-radius:999px;padding:5px 14px 5px 8px;box-shadow:0 2px 6px -3px rgba(79,70,229,.35)}
+.trr-oneclick-langchips .trrocket-flag{display:inline-flex;font-size:18px;line-height:1}
+.trr-oneclick-langchips .trrocket-flag img,.trr-oneclick-langchips .trrocket-flag svg,.trr-oneclick-langchips .trrocket-flag-svg{width:22px;height:auto;border-radius:3px}
+.trr-oneclick-langchips strong{font-size:14px;color:#1e1b4b;font-weight:600}
+.trr-oneclick-langchips li.trr-oneclick-langchange{background:transparent;border-style:dashed;box-shadow:none;padding:5px 14px}
+.trr-oneclick-langchange a{text-decoration:none;font-weight:600;color:#4f46e5}
+
+/* 7/11/2026 (Federico): one rocket only — inside the button, bigger; the button is the star of the page */
+.trr-oneclick-hero{padding-top:26px}
+.trr-oneclick .button-hero#trr-oneclick-go{display:inline-flex;align-items:center;gap:14px;font-size:24px;font-weight:800;letter-spacing:.01em;padding:16px 46px 16px 30px;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed 50%,#db2777);background-size:200% 100%;box-shadow:0 14px 34px -10px rgba(124,58,237,.75),0 0 0 6px rgba(165,180,252,.35);animation:trr-go-glow 2.6s ease-in-out infinite}
+.trr-oneclick .button-hero#trr-oneclick-go:hover,.trr-oneclick .button-hero#trr-oneclick-go:focus{transform:translateY(-2px) scale(1.03);background-position:100% 0}
+.trr-go-rocket{font-size:40px;line-height:1;display:inline-block;animation:trr-rocket-float 3s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.trr-oneclick .button-hero#trr-oneclick-go:hover .trr-go-rocket{animation:trr-go-launch .7s ease-in-out infinite}
+@keyframes trr-go-glow{0%,100%{box-shadow:0 14px 34px -10px rgba(124,58,237,.75),0 0 0 6px rgba(165,180,252,.35)}50%{box-shadow:0 14px 34px -10px rgba(219,39,119,.75),0 0 0 12px rgba(165,180,252,.12)}}
+@keyframes trr-go-launch{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-5px) rotate(-6deg)}}
+.trr-oneclick .button-hero#trr-oneclick-go:disabled{animation:none}
+.trr-oneclick .button-hero#trr-oneclick-go:disabled .trr-go-rocket{animation:none}
+@media (prefers-reduced-motion:reduce){.trr-oneclick .button-hero#trr-oneclick-go,.trr-go-rocket{animation:none!important}}
+@media screen and (max-width:600px){.trr-oneclick .button-hero#trr-oneclick-go{font-size:19px;padding:12px 26px 12px 18px;gap:10px}.trr-go-rocket{font-size:30px}}
+.trr-oneclick-btnrow{margin:4px 0 16px}
+
+/* 7/11/2026: a step without icon stays vertically centred */
+.trr-oneclick-steps li:not(:has(.trr-ocs-ico)){justify-content:center}
+
+/* 7/11/2026 (Federico): three steps; button a bit smaller; «now reading / now translating» line */
+.trr-oneclick-steps{grid-template-columns:repeat(3,minmax(0,1fr));max-width:860px;margin-left:auto;margin-right:auto}
+@media screen and (max-width:700px){.trr-oneclick-steps{grid-template-columns:minmax(0,1fr)}}
+.trr-oneclick .button-hero#trr-oneclick-go{font-size:20px;padding:12px 36px 12px 24px;gap:11px}
+.trr-go-rocket{font-size:32px}
+@media screen and (max-width:600px){.trr-oneclick .button-hero#trr-oneclick-go{font-size:17px;padding:10px 22px 10px 16px}.trr-go-rocket{font-size:26px}}
+.trr-oneclick-now{margin:2px auto 8px;max-width:760px;font-size:13px;color:#3f3f46;background:#f5f3ff;border:1px solid #e0e7ff;border-radius:8px;padding:6px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trr-oneclick-now-lab{font-weight:700;color:#4338ca}
+.trr-oneclick-now-what{font-family:inherit}
+
+/* 7/11/2026 (Federico): quality badge on every provider card */
+.trr-ai-phead .trr-ai-quality{margin-left:6px;font-size:11.5px;padding:2px 9px}
+.trr-ai-phead .trr-ai-quality.trr-equal-fair{background:#fef3c7;color:#92400e}
+
+/* 7/11/2026 (Federico): browser translation box — buttons centred and clearly visible, with Pause */
+#trr-browser-engine .trr-br-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 10px!important}
+#trr-browser-engine .trr-br-status{text-align:center;font-weight:600;color:#1e1b4b}
+#trr-browser-engine .button.trr-br-pause,#trr-browser-engine .button.trr-br-stop{font-size:14px;font-weight:600;padding:4px 20px;height:auto;line-height:1.9;border-radius:999px}
+#trr-browser-engine .button.trr-br-pause{background:#eef2ff;border:2px solid #6366f1;color:#3730a3}
+#trr-browser-engine .button.trr-br-pause:hover{background:#e0e7ff;color:#312e81}
+#trr-browser-engine .button.trr-br-stop{background:#fef2f2;border:2px solid #dc2626;color:#b91c1c}
+#trr-browser-engine .button.trr-br-stop:hover{background:#fee2e2;color:#991b1b}
+#trr-browser-engine.is-paused .trr-br-status{color:#92400e}
+
+/* 7/11/2026 (Federico): browser box — bold words and small list icons */
+#trr-browser-engine{border-radius:10px}
+#trr-browser-engine #trr-browser-title{font-size:15px}
+.trr-br-points{list-style:none;margin:4px 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px}
+.trr-br-points[hidden]{display:none}
+.trr-br-points li{margin:0;font-size:13px;line-height:1.5;color:#3c434a}
+.trr-br-points li strong{color:#1d2327}
+.trr-br-later strong{color:#1d2327}
+
+/* 7/11/2026 (Federico): language progress — 90% wide and centred */
+.trr-lang-live{margin:6px 0 16px}
+.trr-lang-live .trr-lang-live-txt{text-align:center;margin:0 0 6px}
+.trr-lang-live-bar{width:90%;margin:0 auto}
+.trr-lang-live-bar .trr-prog{max-width:none;width:100%}
+.trr-lang-live-bar .trr-prog-bar{width:100%;max-width:none;height:12px}
+.trr-lang-live-bar .trr-prog-label{text-align:center;font-weight:600}
+/* «Stop» next to the hourglass */
+.button.trr-stop-all{margin:0 0 10px 6px;font-weight:600;border:2px solid #dc2626;color:#b91c1c;background:#fef2f2;border-radius:999px;padding:2px 16px;height:auto;line-height:1.9}
+.button.trr-stop-all:hover{background:#fee2e2;color:#991b1b;border-color:#b91c1c}
+.button.trr-stop-all[data-sure]{background:#dc2626;color:#fff}
+.button.trr-stop-all[hidden]{display:none}
+/* browser box title centred */
+#trr-browser-engine > p:first-child{text-align:center}
+/* 7/11/2026 (Federico): «Stop» centred, under the language bar */
+.trr-lang-live + .button.trr-stop-all{display:block;margin:-6px auto 16px}
+.button.trr-stop-all[hidden]{display:none!important}
+/* 7/11/2026 (Federico): «Stop» centred on every screen, a bit bigger */
+.button.trr-stop-all{display:block;margin:4px auto 16px;font-size:14px;padding:4px 26px;box-shadow:0 4px 12px -6px rgba(220,38,38,.6)}
+
+/* 10/11/2026 (Federico): after Start the button keeps its colours, the rocket moves slowly and smoke comes out of its fire */
+.trr-go-rocket{position:relative}
+.trr-go-fire,.trr-go-smoke{position:absolute;pointer-events:none;opacity:0;border-radius:50%}
+.trr-oneclick .button-hero#trr-oneclick-go.is-flying:disabled{filter:none;cursor:progress;animation:trr-go-glow 2.6s ease-in-out infinite}
+.trr-oneclick .button-hero#trr-oneclick-go.is-flying .trr-go-rocket{animation:trr-go-fly 2.4s ease-in-out infinite}
+.is-flying .trr-go-fire{left:2%;bottom:2%;width:.32em;height:.32em;background:radial-gradient(circle,#fff7c2 0,#fbbf24 40%,rgba(249,115,22,.75) 65%,rgba(249,115,22,0) 72%);animation:trr-go-flame .28s ease-in-out infinite alternate}
+.is-flying .trr-go-smoke{left:0;bottom:0;width:.34em;height:.34em;background:rgba(255,255,255,.9);box-shadow:0 0 4px rgba(255,255,255,.6);animation:trr-go-puff 1.5s ease-out infinite}
+.is-flying .trr-go-smoke:nth-child(3){animation-delay:.5s}
+.is-flying .trr-go-smoke:nth-child(4){animation-delay:1s}
+.trr-oneclick .button-hero#trr-oneclick-go.is-paused .trr-go-rocket,.is-paused .trr-go-fire,.is-paused .trr-go-smoke{animation-play-state:paused}
+@keyframes trr-go-fly{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,-4px) rotate(-3deg)}}
+@keyframes trr-go-flame{from{opacity:.95;transform:scale(.8)}to{opacity:.6;transform:scale(1.15)}}
+@keyframes trr-go-puff{0%{opacity:.85;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-.9em,.7em) scale(2.3)}}
+@media (prefers-reduced-motion:reduce){.trr-go-fire,.trr-go-smoke{display:none}.trr-oneclick .button-hero#trr-oneclick-go.is-flying .trr-go-rocket{animation:none!important}}
+
+/* 1.8.51: the dropdown's button and list (panel) sit next to «Layout»; with another layout they are not shown. */
+.trrocket-wrap tr.trr-sw-solo-dd.trr-off { display: none; }
+
+/* 1.8.56: the card that says what TranslateRocket Premium is (AI Translation page and overview). Description and link only. */
+.trr-premium-note { margin: 16px 0; padding: 16px 20px; border: 1px solid #d9d6fe; border-left: 4px solid #6d5df0; border-radius: 10px; background: #f8f7ff; max-width: 980px; }
+.trr-premium-note p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; }
+.trr-premium-note p:last-child { margin-bottom: 0; }
+.trr-premium-note .trr-premium-note-tit { font-size: 15px; font-weight: 600; color: #1e1b4b; }
+.trr-premium-note .trr-premium-note-tit .dashicons { color: #6d5df0; vertical-align: text-bottom; }
+.trr-premium-note .trr-premium-note-free { color: #166534; font-weight: 600; }
+.trr-premium-hint { display: flex; align-items: flex-start; gap: 10px; max-width: 980px; margin: 4px 0 14px; color: #50575e; font-size: 13px; line-height: 1.5; }
+.trr-premium-hint-x { flex: none; padding: 8px 12px; margin: -8px 0; font-size: 18px; line-height: 20px; color: #646970; text-decoration: none; }
+.trr-ov .trr-premium-note { margin: 4px 0 14px; max-width: none; }
+
+/* 1.8.63 (28/11/2026): a big site is told before the click how long the browser alone takes; each finished language goes online at once. */
+.trr-oneclick-big { max-width: 640px; margin: 14px auto 4px; padding: 12px 16px; border-left: 4px solid #dba617; background: #fcf9e8; border-radius: 6px; text-align: left; font-size: 14px; line-height: 1.55; color: #1d2327; }
+.trr-oneclick-big p { margin: 0 0 8px; }
+.trr-oneclick-big p:last-child { margin-bottom: 0; }
+.trr-oneclick-big { box-sizing: border-box; overflow-wrap: anywhere; }
+.trr-oneclick-big .button { margin-top: 4px; max-width: 100%; box-sizing: border-box; white-space: normal; height: auto; min-height: 30px; line-height: 1.4; padding-top: 5px; padding-bottom: 5px; text-align: center; }
+@media ( max-width: 600px ) {
+	.trr-oneclick-big { margin-left: 0; margin-right: 0; padding: 12px 14px; }
+	.trr-oneclick-big .button { display: block; width: 100%; margin-top: 8px; }
+}
+.trr-oneclick-live { margin: 8px 0 0; }
+.trr-oneclick-live-row { display: block; margin: 4px 0; color: #166534; font-weight: 600; }
+/* the wizard's buttons go to a new line on a phone instead of running off the edge (d1128, 360 px) */
+.trr-wiz-nav { flex-wrap: wrap; }
+@media ( max-width: 600px ) {
+	.trr-wiz-nav { padding: 4px 16px 0; justify-content: flex-end; }
+	.trr-wiz-nav .trr-wiz-spacer { display: none; }
+	.trr-wiz-nav .button { white-space: normal; height: auto; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; max-width: 100%; }
+}
+
+/* 1.8.65: the address a page uses in this language, under its original one (Translations list) */
+.trr-addr-line { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.trr-addr-line.is-done { color: #00713a; }
+.trr-addr-line.is-wait { color: #8a6100; font-style: italic; }
+
+/* 1.8.65, Simple view of the Translations list (a Premium customer: «confusing»): the bar says it all, the three
+   number columns stay in Advanced; who translated a page in one grey line; the engine's facts behind «Details». */
+.trr-simple #trr-ptable th:nth-child(2), .trr-simple #trr-ptable th:nth-child(3), .trr-simple #trr-ptable th:nth-child(4),
+.trr-simple #trr-ptable td:nth-child(2), .trr-simple #trr-ptable td:nth-child(3), .trr-simple #trr-ptable td:nth-child(4) { display: none !important; }
+.trr-simple .trr-etags { gap: 0 10px; margin-top: 3px; }
+.trr-simple .trr-etag { padding: 0; background: none !important; color: #646970 !important; font-size: 11px; line-height: 16px; }
+.trr-simple .trr-engine-info:not(.is-open) .trr-einfo-row:not(.trr-einfo-quality) { display: none; }
+.trr-einfo-more { align-self: center; justify-self: start; font-size: 12px; }
+.trr-addr-cron { color: #8a6100 !important; }

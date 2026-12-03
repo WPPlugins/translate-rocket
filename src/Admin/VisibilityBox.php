@@ -71,7 +71,7 @@ class VisibilityBox {
 
 		foreach ( $targets as $lang ) {
 			$rule = Exclusions::get( (int) $post->ID, $lang );
-			echo '<p style="margin-bottom:4px"><strong>' . esc_html( Languages::flag( $lang ) . ' ' . Languages::label( $lang ) ) . '</strong></p>';
+			echo '<p style="margin-bottom:4px"><strong>' . wp_kses( Admin::lang_html( (string) $lang ), \TranslateRocket\Kses::html_rules() ) . '</strong></p>';
 
 			echo '<select name="trrocket_vis[' . esc_attr( $lang ) . ']" class="widefat">';
 			foreach ( $modes as $val => $label ) {
@@ -123,6 +123,11 @@ class VisibilityBox {
 			$mode = isset( $modes[ $lang ] ) ? sanitize_text_field( $modes[ $lang ] ) : '';
 			$url  = isset( $urls[ $lang ] ) ? esc_url_raw( $urls[ $lang ] ) : '';
 			$msg  = isset( $msgs[ $lang ] ) ? wp_kses_post( $msgs[ $lang ] ) : '';
+			// 14/10/2026 (security check): an Author could send a translated page's visitors to any site. Only an
+			// administrator may redirect away from this site; anyone else, to a page of the same site.
+			if ( 'url' === $mode && '' !== $url && ! current_user_can( 'manage_options' ) && '' === wp_validate_redirect( $url, '' ) ) {
+				continue;
+			}
 			Exclusions::set( (int) $post_id, $lang, $mode, $url, $msg );
 		}
 	}

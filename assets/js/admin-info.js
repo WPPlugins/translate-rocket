@@ -27,6 +27,18 @@
 			var pop = document.createElement( 'div' );
 			pop.className = 'trr-info-pop';
 			pop.textContent = btn.getAttribute( 'data-info' ) || '';
+			// 21/10/2026: «Read more» to the page of translaterocket.com that explains the feature.
+			var more = btn.getAttribute( 'data-more' );
+			if ( more && /^https:\/\/translaterocket\.com\//.test( more ) ) {
+				var a = document.createElement( 'a' );
+				a.href = more;
+				a.target = '_blank';
+				a.rel = 'noopener';
+				a.className = 'trr-info-more';
+				a.textContent = btn.getAttribute( 'data-more-label' ) || 'Read more ↗';
+				pop.appendChild( document.createElement( 'br' ) );
+				pop.appendChild( a );
+			}
 			pop._for = btn;
 			document.body.appendChild( pop );
 			var r    = btn.getBoundingClientRect();
@@ -47,4 +59,15 @@
 		}
 	} );
 	window.addEventListener( 'resize', close );
+
+	/* 17/10/2026: the Save bar of a settings form follows the scroll only when something changed and waits
+	   to be saved (CSS: form.trr-dirty .submit). Saving or reloading starts clean again. */
+	function segna( e ) {
+		var f = e.target && e.target.form ? e.target.form : ( e.target && e.target.closest ? e.target.closest( 'form' ) : null );
+		if ( f && f.closest && f.closest( '.trrocket-wrap' ) && f.querySelector( '.submit' ) ) {
+			f.classList.add( 'trr-dirty' );
+		}
+	}
+	document.addEventListener( 'input', segna, true );
+	document.addEventListener( 'change', segna, true );
 }() );

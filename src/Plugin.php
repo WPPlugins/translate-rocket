@@ -56,6 +56,7 @@ final class Plugin {
 	 * Boot the plugin.
 	 */
 	public function boot(): void {
+		Cli::register(); // 1.8.14 (ticket #22): wp translaterocket translate
 		// Translations are registered on 'init' in the main plugin file: the
 		// automatic loading WordPress does for wordpress.org plugins only reads
 		// the language-pack folder, never the catalogues we ship ourselves.
@@ -68,6 +69,7 @@ final class Plugin {
 		\TranslateRocket\Importers\Universal::boot(); // AJAX of the universal importer (Import screen)
 		\TranslateRocket\Importers\Check::boot(); // the check after an import (Import screen)
 		\TranslateRocket\ToneAdvisor::boot();         // «translation style from the kind of site» (AI Translation)
+		\TranslateRocket\Script::boot();              // 1.8.36: Serbian in the alphabet the owner chose
 		// Frasi lette intere ma tradotte a pezzi da una versione vecchia: si ricompongono (24/9/2026).
 		PiecesMigration::boot();
 
@@ -75,12 +77,25 @@ final class Plugin {
 		// Side by side it reads no language from the address (see Router::boot).
 		$this->router = new Router();
 		$this->router->boot();
+		// 1.8.8 (read in the competitors' code): WooCommerce lists a plugin that never declared itself as
+		// «incompatible» with high-performance order storage and the block checkout. TranslateRocket reads and
+		// writes the order's language through the order object, so both are fine: say so.
+		add_action(
+			'before_woocommerce_init',
+			static function () {
+				if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+					\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', TRROCKET_FILE, true );
+					\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', TRROCKET_FILE, true );
+				}
+			}
+		);
 
 		// Language switcher shortcode [translaterocket_switcher]. Side by side it
 		// renders nothing (Preview::hidden), but the shortcode stays registered.
 		( new \TranslateRocket\Frontend\Switcher() )->boot();
 		// Language switcher Gutenberg block + block-based widget.
 		( new \TranslateRocket\Frontend\SwitcherBlock() )->register();
+		( new \TranslateRocket\Frontend\SearchBox() )->register(); // 1.8.8: shortcode, block, menu entry
 
 		// Front-end visual editor (also registers its AJAX endpoints on admin).
 		( new \TranslateRocket\Frontend\VisualEditor() )->boot();
@@ -97,6 +112,12 @@ final class Plugin {
 		// Content shown only in some languages: the [translaterocket_language]
 		// shortcode, and the trrocket-only-xx / trrocket-hide-xx classes on blocks.
 		( new \TranslateRocket\Frontend\LanguageOnly() )->boot();
+		// reCAPTCHA / hCaptcha in the page language (1.8.35), whichever form plugin loads them.
+		( new \TranslateRocket\Frontend\CaptchaLanguage() )->boot();
+		// The same rule from the Advanced tab of every Elementor element (1.8.6): in the editor and on the site.
+		( new \TranslateRocket\Integrations\ElementorLanguages() )->boot();
+		// A whole menu of its own for a language (1.8.6), front end only.
+		( new \TranslateRocket\MenuPerLanguage() )->register();
 		// Posts still holding qTranslate / WPGlobus / WP Multilang markers: once that
 		// plugin is off, show the source-language part instead of every language at once.
 		( new \TranslateRocket\Frontend\InlineCleanup() )->boot();
@@ -111,10 +132,35 @@ final class Plugin {
 		// REST API, where is_admin() is false — hooking it there would miss
 		// exactly the edits people make most.
 		\TranslateRocket\Rescan::boot();
+		// Visits per language (1.8.6): the receiver answers visitors' browsers, so it is booted outside the admin branch.
+		( new \TranslateRocket\Stats() )->register();
+		( new \TranslateRocket\CacheWarmup() )->register(); // 1.8.18: pages ready again a minute after a flush
+		( new \TranslateRocket\AutoSlugs() )->register(); // 1.8.21: page addresses from their translated titles
+		( new \TranslateRocket\UrlBases() )->register(); // 1.8.37: translated URL bases (/it/prodotto/…)
+		if ( ! $coexist && ! is_admin() ) {
+			( new \TranslateRocket\NotFound() )->register(); // 1.8.59: a 404 with another language's slug, or an old one, moves to its page
+		}
+		if ( is_admin() ) {
+			( new \TranslateRocket\Admin\NavMenuSwitcher() )->register(); // 1.8.21: «Language switcher» in Appearance → Menus
+			( new \TranslateRocket\Admin\ExternalAiPage() )->register(); // 1.8.21: translate with ChatGPT, Gemini, Claude… through a file
+		}
+		// The site search in every language (14/10/2026): its index follows saves made over REST too, like Rescan.
+		if ( ! $coexist ) {
+			( new \TranslateRocket\Frontend\Search() )->register();
+		}
 		// Same reason for the page cache: a page edited in the block editor is
 		// saved over REST, and until 1.4.4 the cached translated page survived
 		// the edit (visitors kept seeing the old text for up to six hours).
 		add_action( 'save_post', array( 'TranslateRocket\\Cache', 'post_changed' ), 10, 2 );
+		// Proxy Cache Purge (Varnish) empties its whole cache on the events it is told about (1.8.6).
+		add_filter(
+			'varnish_http_purge_events_full',
+			static function ( $events ) {
+				$events   = (array) $events;
+				$events[] = 'trrocket_varnish_purge_all';
+				return $events;
+			}
+		);
 		add_action( 'deleted_post', array( 'TranslateRocket\\Cache', 'post_changed' ), 10, 2 );
 		add_action( 'trashed_post', array( 'TranslateRocket\\Cache', 'post_changed' ) );
 		add_action( 'untrashed_post', array( 'TranslateRocket\\Cache', 'post_changed' ) );
@@ -126,8 +172,17 @@ final class Plugin {
 		// WP Rocket asks multilingual plugins it does not know through filters: answer
 		// them, or it takes the site for single-language (see Integrations\WpRocket).
 		( new \TranslateRocket\Integrations\WpRocket() )->boot();
+		( new \TranslateRocket\Integrations\ArubaHiSpeed() )->boot(); // 1.8.8: translated pages out of Aruba's cache too
+		( new \TranslateRocket\Integrations\WoodMart() )->boot(); // 1.8.8: mega menus cached per language
+		\TranslateRocket\Integrations\OEmbed::boot(); // 1.8.24: oEmbed of translated addresses
+		\TranslateRocket\Integrations\Brizy::boot(); // 1.8.24: Brizy photos and links on translated pages
+		\TranslateRocket\Integrations\Themify::boot(); // 1.8.26: Themify's page cache, one file per language
+		\TranslateRocket\Integrations\ConsentBanners::boot(); // 1.8.18: Complianz consent on the whole site, not per language
+		\TranslateRocket\Integrations\RedirectionPlugin::boot(); // 1.8.65: Redirection's rules written with a language, no loop
 		// The CDN purge (NitroPack, Cloudflare), a minute after the last change.
 		add_action( Cache::REMOTE_EVENT, array( 'TranslateRocket\\Cache', 'purge_remote' ) );
+		// The flush booked by background work (Labs, WP-CLI), at most every ten minutes.
+		add_action( Cache::QUIET_EVENT, array( 'TranslateRocket\\Cache', 'flush_quiet_now' ) );
 
 		// Schema upgrades must run before any code path that writes strings — the
 		// front-end collection pass included (an admin can browse the site before
@@ -162,16 +217,30 @@ final class Plugin {
 			// (read from a hidden field, so a missing referer doesn't matter).
 			if ( ! $coexist && wp_doing_ajax() ) {
 				( new \TranslateRocket\Frontend\Forminator() )->boot();
+				// WPForms, Fluent Forms and Ninja Forms send through admin-ajax: their e-mail to the visitor follows the page's language.
+				( new \TranslateRocket\Frontend\FormMails() )->boot();
+				// 1.8.8 (WoodMart, Flatsome, Porto: live search on admin-ajax): what the visitor types in their
+				// language finds the pages, as the search page does.
+				( new \TranslateRocket\Frontend\SearchWiden() )->boot();
 			}
 			$this->admin = new Admin();
 			$this->admin->register();
 			( new \TranslateRocket\Admin\MetaBox() )->register();
+			( new \TranslateRocket\Admin\UpdateNotice() )->register(); // a newer TranslateRocket or Labs, said on the plugin's screens
 			( new \TranslateRocket\Admin\VisibilityBox() )->register();
 			( new \TranslateRocket\Admin\CopyAdmin() )->register();
 			( new \TranslateRocket\Admin\CopyCleanupAdmin() )->register();
 			( new \TranslateRocket\Admin\EditorButton() )->register();
 			( new \TranslateRocket\Admin\Growth() )->register();
+			// On the plugin's screens: one notice of ours at a time, other plugins' folded (5/10/2026).
+			( new \TranslateRocket\Admin\NoticeTidy() )->register();
+			// 1.7.4: once, to whoever still has the floating switcher: «put the languages in your menu» (6/10/2026).
+			( new \TranslateRocket\Admin\MenuNews() )->register();
 			( new \TranslateRocket\Admin\LabsPromo() )->register();
+			( new \TranslateRocket\Admin\PremiumNote() )->register();
+			( new \TranslateRocket\Admin\AutoPage() )->register(); // 9/10/2026: «Automatic translation»
+			// La lingua delle schermate del plugin, scelta da ciascun utente (3/10/2026).
+			( new \TranslateRocket\Admin\PluginLanguage() )->register();
 			// Una domanda sola a chi disattiva: e' l'unico modo di sapere perche' se ne va.
 			( new \TranslateRocket\Admin\Farewell() )->register();
 			// L'elenco dei passi sta in un transient di 5 minuti: va dimenticato appena
@@ -181,6 +250,9 @@ final class Plugin {
 				add_action( $quando, array( '\\TranslateRocket\\Admin\\NextSteps', 'forget' ), 10, 0 );
 			}
 			( new \TranslateRocket\Admin\BrowserEngine() )->register();
+			( new \TranslateRocket\Admin\OneClick() )->register(); // 5/11/2026: «Translate my site», one button
+			( new \TranslateRocket\Admin\View() )->register(); // 1.8.8: Simple / Advanced
+			( new \TranslateRocket\Admin\SearchPage() )->register(); // 1.8.8: the search box, its own screen with profiles
 		} elseif ( $coexist ) {
 			// Side by side: nothing reaches visitors. Only the administrator's
 			// string collection while browsing, and ?trr-preview=xx pages.
@@ -204,9 +276,13 @@ final class Plugin {
 			// WooCommerce: translate JS-localised strings + AJAX cart fragments.
 			( new \TranslateRocket\Frontend\WooCommerce() )->boot();
 			// Search on /it/ finds what the visitor typed in Italian.
-			( new \TranslateRocket\Frontend\Search() )->boot();
+			( new \TranslateRocket\Frontend\SearchWiden() )->boot();
 			// Blocks and headless themes fetching content from /wp-json for a translated page.
 			( new \TranslateRocket\Frontend\RestContent() )->boot();
+			// Plugins' own AJAX addresses (WP Job Manager's /jm-ajax/…): the list they return.
+			if ( Router::is_ajax_endpoint() || \TranslateRocket\Frontend\AjaxContent::is_page_request_flag() || isset( $_GET['wc-ajax'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+				( new \TranslateRocket\Frontend\AjaxContent() )->boot();
+			}
 			// /it/feed/: titles, excerpts and bodies translated in the RSS/Atom XML.
 			( new \TranslateRocket\Frontend\Feed() )->boot();
 			// Someone who signs up on /it/ gets WordPress' own e-mails (new account,
@@ -221,6 +297,8 @@ final class Plugin {
 			( new \TranslateRocket\Frontend\Forms() )->boot();
 			// Forminator: hidden language field, server messages, e-mail notifications.
 			( new \TranslateRocket\Frontend\Forminator() )->boot();
+			// Form e-mails to the visitor in the visitor's language (CF7, WPForms, Fluent, Ninja, Formidable, Everest, SureForms).
+			( new \TranslateRocket\Frontend\FormMails() )->boot();
 			// Multilingual XML sitemap (hreflang alternates for every language).
 			( new \TranslateRocket\Frontend\Sitemap() )->boot();
 			// Optional first-visit redirect to the visitor's browser language.

@@ -54,7 +54,9 @@ class Copies {
 	 */
 	public static function is_active( int $source_id, string $lang ): bool {
 		$cid = self::copy_id( $source_id, $lang );
-		if ( $cid <= 0 || ! ( get_post( $cid ) instanceof \WP_Post ) ) {
+		$copy = $cid > 0 ? get_post( $cid ) : null;
+		// 5/11/2026 (lungomare.ee, /it/ in English): a copy moved to the Trash kept being served in place of the translation.
+		if ( ! ( $copy instanceof \WP_Post ) || 'trash' === $copy->post_status ) {
 			return false;
 		}
 		return '1' === (string) get_post_meta( $source_id, self::META_ACTIVE . $lang, true );
@@ -304,8 +306,8 @@ class Copies {
 
 		$dom = new \DOMDocument();
 		libxml_use_internal_errors( true );
-		$ok = $dom->loadHTML(
-			'<?xml encoding="utf-8"?><div id="trr-bake">' . $html . '</div>',
+		$ok = \TranslateRocket\Frontend\Utf8Html::load(
+			$dom, '<div id="trr-bake">' . $html . '</div>',
 			LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
 		);
 		libxml_clear_errors();

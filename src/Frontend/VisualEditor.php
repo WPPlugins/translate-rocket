@@ -45,8 +45,10 @@ class VisualEditor {
 	 */
 	public function boot(): void {
 		add_action( 'wp_ajax_trrocket_ve_save', array( $this, 'ajax_save' ) );
+		add_action( 'wp_ajax_trrocket_ve_props', array( $this, 'ajax_props' ) );
 		add_action( 'wp_ajax_trrocket_ve_save_block', array( $this, 'ajax_save_block' ) );
 		add_action( 'wp_ajax_trrocket_ve_ai', array( $this, 'ajax_ai' ) );
+		add_action( 'wp_ajax_trrocket_ve_online', array( $this, 'ajax_online' ) );
 		add_action( 'wp_ajax_trrocket_ve_gt', array( $this, 'ajax_gt' ) );
 		add_action( 'wp_ajax_trrocket_ve_visibility', array( $this, 'ajax_visibility' ) );
 		add_action( 'wp_ajax_trrocket_ve_seo', array( $this, 'ajax_seo' ) );
@@ -61,8 +63,20 @@ class VisualEditor {
 		if ( ! self::is_editing() ) {
 			return;
 		}
+		// 1.8.21 (Alexey): the real original of the theme and shop labels WordPress translates, for «Restore original».
+		Gettext::hook_originals();
 		add_action( 'wp_enqueue_scripts', function () { $this->in_user_locale( array( $this, 'assets' ) ); } );
 		add_action( 'wp_footer', function () { $this->in_user_locale( array( $this, 'toolbar' ) ); } );
+		// 1.8.24: until the editor is ready, a click on a link or button of the page must not leave it (on a slow page the
+		// owner clicked «Book now» to translate it and landed on the booking page). The editor takes over when ready.
+		add_action( 'wp_head', array( __CLASS__, 'hold_clicks' ), 1 );
+	}
+
+	/**
+	 * Hold link and button clicks until visual-editor.js says it is ready (window.trrocketVeReady).
+	 */
+	public static function hold_clicks(): void {
+		echo "<script>document.addEventListener('click',function(e){if(window.trrocketVeReady){return;}var a=e.target&&e.target.closest&&e.target.closest('a[href],button,input[type=submit]');if(a){e.preventDefault();e.stopPropagation();}},true);window.addEventListener('load',function(){setTimeout(function(){window.trrocketVeReady=true;},8000);});</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed script
 	}
 
 	/**
@@ -149,13 +163,33 @@ class VisualEditor {
 		if ( empty( $secondary ) ) {
 			return;
 		}
+		// 26/11/2026 (who left after 22 minutes, «it broke the design», Elementor + Jetpack + Popup Maker + Yoast, Safari):
+		// with many plugins the admin bar is already full, and our 147 px item pushed «Howdy» and the search onto a second
+		// row that WordPress draws ON the site's header (1366 and 1440 px wrapped only with us). The label now sits in its
+		// own span; admin_bar_fit() keeps just the rocket when the bar would wrap. The name stays as the tooltip.
+		$label = __( 'Translate visually', 'translate-rocket' );
 		$bar->add_node(
 			array(
 				'id'    => 'trrocket-ve',
-				'title' => '🚀 ' . __( 'Translate visually', 'translate-rocket' ),
+				'title' => '<span class="trr-ab-ico" aria-hidden="true">🚀</span><span class="trr-ab-label"> ' . esc_html( $label ) . '</span>',
 				'href'  => add_query_arg( self::PARAM, '1', $router->url_for_language( $secondary[0] ) ),
+				'meta'  => array( 'title' => $label ),
 			)
 		);
+		if ( $bar->get_node( 'user-actions' ) ) {
+			// Last resort when even the rocket does not fit: the same link inside the «Howdy» menu (hidden otherwise).
+			$bar->add_node(
+				array(
+					'parent' => 'user-actions',
+					'id'     => 'trrocket-ve-account',
+					'title'  => '🚀 ' . esc_html( $label ),
+					'href'   => add_query_arg( self::PARAM, '1', $router->url_for_language( $secondary[0] ) ),
+				)
+			);
+		}
+		if ( ! has_action( 'wp_footer', array( __CLASS__, 'admin_bar_fit' ) ) ) {
+			add_action( 'wp_footer', array( __CLASS__, 'admin_bar_fit' ), 1001 ); // after the bar, drawn at wp_footer 1000 (or wp_body_open)
+		}
 		foreach ( $secondary as $code ) {
 			$bar->add_node(
 				array(
@@ -166,6 +200,19 @@ class VisualEditor {
 				)
 			);
 		}
+	}
+
+	/**
+	 * 26/11/2026: «Translate visually» shrinks to its rocket when the admin bar would otherwise wrap onto the site's
+	 * header (see admin_bar()). Checked on load and on resize; nothing changes while the bar fits in one row.
+	 */
+	public static function admin_bar_fit(): void {
+		if ( ! function_exists( 'is_admin_bar_showing' ) || ! is_admin_bar_showing() ) {
+			return;
+		}
+		echo "<style>#wpadminbar #wp-admin-bar-trrocket-ve .trr-ab-ico{margin-right:0}#wpadminbar.trr-ab-compact #wp-admin-bar-trrocket-ve .trr-ab-label{display:none}#wpadminbar #wp-admin-bar-trrocket-ve-account{display:none}#wpadminbar.trr-ab-hide #wp-admin-bar-trrocket-ve{display:none}#wpadminbar.trr-ab-hide #wp-admin-bar-trrocket-ve-account{display:list-item}</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed CSS
+		// Step by step: full label → rocket only → moved into the «Howdy» menu; each step only while the bar still wraps.
+		echo "<script>(function(){function w(b,s){return s.getBoundingClientRect().top-b.getBoundingClientRect().top>5;}function fit(){var b=document.getElementById('wpadminbar'),s=document.getElementById('wp-admin-bar-top-secondary');if(!b||!s||!document.getElementById('wp-admin-bar-trrocket-ve')){return;}b.classList.remove('trr-ab-compact','trr-ab-hide');if(w(b,s)){b.classList.add('trr-ab-compact');if(w(b,s)&&document.getElementById('wp-admin-bar-trrocket-ve-account')){b.classList.add('trr-ab-hide');if(w(b,s)){b.classList.remove('trr-ab-hide');}}}}fit();window.addEventListener('load',fit);var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,150);});})();</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed script
 	}
 
 	/**
@@ -201,6 +248,13 @@ class VisualEditor {
 				'ajax'     => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( self::NONCE ),
 				'lang'     => $lang,
+				// 23/10/2026: a new language starts offline (only the admin sees it); after the first page is translated
+				// the editor offers to show it to visitors — before, the owner looked at the site and saw no translation.
+				'offline'  => in_array( $lang, (array) ( Settings::get()['offline_languages'] ?? array() ), true ),
+				'langName' => \TranslateRocket\Languages::label( $lang ),
+				// 1.8.24: another translation plugin is active (side-by-side mode): visitors see that one, not ours.
+				'coexist'  => \TranslateRocket\Coexistence::on() ? \TranslateRocket\Coexistence::active_names() : '',
+				'pluginsUrl' => admin_url( 'plugins.php' ),
 				'label'    => Languages::label( $lang ),
 				'editable' => ! $router->is_default( $lang ), // source language can't be translated into itself.
 				'srclang'  => (string) ( Settings::get()['source_language'] ?? 'en' ),
@@ -211,7 +265,8 @@ class VisualEditor {
 				// Dove mandare chi il traduttore del browser non ce l'ha: la guida alla chiave
 				// Gemini gratuita e la schermata dove incollarla.
 				'aiUrl'    => admin_url( 'admin.php?page=translate-rocket-ai' ),
-				'geminiGuide' => 'https://translaterocket.com/api-keys/gemini-api-key/',
+				// 9/10/2026: Groq, like the setup wizard. The free Gemini plan may not be offered to users in the EU/UK.
+				'geminiGuide' => admin_url( 'admin.php?page=translate-rocket-ai' ),
 				// Labs (free, on request) translates from the server: any browser, phones too.
 				// Not offered when Labs is already installed.
 				'labsUrl'  => defined( 'TRRLABS_VERSION' ) ? '' : 'https://translaterocket.com/labs/?utm_source=plugin',
@@ -226,7 +281,7 @@ class VisualEditor {
 				// chi ha manage_options, quindi non escono dalle mani dell'amministratore.
 				// Nomi inglesi: il prompt e' in inglese, e 'into Italian' si legge meglio di 'into Italiano'.
 				'pSrc'     => Languages::english_label( (string) ( Settings::get()['source_language'] ?? 'en' ) ),
-				'pDst'     => Languages::english_label( $lang ),
+				'pDst'     => \TranslateRocket\Script::prompt_name( $lang, Languages::english_label( $lang ) ),
 				'pGuide'   => mb_substr( trim( (string) ( Settings::get()['ai_guidance'] ?? '' ) ), 0, \TranslateRocket\Providers\LlmProvider::GUIDANCE_MAX ),
 				'pKeep'    => array_slice( array_values( array_filter( array_map( 'strval', (array) ( Settings::get()['exclude_strings'] ?? array() ) ), 'strlen' ) ), 0, 60 ),
 				'pGloss'   => array_slice( Settings::glossary( $lang ), 0, 60, true ),
@@ -240,6 +295,17 @@ class VisualEditor {
 					'bulkNothing'   => __( 'Everything on this page is already translated.', 'translate-rocket' ),
 					/* translators: %d: number of strings just translated. */
 					'bulkDone'      => __( '%d translated', 'translate-rocket' ),
+					'bulkBusy'      => __( 'The translation service is busy — trying again in a few seconds…', 'translate-rocket' ),
+					/* translators: %s: language name. */
+					'onlineAsk'     => __( 'Only you can see %s for now: the language is offline while you translate.', 'translate-rocket' ),
+					'onlineBtn'     => __( 'Show it to visitors', 'translate-rocket' ),
+					/* translators: %s: name of the other translation plugin, e.g. GTranslate */
+					'coexistTxt'    => __( 'Your translation is saved, but visitors still see %s: it is active, and while it is TranslateRocket only shows you a preview. Deactivate it to show your translations to visitors.', 'translate-rocket' ),
+					'coexistBtn'    => __( 'Open Plugins', 'translate-rocket' ),
+					/* translators: %s: language name. */
+					'onlineDone'    => __( 'Done: visitors now see %s, with the language switcher.', 'translate-rocket' ),
+					'bulkFix'       => __( 'Fix it on the AI translation screen', 'translate-rocket' ),
+					'aiUrl'         => admin_url( 'admin.php?page=translate-rocket-ai' ),
 					'bulkCountWarn' => __( '⚠ The number of lines does not match the source — check the result.', 'translate-rocket' ),
 					'bulkCopied'    => __( 'Copied!', 'translate-rocket' ),
 					'bulkBtn'        => __( 'Translate page', 'translate-rocket' ),
@@ -248,8 +314,9 @@ class VisualEditor {
 					'bulkHtml'       => __( 'Show HTML tags (bold, links…) instead of [1] [2]', 'translate-rocket' ),
 					'bulkAi'         => __( 'Auto-translate everything with AI', 'translate-rocket' ),
 					'bulkGt'         => __( 'Auto-translate everything with Google', 'translate-rocket' ),
-					'bulkNoProvider' => __( 'Add an AI key (or enable free Google) in TranslateRocket settings to auto-translate. Meanwhile, use copy-paste below.', 'translate-rocket' ),
+					'bulkNoProvider' => __( 'To translate automatically with no key, press «Translate my site» on the TranslateRocket page (free, with MyMemory), or add a free AI key in AI Translation. Meanwhile, use copy-paste below.', 'translate-rocket' ), // 12/11/2026: «free Google» is a Labs engine, not in this plugin
 					'bulkBrowser'    => __( 'Translate everything in this browser — no key', 'translate-rocket' ),
+					'bulkFirstClick' => __( 'Press the button to start. The first time, your browser downloads this language (about a minute), then it translates the page by itself.', 'translate-rocket' ),
 					'bulkBrowserTip' => __( 'Chrome and Edge on a computer can translate on the device itself: it costs nothing and the text never leaves your machine. Quality is below the AI models.', 'translate-rocket' ),
 					'bulkBrowserDl'  => __( 'Downloading the language model — this happens once…', 'translate-rocket' ),
 					'bulkBrowserErr' => __( 'The browser translator stopped with an error.', 'translate-rocket' ),
@@ -265,8 +332,8 @@ class VisualEditor {
 					'brHelpTit'      => __( 'Your browser could not translate this page', 'translate-rocket' ),
 					'brHelpSlow'     => __( 'This is taking longer than it should', 'translate-rocket' ),
 					'brHelpTxt'      => __( 'The free translator built into the browser works only in recent Chrome and Edge on a computer with enough memory and disk space. Here are three other ways, all free:', 'translate-rocket' ),
-					'brHelpGemini'   => __( 'Get a free Gemini key — 5 minutes, no card', 'translate-rocket' ),
-					'brHelpGeminiTip' => __( 'Step-by-step guide. Then paste the key in AI Translation and translate everything with one click.', 'translate-rocket' ),
+					'brHelpGemini'   => __( 'Get a free Groq key — 2 minutes, no card', 'translate-rocket' ),
+					'brHelpGeminiTip' => __( 'The AI Translation page shows how: sign in with Google, create the key, paste it. Then translate everything with one click.', 'translate-rocket' ),
 					'brHelpPaste'    => __( 'Copy → Google Translate → paste back', 'translate-rocket' ),
 					'brHelpPasteTip' => __( 'Right below: copy the text, translate it in Google Translate, paste it back.', 'translate-rocket' ),
 					'brHelpPc'       => __( 'Or open this page in the latest Chrome or Edge on a computer.', 'translate-rocket' ),
@@ -290,6 +357,15 @@ class VisualEditor {
 					'imgOriginal'    => __( 'Original', 'translate-rocket' ),
 					'imgNow'         => __( 'Shown in this language', 'translate-rocket' ),
 					'imgNoMedia'     => __( 'The media library did not load, so paste an image address instead.', 'translate-rocket' ),
+					// 1.8.30: properties added for this language (AddedProps).
+					'propsTit'       => __( 'Properties in this language', 'translate-rocket' ),
+					'propsTxt'       => __( 'Read by search engines and screen readers. The original has none: what you write here is shown only in this language.', 'translate-rocket' ),
+					'propsSave'      => __( 'Save properties', 'translate-rocket' ),
+					'propsSaved'     => __( 'Properties saved', 'translate-rocket' ),
+					'propsBtn'       => __( 'Properties (title, ARIA label)', 'translate-rocket' ),
+					'propsPhAlt'     => __( 'What the picture shows, in a few words', 'translate-rocket' ),
+					'propsPhTitle'   => __( 'Shown when the mouse rests on it', 'translate-rocket' ),
+					'propsPhAria'    => __( 'What it does, for screen readers', 'translate-rocket' ),
 					'bulkPasteHead'  => __( 'Or: copy → translate → paste back', 'translate-rocket' ),
 					'bulkStep1'      => __( '1. Copy the source text', 'translate-rocket' ),
 					'bulkStep2'      => __( '2. Paste it back, keeping the 1. 2. 3. numbers on each line', 'translate-rocket' ),
@@ -336,6 +412,8 @@ class VisualEditor {
 				'restoreTip'   => __( 'Put the original text back (e.g. if the [1] [2] markers got broken), then translate again.', 'translate-rocket' ),
 				'blockHint'    => __( 'Markers like [1] [2] are formatting (bold, links). Keep them where they are.', 'translate-rocket' ),
 					'blockMarkers' => __( '⚠ Keep all the [1] [2] markers so the bold/links can be restored.', 'translate-rocket' ),
+					/* translators: %s: the missing markers, e.g. "[2] [3]" or "<1> </1>". */
+					'markersMissing' => __( 'Not saved: put back %s around the words they belong to (a link, bold text).', 'translate-rocket' ),
 					'allDone' => __( 'Already translated', 'translate-rocket' ),
 					'saved'   => __( 'Saved', 'translate-rocket' ),
 					// Quando un salvataggio non va: un simbolo muto non dice se il
@@ -687,7 +765,7 @@ class VisualEditor {
 			wp_send_json_error( 'forbidden', 403 );
 		}
 		if ( isset( $_POST['slug'] ) ) {
-			\TranslateRocket\Slugs::set( $post_id, $lang, sanitize_text_field( wp_unslash( $_POST['slug'] ) ) );
+			\TranslateRocket\Slugs::set_by_hand( $post_id, $lang, sanitize_text_field( wp_unslash( $_POST['slug'] ) ) );
 		}
 		$items = json_decode( isset( $_POST['items'] ) ? (string) wp_unslash( $_POST['items'] ) : '[]', true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- each field sanitized below.
 		if ( is_array( $items ) ) {
@@ -723,6 +801,31 @@ class VisualEditor {
 		// Send back the slug as actually saved (sanitize_title may have changed it)
 		// so the editor can follow the page to its new address.
 		wp_send_json_success( array( 'slug' => \TranslateRocket\Slugs::get( $post_id, $lang ) ) );
+	}
+
+	/**
+	 * 1.8.30: alt / title / ARIA label of one element in this language, for an element that has none in the original.
+	 */
+	public function ajax_props(): void {
+		check_ajax_referer( self::NONCE, 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		$lang   = isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '';
+		$anchor = isset( $_POST['anchor'] ) ? AddedProps::clean_anchor( wp_unslash( $_POST['anchor'] ) ) : '';
+		if ( '' === $anchor || '' === $lang || ! Languages::exists( $lang ) ) {
+			wp_send_json_error( 'invalid' );
+		}
+		$props = array();
+		foreach ( AddedProps::ATTRS as $a ) {
+			$k = 'p_' . str_replace( '-', '_', $a );
+			if ( isset( $_POST[ $k ] ) ) {
+				$props[ $a ] = AddedProps::clean_value( wp_unslash( $_POST[ $k ] ) );
+			}
+		}
+		$now = AddedProps::save( $lang, $anchor, $props );
+		\TranslateRocket\Cache::flush_later();
+		wp_send_json_success( array( 'props' => (object) $now ) );
 	}
 
 	/**
@@ -832,7 +935,13 @@ class VisualEditor {
 		}
 		$src  = isset( $_POST['src'] ) ? InlineText::sanitize( (string) wp_unslash( $_POST['src'] ) ) : '';
 		$lang = isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '';
-		if ( '' === $src || '' === $lang ) {
+		// 23/10/2026 (first run of a new user: one request to translate and one to save for every sentence — a home page
+		// of 47 sentences took minutes): «srcs» carries up to 25 sentences, translated in one call to the engine.
+		$srcs = isset( $_POST['srcs'] ) ? json_decode( (string) wp_unslash( $_POST['srcs'] ), true ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- decoded and sanitized one by one below.
+		if ( is_array( $srcs ) ) {
+			$srcs = array_values( array_slice( array_map( static function ( $s ) { return InlineText::sanitize( (string) $s ); }, $srcs ), 0, 25 ) );
+		}
+		if ( ( '' === $src && empty( $srcs ) ) || '' === $lang ) {
 			wp_send_json_error( 'invalid' );
 		}
 		$provider = Registry::active();
@@ -840,11 +949,61 @@ class VisualEditor {
 			wp_send_json_error( __( 'No AI provider configured.', 'translate-rocket' ) );
 		}
 		$source = (string) ( Settings::get()['source_language'] ?? 'en' );
+		if ( ! empty( $srcs ) ) {
+			$res = $provider->translate( $srcs, $source, $lang );
+			if ( $res->success && is_array( $res->translations ) ) {
+				$out = array();
+				foreach ( $srcs as $k => $unused ) {
+					$out[] = isset( $res->translations[ $k ] ) ? (string) $res->translations[ $k ] : '';
+				}
+				wp_send_json_success( array( 'translations' => $out ) );
+			}
+			wp_send_json_error( self::ai_error( (string) $res->error ) );
+		}
 		$res    = $provider->translate( array( $src ), $source, $lang );
 		if ( $res->success && isset( $res->translations[0] ) && '' !== trim( (string) $res->translations[0] ) ) {
 			wp_send_json_success( array( 'translation' => (string) $res->translations[0] ) );
 		}
-		wp_send_json_error( $res->error ? $res->error : __( 'Translation failed.', 'translate-rocket' ) );
+		wp_send_json_error( self::ai_error( (string) $res->error ) );
+	}
+
+	/**
+	 * Put the language of the editor online (visitors, switcher, sitemap), from the editor's own button.
+	 */
+	public function ajax_online(): void {
+		check_ajax_referer( self::NONCE, 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'forbidden', 403 );
+		}
+		$lang = isset( $_POST['lang'] ) ? sanitize_key( wp_unslash( $_POST['lang'] ) ) : '';
+		$s    = Settings::get();
+		if ( '' === $lang || ! in_array( $lang, (array) ( $s['target_languages'] ?? array() ), true ) ) {
+			wp_send_json_error( 'invalid' );
+		}
+		$s['offline_languages'] = array_values( array_diff( (array) ( $s['offline_languages'] ?? array() ), array( $lang ) ) );
+		Settings::update( $s );
+		\TranslateRocket\Cache::flush();
+		wp_send_json_success();
+	}
+
+	/**
+	 * 23/10/2026 (a new user with a mistyped Groq key saw «0 translated · 10 ⚠» and nothing else): the engine's error in
+	 * plain words, and what the editor should do — stop (the key, the credit, the day's limit will not fix themselves)
+	 * or try the same group again in a few seconds (too many requests this minute, a slow or busy service).
+	 *
+	 * @param string $raw Error from the provider.
+	 * @return array{message:string,detail:string,fatal:bool,retry:bool}
+	 */
+	public static function ai_error( string $raw ): array {
+		$raw   = '' !== trim( $raw ) ? $raw : 'Translation failed.';
+		$fatal = (bool) preg_match( '/HTTP 40[123]\b|invalid[_ ]?api[_ ]?key|incorrect api key|api key not valid|insufficient_quota|credit|billing|per day|\bTPD\b|\bRPD\b|daily (limit|quota)/i', $raw );
+		$retry = ! $fatal && (bool) preg_match( '/HTTP (408|425|429|5\d\d)\b|curl error (6|7|28|35|52|56)|timed? ?out|temporarily|overloaded|busy/i', $raw );
+		return array(
+			'message' => \TranslateRocket\Admin\Admin::shown_error( $raw ),
+			'detail'  => $raw,
+			'fatal'   => $fatal,
+			'retry'   => $retry,
+		);
 	}
 
 	/**

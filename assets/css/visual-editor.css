@@ -598,6 +598,25 @@ body {
 	color: #1a7f37;
 }
 
+/* 21/11/2026: «not saved» must not look like a green note (Nikolai thought the window had frozen). */
+.trrocket-ve-pop .trrocket-ve-msg.trrocket-ve-msg-err {
+	display: block;
+	padding: 7px 9px;
+	border: 1px solid #fda29b;
+	border-radius: 6px;
+	background: #fef3f2;
+	color: #b42318;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.trrocket-ve-pop .trrocket-ve-tr.trrocket-ve-tr-err {
+	border-color: #d92d20 !important;
+	box-shadow: 0 0 0 2px rgba(217, 45, 32, .18);
+}
+
 /* Small spinner shown inside a button while it works (save / AI / Google). */
 .trrocket-ve-spin {
 	display: inline-block;
@@ -1242,6 +1261,8 @@ body {
 }
 .trrocket-ve-imgurl {
 	width: 100%;
+	box-sizing: border-box; /* 1.8.24: on phones it ran past the window's right edge */
+	max-width: 100%;
 	margin-bottom: 10px;
 	padding: 7px 9px;
 	border: 1px solid #dcdcde;
@@ -1430,3 +1451,40 @@ body {
 #trrocket-ve-bulkpanel .trrocket-ve-bulk-br[disabled] { opacity: 0.6; cursor: progress; }
 #trrocket-ve-bulkpanel .trrocket-ve-lampo { animation: trrocketLampo 1.6s ease; border-radius: 6px; }
 @keyframes trrocketLampo { 0%, 30% { background: #fff3b0; } 100% { background: transparent; } }
+
+/* 1.8.24: the texts of the image (alt, title…), one tappable line each, under the image window's buttons */
+.trrocket-ve-imgattrs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.trrocket-ve-imgattrs[hidden] { display: none; }
+.trrocket-ve-imgattr { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid #dcdcde; border-radius: 8px; background: #f6f7f7; color: #1d2327; font: inherit; font-size: 13px; cursor: pointer; }
+.trrocket-ve-imgattr:hover, .trrocket-ve-imgattr:focus { border-color: #4f46e5; background: #fff; }
+.trrocket-ve-imgattr strong { flex: 0 0 auto; }
+.trrocket-ve-imgattr span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: #50575e; }
+
+/* 1.8.30: properties added for this language (alt, title, ARIA label) */
+.trrocket-ve-props { margin: 10px 0 0; padding: 10px; border: 1px solid #dcdcde; border-radius: 10px; background: #f6f7f7; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.trrocket-ve-props[hidden] { display: none; }
+.trrocket-ve-props-tit { font-size: 13px; color: #1d2327; }
+.trrocket-ve-props-txt { margin: 0; font-size: 12px; line-height: 1.45; color: #50575e; }
+.trrocket-ve-props-row { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; color: #1d2327; }
+.trrocket-ve-props-row input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #c3c4c7; border-radius: 6px; font: inherit; font-weight: 400; font-size: 13px; background: #fff; color: #1d2327; }
+.trrocket-ve-props-row input:focus { border-color: #4f46e5; outline: 2px solid rgba(79,70,229,.25); outline-offset: 0; }
+.trrocket-ve-props-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.trrocket-ve-props-save { padding: 7px 14px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.trrocket-ve-props-save:hover, .trrocket-ve-props-save:focus { background: #4338ca; }
+.trrocket-ve-props-msg { font-size: 12px; color: #008a20; }
+.trrocket-ve-props-toggle { margin: 8px 0 0; padding: 6px 10px; border: 1px dashed #c3c4c7; border-radius: 8px; background: none; color: #3c434a; font: inherit; font-size: 12px; cursor: pointer; text-align: left; width: 100%; }
+.trrocket-ve-props-toggle:hover, .trrocket-ve-props-toggle[aria-expanded="true"] { border-color: #4f46e5; color: #4f46e5; }
+.trrocket-ve-propspop { width: min(360px, calc(100vw - 16px)); }
+.trrocket-ve-propspop .trrocket-ve-props { margin: 10px; }
+
+/* 3/11/2026: the first time a language must be downloaded, the browser needs one real click on this button */
+#trrocket-ve-bulkpanel .trrocket-ve-bulk-br.trrocket-ve-pulse { animation: trrocket-ve-pulse 1.4s ease-in-out infinite; }
+@keyframes trrocket-ve-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(99, 70, 255, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(99, 70, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { #trrocket-ve-bulkpanel .trrocket-ve-bulk-br.trrocket-ve-pulse { animation: none; outline: 3px solid #6346ff; } }
+#trrocket-ve-bulkpanel .trrocket-ve-bulk-invito { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: #f1eeff; color: #2b1d7a; font-size: 13px; line-height: 1.45; }
+
+/* 3/11/2026: the first time a language must be downloaded, the browser needs one real click on this button */
+#trrocket-ve-bulkpanel .trrocket-ve-bulk-br.trrocket-ve-pulse { animation: trrocket-ve-pulse 1.4s ease-in-out infinite; }
+@keyframes trrocket-ve-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(99, 70, 255, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(99, 70, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { #trrocket-ve-bulkpanel .trrocket-ve-bulk-br.trrocket-ve-pulse { animation: none; outline: 3px solid #6346ff; } }
+#trrocket-ve-bulkpanel .trrocket-ve-bulk-invito { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: #f1eeff; color: #2b1d7a; font-size: 13px; line-height: 1.45; }

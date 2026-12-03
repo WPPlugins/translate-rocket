@@ -62,7 +62,13 @@ class Settings {
 			// the sitemap and hreflang, and their URLs send visitors to the
 			// default language, while the owner keeps translating them.
 			'offline_languages'        => array(),
+			// 9/10/2026: put a language online by itself when it is fully translated (Automatic translation).
+			'auto_online'              => 0,
 			'custom_languages'         => array(),
+			// 1.8.49: the country flag chosen for a language spoken in several countries: code => country (Flags::variants()).
+			'flag_choice'              => array(),
+			// 1.8.36: the alphabet of a language written in two (Serbian): code => 'latn' | 'cyrl'. See Script.
+			'scripts'                  => array(),
 			'active_provider'          => '',
 			'provider_order'           => array(),
 			'providers'                => array(
@@ -84,11 +90,24 @@ class Settings {
 				'google'    => array(
 					'api_key' => '',
 				),
+				'deepseek'  => array(
+					'api_key' => '',
+					'model'   => 'deepseek-flash',
+				),
+				'qwen'      => array(
+					'api_key' => '',
+					'model'   => 'qwen3.8-flash',
+					'region'  => 'intl',
+				),
 			),
 			'serve_mode'               => 'everyone',
 			'translate_meta'           => true,
+			'translate_term_slugs'     => true,
+			'cache_warmup'             => true,
 			'translate_interface'      => true,
 			'translate_slugs'          => false,
+			'translate_url_bases'      => false, // 1.8.37: /it/prodotto/… instead of /it/product/…
+			'url_bases_custom'         => array(), // 1.8.37: language => original base => word typed by the owner
 			'auto_redirect'            => false,
 			'cache_pages'              => true,
 			'show_poweredby'           => false,
@@ -96,6 +115,12 @@ class Settings {
 			'exclude_selectors'        => array(),
 			'exclude_strings'          => array(),
 			'ai_daily_limit'           => 0,
+			'ai_batch'                 => 0, // sentences per request: 0 = each provider's own size.
+			'translated_search'        => true, // the site search finds pages by their translated text (14/10/2026)
+			'search_box'               => array( 'menu' => false, 'style' => 'icon' ), // 1.8.8: the search box in the menu
+			'iubenda_policies'         => array(), // 1.8.8: language => iubenda cookie policy ID
+			'stats'                    => false, // visits per language, counted without cookies (1.8.6)
+			'menus_per_language'       => array(), // location or nav:ID => lang => menu id (1.8.6)
 			'reuse_mode'               => 'all',
 			'ai_guidance'              => '',
 			'ai_reset_day'             => 0,
@@ -114,12 +139,29 @@ class Settings {
 				'bg_opacity'    => 100,
 				'floating'      => false,
 				'float_pos'     => 'bottom-right',
+				'in_menu'       => false,      // in the theme's menu (6/10/2026)
+				'menu_location' => 'auto',
+				'menu_pos'      => 'end',      // start | end | after (menu_after) of the menu (desktop and phone)
+				'menu_phone'    => true,       // 23/10/2026: also in the theme's phone menu location(s)
+				'menu_also'     => array(),    // 23/10/2026: more menus — theme locations, or «menu:<id>» for a menu drawn by name
+				'menu_after'    => '',         // label of the top-level item the languages follow
+				'footer_row'    => false,      // a row of languages at the bottom of every page
+				'in_spot'       => false,      // in a spot chosen on the page (picker)
+				'spot_selector' => '',
+				'spot_where'    => 'end',      // start | end of the chosen element
+				'spot_label'    => '',
+				'footer_align'  => 'center',   // left | center | right
+				'footer_cols'   => 0,          // table columns: 0 = as many as fit, or 2..4
+				'footer_layout' => 'row',      // row | grid     // a menu location, «auto», or nav:<id> for a block theme's Navigation menu
 				'device'        => 'both',
 				'mobile'        => 'same',
 				'width'         => 'auto',
 				'width_px'      => '',
 				'dd_trigger'    => 'click',
 				'dd_caret'      => true,
+				'dd_label'      => 'current', // 1.8.51: what the dropdown's button says — current | word («Language»)
+				'dd_label_text' => '',        // the owner's own word instead of «Language»
+				'dd_cols'       => 1,         // 1 = a list as wide as the button; 2..6 = a panel with that many columns
 				'flag_tl'       => 0,
 				'flag_tr'       => 0,
 				'flag_br'       => 0,
@@ -148,7 +190,9 @@ class Settings {
 	public static function install_defaults(): void {
 		$existing = get_option( self::OPTION, null );
 		if ( ! is_array( $existing ) ) {
-			add_option( self::OPTION, self::defaults() );
+			// 1.8.21: a new site starts with translated page addresses (/it/chi-siamo/); a site updating keeps what it
+			// had — changing every address of an indexed site is the owner's choice, in Settings.
+			add_option( self::OPTION, array_merge( self::defaults(), array( 'translate_slugs' => true ) ) );
 		}
 	}
 
@@ -158,8 +202,37 @@ class Settings {
 	 * @return array<string, mixed>
 	 */
 	public static function get(): array {
-		$opts = get_option( self::OPTION, array() );
-		return wp_parse_args( is_array( $opts ) ? $opts : array(), self::defaults() );
+		// 1.8.14 (ticket #22, slow log: Router → Languages → Settings::get → get_option → maybe_unserialize, dozens of
+		// times a request, 67 in one translation step): read and merged with the defaults once per request and per site,
+		// read again as soon as the option changes in any way.
+		static $hooked = false;
+		if ( ! $hooked ) {
+			$hooked = true;
+			foreach ( array( 'add_option_', 'update_option_', 'delete_option_' ) as $h ) {
+				add_action( $h . self::OPTION, array( __CLASS__, 'forget' ), 0 ); // before anyone reacting to the change reads it
+			}
+			add_action( 'switch_blog', array( __CLASS__, 'forget' ) );
+		}
+		$blog = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0;
+		if ( ! isset( self::$memo[ $blog ] ) ) {
+			$opts               = get_option( self::OPTION, array() );
+			self::$memo[ $blog ] = wp_parse_args( is_array( $opts ) ? $opts : array(), self::defaults() );
+		}
+		return self::$memo[ $blog ];
+	}
+
+	/**
+	 * The settings read in this request, per site (see get()).
+	 *
+	 * @var array<int,array<string,mixed>>
+	 */
+	private static $memo = array();
+
+	/**
+	 * Forget what was read: the option changed, or another site of the network is now current.
+	 */
+	public static function forget(): void {
+		self::$memo = array();
 	}
 
 	/**

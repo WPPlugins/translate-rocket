@@ -163,6 +163,38 @@ class WooCommerce {
 		add_filter( 'wc_add_to_cart_message_html', array( $this, 'add_to_cart_message' ), 20, 2 );
 		// The quantity box's label for screen readers: «Blue mug quantità».
 		add_filter( 'woocommerce_quantity_input_args', array( $this, 'quantity_args' ), 20 );
+		// 1.8.24: the variation the shopper picks, asked to the server when a product has more variations than
+		// woocommerce_ajax_variation_threshold (30). The page's own JSON is translated with the page.
+		if ( isset( $_GET['wc-ajax'] ) && 'get_variation' === sanitize_key( wp_unslash( $_GET['wc-ajax'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			add_filter( 'woocommerce_available_variation', array( $this, 'variation' ), 20 );
+		}
+	}
+
+	/**
+	 * 27/10/2026 (found in Linguise's WooCommerce code while comparing, then reproduced: collaudo-woo-varianti): the
+	 * texts of one variation — description, stock line, the image's alt, title and caption — in the page's language.
+	 * Its attributes («Blue») stay as they are: WooCommerce matches the choice on them.
+	 *
+	 * @param mixed $data Variation data for the add-to-cart form.
+	 * @return mixed
+	 */
+	public function variation( $data ) {
+		if ( ! is_array( $data ) || '' === $this->lang ) {
+			return $data;
+		}
+		foreach ( array( 'variation_description', 'availability_html' ) as $k ) {
+			if ( isset( $data[ $k ] ) && is_string( $data[ $k ] ) && '' !== trim( $data[ $k ] ) ) {
+				$data[ $k ] = $this->translate_html( $data[ $k ], $this->lang );
+			}
+		}
+		if ( isset( $data['image'] ) && is_array( $data['image'] ) ) {
+			foreach ( array( 'alt', 'title', 'caption' ) as $k ) {
+				if ( isset( $data['image'][ $k ] ) && is_string( $data['image'][ $k ] ) && '' !== trim( $data['image'][ $k ] ) ) {
+					$data['image'][ $k ] = Fragment::text( $data['image'][ $k ], $this->lang );
+				}
+			}
+		}
+		return $data;
 	}
 
 	/**
@@ -381,6 +413,44 @@ class WooCommerce {
 	}
 
 	/**
+	 * The words the block cart and checkout show for what is in the cart: product
+	 * names, attribute names and values, shipping method names.
+	 *
+	 * @return string[]
+	 */
+	private function cart_texts(): array {
+		$out = array();
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return $out;
+		}
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$product = isset( $item['data'] ) ? $item['data'] : null;
+			if ( ! ( $product instanceof \WC_Product ) ) {
+				continue;
+			}
+			$out[]  = $product->get_name();
+			$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : null;
+			if ( $parent ) {
+				$out[] = $parent->get_name();
+			}
+			foreach ( (array) ( $item['variation'] ?? array() ) as $key => $value ) {
+				$tax   = str_replace( 'attribute_', '', (string) $key );
+				$out[] = wc_attribute_label( $tax, $product );
+				$term  = taxonomy_exists( $tax ) ? get_term_by( 'slug', (string) $value, $tax ) : false;
+				$out[] = $term ? $term->name : (string) $value;
+			}
+		}
+		foreach ( WC()->shipping() ? (array) WC()->shipping()->get_packages() : array() as $package ) {
+			foreach ( (array) ( $package['rates'] ?? array() ) as $rate ) {
+				if ( is_object( $rate ) && method_exists( $rate, 'get_label' ) ) {
+					$out[] = $rate->get_label();
+				}
+			}
+		}
+		return array_values( array_unique( array_filter( array_map( 'strval', $out ) ) ) );
+	}
+
+	/**
 	 * The block Cart/Checkout render client-side, so the page engine can't reach
 	 * their text. Ship a tiny translator that swaps text in the block containers
 	 * (best-effort, re-applied after React re-renders). Loaded only where a block
@@ -398,10 +468,16 @@ class WooCommerce {
 			return;
 		}
 		// The block translator needs a map in the browser. On huge sites shipping
-		// the whole language map is impossible — the interface map (where Woo's
-		// UI strings live) is the bounded, relevant subset.
+		// the whole language map is impossible: it gets the translations of what the
+		// cart actually holds, plus the page's own sentences. (It used to get the
+		// «[interface]» map, filled by a collector that stopped running in June 2026:
+		// the map was empty, the translator never loaded, and on big shops the block
+		// cart showed «Colour» instead of «Colore» — 4/10/2026.)
 		$map = Strings::is_huge()
-			? Strings::map_for_page( Strings::url_hash( \TranslateRocket\Frontend\Gettext::INTERFACE_URL ), $this->lang )
+			? array_merge(
+				Strings::map_for_page( Strings::url_hash( Plugin::instance()->router()->current_page_key() ), $this->lang ),
+				Strings::translate_texts( $this->cart_texts(), $this->lang )
+			)
 			: Strings::map_for_language( $this->lang );
 		if ( empty( $map ) ) {
 			return;
@@ -470,7 +546,7 @@ class WooCommerce {
 		if ( preg_match( '#^/' . preg_quote( $lang, '#' ) . '(/|$)#', $rest ) ) {
 			return $url; // Already localised (e.g. built on a translated page).
 		}
-		return $home . '/' . $lang . $rest;
+		return $router->language_base( $lang ) . $rest; // home/xx or the language's own domain
 	}
 
 	/**
@@ -522,7 +598,9 @@ class WooCommerce {
 
 		$settings = Settings::get();
 		$targets  = array_values( (array) ( $settings['target_languages'] ?? array() ) );
-		if ( ! empty( $targets ) ) {
+		// 14/10/2026 (security research): a subject with the order number in it («Your order #10432…») was a new
+		// sentence for every order, kept in the database. Only the wording without numbers is recorded.
+		if ( ! empty( $targets ) && ! preg_match( '/\d{3,}/', $subject ) ) {
 			Strings::remember_batch(
 				array( array( 'original' => $subject, 'type' => 'text' ) ),
 				$targets,
@@ -548,6 +626,7 @@ class WooCommerce {
 	 * @return mixed
 	 */
 	public function email_content( $content ) {
+		\TranslateRocket\Frontend\FormMails::$handled = true; // WooCommerce's e-mails have their own language here
 		$lang                    = $this->email_lang;
 		$is_customer             = $this->email_is_customer;
 		$order                   = $this->email_order;
@@ -742,7 +821,7 @@ class WooCommerce {
 
 		$prev = libxml_use_internal_errors( true );
 		$dom  = new \DOMDocument();
-		$ok   = $dom->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NOWARNING | LIBXML_NOERROR );
+		$ok   = \TranslateRocket\Frontend\Utf8Html::load( $dom, $html, LIBXML_NOWARNING | LIBXML_NOERROR );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $prev );
 		if ( ! $ok ) {
@@ -750,17 +829,25 @@ class WooCommerce {
 		}
 
 		$xpath = new \DOMXPath( $dom );
-		$nodes = $xpath->query( "//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::title) and not(ancestor::address) and not(parent::*[contains(concat(' ',normalize-space(@class),' '),' sku ')])]" );
+		$nodes = $xpath->query( "//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::title) and not(ancestor::address) and not(parent::*[contains(concat(' ',normalize-space(@class),' '),' sku ')]) and not(ancestor::*[contains(concat(' ',normalize-space(@class),' '),' wc-item-meta ')]) and not(ancestor::*[contains(concat(' ',normalize-space(@class),' '),' email-order-item-meta ')]) and not(ancestor::blockquote)]" );
+		// 14/10/2026 (security research): the details under each item (gift card codes, licence keys, booking
+		// references: «wc-item-meta») and the note written to the customer («blockquote») belong to one order,
+		// not to the template: they are never recorded.
 		if ( ! $nodes ) {
 			return;
 		}
 
 		$personal = self::personal( $order );
+		// «Order #10432 (14 October 2026)»: the heading of one order, not the template's wording.
+		$numero = ( $order instanceof \WC_Abstract_Order && method_exists( $order, 'get_order_number' ) ) ? (string) $order->get_order_number() : '';
 		$items    = array();
 		foreach ( $nodes as $node ) {
 			$text = trim( (string) $node->nodeValue );
 			if ( '' === $text || ! preg_match( '/\p{L}/u', $text ) ) {
 				continue; // prices, quantities, punctuation: nothing to translate
+			}
+			if ( '' !== $numero && preg_match( '/(^|\D)' . preg_quote( $numero, '/' ) . '(\D|$)/', $text ) ) {
+				continue;
 			}
 			if ( function_exists( 'mb_strlen' ) ? mb_strlen( $text ) > 400 : strlen( $text ) > 400 ) {
 				continue;
@@ -791,9 +878,14 @@ class WooCommerce {
 	 * @return mixed
 	 */
 	public function script_data( $data, $handle ) {
-		unset( $handle );
 		if ( ! is_array( $data ) || '' === $this->lang ) {
 			return $data;
+		}
+		// 16/10/2026 (competitors' code): the mini-cart fragments live in the browser's sessionStorage under one
+		// key; after a change of language the visitor kept seeing the cart in the previous language until
+		// WooCommerce refreshed it. One key per language, nothing else changes.
+		if ( 'wc-cart-fragments' === (string) $handle && isset( $data['fragment_name'] ) && is_string( $data['fragment_name'] ) ) {
+			$data['fragment_name'] .= '_' . sanitize_key( $this->lang );
 		}
 		$texts = array();
 		foreach ( $data as $key => $val ) {
@@ -849,8 +941,8 @@ class WooCommerce {
 
 		$prev = libxml_use_internal_errors( true );
 		$dom  = new \DOMDocument();
-		$load = '<?xml encoding="utf-8" ?>' . ( $is_doc ? $html : '<div id="trr-frag">' . $html . '</div>' );
-		$ok   = $dom->loadHTML( $load, LIBXML_NOWARNING | LIBXML_NOERROR );
+		$load = ( $is_doc ? $html : '<div id="trr-frag">' . $html . '</div>' );
+		$ok   = \TranslateRocket\Frontend\Utf8Html::load( $dom, $load, LIBXML_NOWARNING | LIBXML_NOERROR );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $prev );
 		if ( ! $ok ) {

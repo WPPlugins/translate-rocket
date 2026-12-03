@@ -2,12 +2,38 @@
 ( function () {
 	'use strict';
 
+	/* 1.8.51 — a panel (several columns) is wider than its button: it opens towards the side of the screen with more
+	   room and never goes past the edges. Measured when it opens, so it follows a resized window too. */
+	function place( dd ) {
+		if ( ! dd.classList.contains( 'trrocket-dd-panel' ) ) { return; }
+		var m = dd.querySelector( '.trrocket-dd-menu' );
+		var t = dd.querySelector( '.trrocket-dd-overlay .trrocket-dd-toggle' );
+		if ( ! m || ! t ) { return; }
+		m.style.left = ''; m.style.right = '';
+		var vw = document.documentElement.clientWidth, w = m.offsetWidth;
+		if ( ! w ) { return; }
+		var r = t.getBoundingClientRect(), base = dd.getBoundingClientRect();
+		var x = ( r.left + r.width / 2 > vw / 2 ) ? r.right - w : r.left;
+		x = Math.max( 8, Math.min( x, vw - w - 8 ) );
+		m.style.left = Math.round( x - base.left ) + 'px';
+		m.style.right = 'auto';
+	}
+	document.addEventListener( 'mouseover', function ( e ) {
+		var dd = ( e.target && e.target.closest ) ? e.target.closest( '.trrocket-dd-panel.trrocket-dd-hover' ) : null;
+		if ( dd && ! dd.trrPlaced ) {
+			dd.trrPlaced = true;
+			place( dd );
+			window.setTimeout( function () { dd.trrPlaced = false; }, 400 );
+		}
+	} );
+
 	document.addEventListener( 'click', function ( e ) {
 		var toggle = ( e.target && e.target.closest ) ? e.target.closest( '.trrocket-dd-toggle' ) : null;
 
 		Array.prototype.forEach.call( document.querySelectorAll( '.trrocket-dd' ), function ( dd ) {
 			if ( toggle && dd.contains( toggle ) ) {
 				var open = dd.classList.toggle( 'is-open' );
+				if ( open ) { place( dd ); }
 				toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 			} else {
 				dd.classList.remove( 'is-open' );
@@ -29,6 +55,78 @@
 
 	/* Width matching is done purely in CSS now (the toggle, the overlay menu and a
 	   hidden sizer share one grid column), so no JavaScript measuring is needed. */
+}() );
+
+/* 1.8.49 (Tom, Astra: «mein Sprachmenü klappt immer auf wenn ich es mit dem Mauszeiger berühre»): the languages in a
+   classic theme's menu with «Open: on click». The theme opens its submenus on hover; frontend.css keeps ours closed
+   until a click on the language item (its link or the theme's arrow), and a click elsewhere or Esc closes it again. */
+( function () {
+	'use strict';
+	function sub( li ) {
+		for ( var n = li.firstElementChild; n; n = n.nextElementSibling ) {
+			if ( 'UL' === n.tagName ) { return n; }
+		}
+		return null;
+	}
+	function close( li ) {
+		li.classList.remove( 'trrocket-menu-open' );
+		var u = sub( li );
+		if ( u ) { u.style.removeProperty( 'left' ); }
+		var a = li.querySelector( 'a' );
+		if ( a ) { a.setAttribute( 'aria-expanded', 'false' ); }
+	}
+	function open( li ) {
+		li.classList.add( 'trrocket-menu-open' );
+		var u = sub( li );
+		if ( u ) {
+			// Some themes park a closed submenu far off-screen (left:-999em) and bring it back only on hover: keep it
+			// where it is now, or bring it under the item if it is out of sight (a tap, no hover).
+			var r = u.getBoundingClientRect();
+			if ( r.right < 0 || r.left > window.innerWidth ) {
+				u.style.setProperty( 'left', 'auto', 'important' );
+			} else {
+				u.style.setProperty( 'left', window.getComputedStyle( u ).left, 'important' );
+			}
+		}
+		var a = li.querySelector( 'a' );
+		if ( a ) { a.setAttribute( 'aria-expanded', 'true' ); }
+	}
+	// Only a list that flies out over the page (the computer's header menu) is ours to open. In a phone menu the
+	// theme unfolds it in place with its own arrow: that one stays the theme's.
+	function fly( li ) {
+		var u = sub( li );
+		var f = !! u && /absolute|fixed/.test( window.getComputedStyle( u ).position );
+		li.classList.toggle( 'trrocket-menu-fly', f );
+		if ( ! f ) { close( li ); }
+		return f;
+	}
+	function mark() {
+		Array.prototype.forEach.call( document.querySelectorAll( 'li.trrocket-menu-click' ), fly );
+	}
+	if ( 'loading' !== document.readyState ) { mark(); } else { document.addEventListener( 'DOMContentLoaded', mark ); }
+	var tm = null;
+	window.addEventListener( 'resize', function () { window.clearTimeout( tm ); tm = window.setTimeout( mark, 150 ); } );
+	document.addEventListener( 'click', function ( e ) {
+		var t  = e.target;
+		var li = ( t && t.closest ) ? t.closest( 'li.trrocket-menu-click' ) : null;
+		if ( li && ! fly( li ) ) { li = null; } // a phone menu: the theme's own way
+		var u  = li ? sub( li ) : null;
+		var head = !! li && ! ( u && u.contains( t ) );
+		Array.prototype.forEach.call( document.querySelectorAll( 'li.trrocket-menu-click.trrocket-menu-open' ), function ( o ) {
+			if ( o !== li || ! head ) {
+				if ( ! ( o.contains( t ) && ! head ) ) { close( o ); }
+			}
+		} );
+		if ( head ) {
+			e.preventDefault();
+			if ( li.classList.contains( 'trrocket-menu-open' ) ) { close( li ); } else { open( li ); }
+		}
+	}, true );
+	document.addEventListener( 'keyup', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			Array.prototype.forEach.call( document.querySelectorAll( 'li.trrocket-menu-click.trrocket-menu-open' ), close );
+		}
+	} );
 }() );
 
 /* Scrollable switcher (type="scroll"): both arrows stay in place and just disable at each
@@ -167,4 +265,23 @@
 		window.addEventListener( 'resize', update );
 	}
 	if ( 'loading' !== document.readyState ) { start(); } else { document.addEventListener( 'DOMContentLoaded', start ); }
+}() );
+
+/* Phones (5/11/2026): the floating switcher steps aside while the page scrolls and comes back 0.7 s after it stops,
+   so it never sits on the button the visitor is scrolling to. Not while its list is open. */
+( function () {
+	var timer = null;
+	function boxes() { return document.querySelectorAll( '.trrocket-floating' ); }
+	window.addEventListener( 'scroll', function () {
+		if ( window.innerWidth > 600 ) { return; }
+		var list = boxes();
+		if ( ! list.length ) { return; }
+		Array.prototype.forEach.call( list, function ( b ) {
+			if ( ! b.querySelector( '.trrocket-dd.is-open' ) ) { b.classList.add( 'trrocket-scrolling' ); }
+		} );
+		window.clearTimeout( timer );
+		timer = window.setTimeout( function () {
+			Array.prototype.forEach.call( boxes(), function ( b ) { b.classList.remove( 'trrocket-scrolling' ); } );
+		}, 700 );
+	}, { passive: true } );
 }() );

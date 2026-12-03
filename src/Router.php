@@ -42,6 +42,109 @@ class Router {
 	private $query = '';
 
 	/**
+	 * A renamed term reached through one of its old translated slugs: array( term_id, taxonomy ), or null.
+	 *
+	 * @var array|null
+	 */
+	private $old_term = null;
+
+	/**
+	 * A page reached through an address made from its title while «translate slugs» is off: its id, or 0 (31/10/2026).
+	 *
+	 * @var int
+	 */
+	private $old_post = 0;
+
+	/**
+	 * 1.8.37, translated URL bases: how the first word of the address was found ('translated', 'original', 'old' or
+	 * '' — see UrlBases::to_original), and the path as visited, before that word went back to the original.
+	 *
+	 * @var string
+	 */
+	private $base_how = '';
+
+	/** @var string */
+	private $visited_path = '';
+
+	/**
+	 * 1.8.38, term archives: the slug of a term in a language, kept per request («term_id|lang» → slug); the fixed
+	 * start of each taxonomy's archive addresses («/k/» → product_cat), built once; and the term addresses our own
+	 * term-link filter has already written, which need no second look.
+	 *
+	 * @var array
+	 */
+	private $term_targets = array();
+
+	/** @var array|null */
+	private $term_bases = null;
+
+	/** @var array */
+	private $term_out = array();
+
+	/**
+	 * The request address as the visitor sent it, language prefix included (1.8.26: Themify's page cache keys its
+	 * files on $_SERVER['REQUEST_URI'] and needs the one with the language, see Integrations\Themify).
+	 *
+	 * @var string
+	 */
+	private $original_uri = '/';
+
+	/**
+	 * The address as the visitor sent it (/de/, /de/team/…), before the language was stripped for WordPress.
+	 */
+	public function original_request_uri(): string {
+		return $this->original_uri;
+	}
+
+	/**
+	 * 1.8.59: the path as the visitor wrote it, without the language prefix and before a translated first word
+	 * (/prodotto/) went back to the original one (/product/). Starts with «/».
+	 */
+	public function visited_path(): string {
+		return '' !== $this->visited_path ? $this->visited_path : $this->clean_path;
+	}
+
+	/**
+	 * 1.8.59: the query string of the request, without «?».
+	 */
+	public function request_query(): string {
+		return $this->query;
+	}
+
+	/**
+	 * 1.8.59: the path of a term archive with the term's own slugs and the original first word, whatever the language
+	 * of the request (as canonical_path() does for a post). '' when the term has no address of its own.
+	 *
+	 * @param \WP_Term $term Term.
+	 */
+	public function original_term_path( \WP_Term $term ): string {
+		$home = false !== has_filter( 'home_url', array( $this, 'filter_home_url' ) );
+		$link = false !== has_filter( 'term_link', array( $this, 'filter_term_link' ) );
+		if ( $home ) {
+			remove_filter( 'home_url', array( $this, 'filter_home_url' ), 10 );
+		}
+		if ( $link ) {
+			remove_filter( 'term_link', array( $this, 'filter_term_link' ), 20 );
+		}
+		$url = get_term_link( $term );
+		if ( $home ) {
+			add_filter( 'home_url', array( $this, 'filter_home_url' ), 10, 2 );
+		}
+		if ( $link ) {
+			add_filter( 'term_link', array( $this, 'filter_term_link' ), 20, 3 );
+		}
+		if ( ! is_string( $url ) || '' === $url || false !== strpos( $url, '?' ) ) {
+			return '';
+		}
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$base = rtrim( (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_PATH ), '/' );
+		if ( '' !== $base && 0 === strpos( $path, $base . '/' ) ) {
+			$path = (string) substr( $path, strlen( $base ) );
+		}
+		return '/' . ltrim( $path, '/' );
+	}
+
+	/**
 	 * Hook into WordPress.
 	 */
 	public function boot(): void {
@@ -54,16 +157,39 @@ class Router {
 		}
 		$this->detect_and_strip();
 		add_filter( 'home_url', array( $this, 'filter_home_url' ), 10, 2 );
+		// 23/10/2026 (Apache test server: the whole site in 500, «10 internal redirects»): the rules WordPress writes
+		// in .htaccess are built from home_url(), which on a translated page carries /it/ — «RewriteBase /it/» and
+		// «RewriteRule . /it/index.php» broke every address. They are always built from the address without language.
+		add_filter( 'mod_rewrite_rules', array( $this, 'rewrite_rules_without_language' ), PHP_INT_MAX );
+		// 7/10/2026 (Redirection: a visitor on /it/old-page/ was sent to /new-page/ in English): a redirect
+		// to one of our own pages keeps the language of the address it started from.
+		// Priority 0: Redirection hooks the same filter at 1 and, on nginx + php-cgi, sends the Location
+		// header and exits right there — whoever comes later never runs.
+		add_filter( 'wp_redirect', array( $this, 'keep_language_on_redirect' ), 0 );
+		add_filter( 'rank_math/redirection/add_query_string', array( $this, 'watch_rank_math' ) );
 
 		if ( ! is_admin() ) {
 			add_action( 'wp_head', array( $this, 'hreflang_tags' ) );
 			add_action( 'wp_head', array( $this, 'og_locale_tags' ), 6 );
+			// 1.8.57 (24/11/2026, translaterocket.com at load 30): on a translated address WordPress announces three
+			// technical addresses of its own — the short link (/it/?p=12), the oEmbed preview and the REST address of the
+			// content — and with the language in home_url() each of them exists once per language. With 23 languages a
+			// crawler found tens of thousands of uncached addresses to walk. They are announced on the original address
+			// only, where they were before TranslateRocket.
+			if ( ! $this->is_default( $this->current_language() ) ) {
+				add_action( 'init', array( $this, 'no_technical_links' ), 20 );
+			}
+			// 1.8.57 (a site with pages written in French and in English): a page kept in its own language by
+			// «Pages (URL paths)» has one real address. Under /es/ it is the same text, so the search engines are told
+			// where the original is (see hreflang_tags() and Sitemap::core_url_list() too).
+			add_filter( 'get_canonical_url', array( $this, 'canonical_of_untranslated_path' ), 20 );
 			add_filter( 'page_link', array( $this, 'filter_page_link' ), 20, 2 );
 			add_filter( 'post_link', array( $this, 'filter_post_link' ), 20, 2 );
 			add_filter( 'post_type_link', array( $this, 'filter_post_link' ), 20, 2 );
 			add_filter( 'term_link', array( $this, 'filter_term_link' ), 20, 3 );
 			add_filter( 'request', array( $this, 'resolve_request' ) );
 			add_filter( 'redirect_canonical', array( $this, 'filter_canonical' ) );
+			add_action( 'template_redirect', array( $this, 'redirect_source_slug' ), 1 );
 
 			// While WP core parses the request it strips the home-URL path from the
 			// requested path with an UNANCHORED-to-segment regex (preg_replace
@@ -181,6 +307,101 @@ class Router {
 	/**
 	 * The language for the current request.
 	 */
+	/**
+	 * A redirect issued while serving /it/…: an internal target without a language prefix gets
+	 * /it/ (Redirection, Safe Redirect Manager, a theme's own redirects…). Admin, login and REST
+	 * addresses, files and external hosts are left alone; so is the source language.
+	 *
+	 * @param string $location Target of the redirect.
+	 * @return string
+	 */
+	public function keep_language_on_redirect( $location ) {
+		if ( ! is_string( $location ) || '' === $location || is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return $location;
+		}
+		$lang = $this->request_language();
+		if ( '' === $lang || $this->is_default( $lang ) || ! in_array( $lang, $this->secondary_languages(), true ) ) {
+			return $location;
+		}
+		if ( preg_match( '#/(wp-admin|wp-login\.php|wp-json|xmlrpc\.php)(/|$|\?)#', $location ) ) {
+			return $location;
+		}
+		// 15/10/2026 (found by a full check, since 1.7.11): a language kept offline, or preview mode, sends the
+		// visitor to the default-language page — and this filter put «/de/» back in front of it: a 302 to the
+		// same address, for ever («too many redirects» for people, a redirect loop for Google). A language the
+		// viewer may not see is exactly the one a redirect must leave.
+		if ( \TranslateRocket\Frontend\Preview::language_blocked() ) {
+			return $location;
+		}
+		$home = (string) get_option( 'home' ); // unfiltered: home_url() already carries the language here
+		$host = (string) wp_parse_url( $home, PHP_URL_HOST );
+		$path = rtrim( (string) wp_parse_url( $home, PHP_URL_PATH ), '/' );
+		return \TranslateRocket\Frontend\Engine::localize_link( $location, $host, $path, $lang, $this->secondary_languages() );
+	}
+
+	/**
+	 * 30/11/2026 (compatibility pass, reproduced): Rank Math's Redirections read the address without its language, so
+	 * the rule «about-us → /it/about-us/» also matched /it/about-us/ and sent it to itself for ever. Rank Math calls
+	 * this just before it redirects: the redirect that follows is checked once.
+	 *
+	 * @param mixed $keep Whether Rank Math adds the query string (returned as it is).
+	 * @return mixed
+	 */
+	public function watch_rank_math( $keep ) {
+		add_filter( 'wp_redirect', array( $this, 'stop_redirect_to_itself' ), 1 );
+		return $keep;
+	}
+
+	/**
+	 * No redirect to the very address being served (false: wp_redirect() does nothing and the page is shown).
+	 *
+	 * @param mixed $location Target of the redirect.
+	 * @return mixed
+	 */
+	public function stop_redirect_to_itself( $location ) {
+		remove_filter( 'wp_redirect', array( $this, 'stop_redirect_to_itself' ), 1 );
+		$lang = $this->request_language();
+		if ( ! is_string( $location ) || '' === $lang || $this->is_default( $lang ) ) {
+			return $location;
+		}
+		$there = wp_parse_url( $location );
+		if ( ! is_array( $there ) ) {
+			return $location;
+		}
+		$here = (string) wp_parse_url( 'https://host.invalid/' . ltrim( $this->original_uri, '/' ), PHP_URL_PATH );
+		$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) ) : '';
+		$to   = strtolower( (string) ( $there['host'] ?? '' ) . ( isset( $there['port'] ) ? ':' . $there['port'] : '' ) );
+		if ( ( '' !== $to && $to !== $host ) || ( isset( $there['scheme'] ) && is_ssl() !== ( 'https' === strtolower( $there['scheme'] ) ) ) ) {
+			return $location; // Another address: another host, or http to https.
+		}
+		return rawurldecode( untrailingslashit( (string) ( $there['path'] ?? '/' ) ) ) === rawurldecode( untrailingslashit( $here ) ) ? false : $location;
+	}
+
+	/**
+	 * The .htaccess rules, built again with the home address of the site when this request is in another language.
+	 *
+	 * @param mixed $rules Rules built by WP_Rewrite::mod_rewrite_rules().
+	 * @return mixed
+	 */
+	public function rewrite_rules_without_language( $rules ) {
+		static $inside = false;
+		global $wp_rewrite;
+		if ( $inside || ! is_string( $rules ) || ! ( $wp_rewrite instanceof \WP_Rewrite ) ) {
+			return $rules;
+		}
+		if ( untrailingslashit( home_url() ) === untrailingslashit( (string) get_option( 'home' ) ) ) {
+			return $rules;
+		}
+		$inside = true;
+		$had    = remove_filter( 'home_url', array( $this, 'filter_home_url' ), 10 );
+		$clean  = $wp_rewrite->mod_rewrite_rules();
+		if ( $had ) {
+			add_filter( 'home_url', array( $this, 'filter_home_url' ), 10, 2 );
+		}
+		$inside = false;
+		return is_string( $clean ) && '' !== $clean ? $clean : $rules;
+	}
+
 	public function current_language(): string {
 		return '' !== $this->current ? $this->current : $this->default_language();
 	}
@@ -201,6 +422,15 @@ class Router {
 	}
 
 	/**
+	 * The address the current page's sentences are filed under: the canonical path of a
+	 * single post or page, the clean path otherwise (the same key Engine collects with).
+	 */
+	public function current_page_key(): string {
+		$qid = ( function_exists( 'is_singular' ) && is_singular() ) ? (int) get_queried_object_id() : 0;
+		return $qid > 0 ? $this->canonical_path( $qid ) : $this->current_clean_path();
+	}
+
+	/**
 	 * Canonical (default-language, real-slug) path of a post, base-relative.
 	 * Used so a page is keyed the same however it was reached (/it/chi-siamo/
 	 * and /it/about-us/ both map to /about-us/).
@@ -209,12 +439,22 @@ class Router {
 		remove_filter( 'home_url', array( $this, 'filter_home_url' ), 10 );
 		remove_filter( 'page_link', array( $this, 'filter_page_link' ), 20 );
 		remove_filter( 'post_link', array( $this, 'filter_post_link' ), 20 );
+		// 15/11/2026 (ticket #33, WooCommerce + Rank Math): products and the other post types kept their translated slug
+		// here (/produkt/annual-license/ instead of /produkt/jahreslizenz/), so on a translated product the visual editor's
+		// SEO panel looked under the wrong address and said «Not detected on this page yet». Pages and posts were fine.
+		$cpt = false !== has_filter( 'post_type_link', array( $this, 'filter_post_link' ) );
+		if ( $cpt ) {
+			remove_filter( 'post_type_link', array( $this, 'filter_post_link' ), 20 );
+		}
 
 		$permalink = (string) get_permalink( $post_id );
 
 		add_filter( 'home_url', array( $this, 'filter_home_url' ), 10, 2 );
 		add_filter( 'page_link', array( $this, 'filter_page_link' ), 20, 2 );
 		add_filter( 'post_link', array( $this, 'filter_post_link' ), 20, 2 );
+		if ( $cpt ) {
+			add_filter( 'post_type_link', array( $this, 'filter_post_link' ), 20, 2 );
+		}
 
 		$path = wp_parse_url( $permalink, PHP_URL_PATH );
 		$path = is_string( $path ) ? $path : '/';
@@ -225,6 +465,65 @@ class Router {
 			$path = substr( $path, strlen( $base ) );
 		}
 		return '/' . ltrim( (string) $path, '/' );
+	}
+
+	/**
+	 * Where a language lives: «https://site.com» for the source language, «https://site.com/de» for
+	 * the others — or, when an add-on maps a language to a domain of its own (8/10/2026, a user asked
+	 * for mywebsite.de and mywebsite.fr), «https://mywebsite.de». No trailing slash.
+	 *
+	 * @param string $lang Language code.
+	 */
+	public function language_base( string $lang ): string {
+		$lang = strtolower( $lang );
+		$home = rtrim( (string) get_option( 'home' ), '/' );
+		if ( $this->is_default( $lang ) ) {
+			return $home;
+		}
+		$base = $home . '/' . $lang;
+		if ( function_exists( 'apply_filters' ) ) {
+			/**
+			 * The base address of a secondary language (no trailing slash).
+			 *
+			 * @param string $base Default: home + '/' + code.
+			 * @param string $lang Language code.
+			 * @param string $home The site's home address.
+			 */
+			$f = (string) apply_filters( 'trrocket_language_base', $base, $lang, $home );
+			if ( '' !== $f && preg_match( '#^https?://#i', $f ) ) {
+				$base = rtrim( $f, '/' );
+			}
+		}
+		return $base;
+	}
+
+	/**
+	 * Whether a secondary language lives on a domain of its own (no /xx/ prefix there).
+	 *
+	 * @param string $lang Language code.
+	 */
+	public function has_own_domain( string $lang ): bool {
+		return ! $this->is_default( $lang ) && $this->language_base( $lang ) !== rtrim( (string) get_option( 'home' ), '/' ) . '/' . strtolower( $lang );
+	}
+
+	/**
+	 * The secondary language a host belongs to ('' when it is the site's own host).
+	 *
+	 * @param string $host Host name, without port.
+	 */
+	public function language_of_host( string $host ): string {
+		$host = strtolower( trim( $host ) );
+		if ( '' === $host || ! function_exists( 'apply_filters' ) ) {
+			return '';
+		}
+		/**
+		 * The language served on a host other than the site's own (a domain per language).
+		 *
+		 * @param string $lang '' by default.
+		 * @param string $host Host of the request or of a URL.
+		 */
+		$lang = strtolower( (string) apply_filters( 'trrocket_language_from_host', '', $host ) );
+		return ( '' !== $lang && in_array( $lang, $this->secondary_languages(), true ) ) ? $lang : '';
 	}
 
 	/**
@@ -241,9 +540,27 @@ class Router {
 			$url = remove_query_arg( Coexistence::PARAM, $url );
 			return $this->is_default( $lang ) ? $url : add_query_arg( Coexistence::PARAM, $lang, $url );
 		}
-		$base   = rtrim( (string) get_option( 'home' ), '/' );
-		$prefix = $this->is_default( $lang ) ? '' : '/' . $lang;
+		$base   = $this->language_base( $lang ); // home, home/xx, or the language's own domain
+		$prefix = '';
 		$path   = '' === $this->clean_path ? '/' : $this->clean_path;
+		// 25/10/2026 (translaterocket.com logs: AhrefsBot walking /id/οδηγοί/…, /pl/інструкції/… — 404s in 23 languages): on a
+		// page that does not exist, «the same address in another language» does not exist either. The switcher of a 404
+		// leads to each language's home, so neither people nor crawlers walk from one 404 to the next.
+		if ( function_exists( 'is_404' ) && did_action( 'wp' ) && is_404() ) {
+			return $base . '/';
+		}
+		// 12/11/2026 (Search Console of translaterocket.com: 2,677 pages «Not found», /it/特長/, /cs/ダウンロード/): browsers and
+		// Google ask for /ja/%E7%89%B9%E9%95%B7/, the slug is saved as WordPress writes it, %e7%89%b9%e9%95%b7. The swaps below
+		// found nothing, so hreflang and the switcher sent every language to the Japanese address. Same case as the slugs.
+		if ( false !== strpos( $path, '%' ) ) {
+			$path = (string) preg_replace_callback(
+				'/%[0-9A-F]{2}/i',
+				function ( $m ) {
+					return strtolower( $m[0] );
+				},
+				$path
+			);
+		}
 		// On a page reached through a translated slug (/it/albergo-aurora/) the request path
 		// carries THAT language's slug: every other language needs its own, or hreflang and the
 		// switcher point at addresses that don't exist (/albergo-aurora/, /es/albergo-aurora/).
@@ -251,6 +568,8 @@ class Router {
 		// On a term archive, use that language's translated term slug so the switcher,
 		// hreflang and canonical all agree on the same URL.
 		$path = $this->maybe_translate_term_path( $path, $lang );
+		// The fixed first word (/category/, /product/) in that language's word (1.8.37).
+		$path = UrlBases::to_translated( $path, $lang );
 
 		$url = $base . $prefix . $path;
 		// hreflang must name the canonical address of each version: a query string from
@@ -265,10 +584,7 @@ class Router {
 	 * Homepage URL for a language (built directly, bypassing the home_url filter).
 	 */
 	public function home_for_language( string $lang ): string {
-		$lang   = strtolower( $lang );
-		$base   = rtrim( (string) get_option( 'home' ), '/' );
-		$prefix = $this->is_default( $lang ) ? '' : '/' . $lang;
-		return $base . $prefix . '/';
+		return $this->language_base( $lang ) . '/';
 	}
 
 	/**
@@ -317,6 +633,7 @@ class Router {
 		}
 
 		$request_uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore
+		$this->original_uri = (string) $request_uri;
 		$request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
 		$request_path = is_string( $request_path ) ? $request_path : '/';
 
@@ -334,6 +651,20 @@ class Router {
 		}
 		$relative = '/' . ltrim( (string) $relative, '/' );
 
+		// A language on a domain of its own (mywebsite.de): the whole address is that language,
+		// with no prefix to strip.
+		$host      = (string) wp_parse_url( 'http://' . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ), PHP_URL_HOST );
+		$host_lang = $this->language_of_host( $host );
+		if ( '' !== $host_lang ) {
+			$this->current      = $host_lang;
+			$this->visited_path = $relative;
+			$this->clean_path   = UrlBases::to_original( $relative, $host_lang, $this->base_how );
+			if ( $this->clean_path !== $relative ) {
+				$_SERVER['REQUEST_URI'] = $base_path . $this->clean_path . ( $this->query ? '?' . $this->query : '' );
+			}
+			return;
+		}
+
 		// First path segment as a secondary language code?
 		$secondary = $this->secondary_languages();
 		if ( ! empty( $secondary ) && preg_match( '#^/([a-z]{2}(?:-[a-z]{2})?)(/|$)#i', $relative, $m ) ) {
@@ -342,7 +673,10 @@ class Router {
 				$this->current = $candidate;
 
 				$stripped         = substr( $relative, strlen( '/' . $candidate ) );
-				$stripped         = '' === $stripped ? '/' : $stripped;
+				$stripped           = '' === $stripped ? '/' : $stripped;
+				$this->visited_path = $stripped;
+				// /it/prodotto/borsa/ is read by WordPress as /product/borsa/ (1.8.37, translated URL bases).
+				$stripped         = UrlBases::to_original( $stripped, $candidate, $this->base_how );
 				$this->clean_path = $stripped;
 
 				$_SERVER['REQUEST_URI'] = $base_path . $stripped . ( $this->query ? '?' . $this->query : '' );
@@ -363,7 +697,8 @@ class Router {
 	public static function is_frontend_ajax(): bool {
 		$is_ajax = ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() )
 			|| ( defined( 'DOING_AJAX' ) && DOING_AJAX )
-			|| isset( $_GET['wc-ajax'] ); // phpcs:ignore WordPress.Security.NonceVerification
+			|| isset( $_GET['wc-ajax'] ) // phpcs:ignore WordPress.Security.NonceVerification
+			|| self::is_ajax_endpoint();
 		if ( ! $is_ajax ) {
 			return false;
 		}
@@ -373,6 +708,33 @@ class Router {
 		}
 		$path = (string) wp_parse_url( $ref, PHP_URL_PATH );
 		return false === strpos( $path, '/wp-admin/' );
+	}
+
+	/**
+	 * Plugins that answer their front-end AJAX on an address of their own, not admin-ajax.php.
+	 * They define DOING_AJAX only at template_redirect, long after the language of the request
+	 * was settled: WP Job Manager's job list (/jm-ajax/get_listings/) came back in English on
+	 * every /it/ page, content and plugin words alike (4/10/2026). Query argument or path segment.
+	 */
+	const AJAX_ENDPOINTS = array( 'jm-ajax', 'lp-ajax-handle', 'bbp-ajax' );
+
+	/**
+	 * Whether the request goes to one of AJAX_ENDPOINTS (filter: trrocket_ajax_endpoints).
+	 */
+	public static function is_ajax_endpoint(): bool {
+		$names = function_exists( 'apply_filters' ) ? (array) apply_filters( 'trrocket_ajax_endpoints', self::AJAX_ENDPOINTS ) : self::AJAX_ENDPOINTS;
+		$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$path  = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		foreach ( $names as $name ) {
+			$name = (string) $name;
+			if ( '' === $name ) {
+				continue;
+			}
+			if ( isset( $_GET[ $name ] ) || preg_match( '#/' . preg_quote( $name, '#' ) . '(/|$)#', $path ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -409,6 +771,10 @@ class Router {
 	public function language_of_url( string $url ): string {
 		if ( '' === $url ) {
 			return $this->default_language();
+		}
+		$host_lang = $this->language_of_host( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( '' !== $host_lang ) {
+			return $host_lang;
 		}
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 
@@ -459,6 +825,17 @@ class Router {
 		$rest = substr( $url, strlen( $base ) ); // e.g. '/about/' or ''.
 		$rest = '/' . ltrim( (string) $rest, '/' );
 
+		// 27/10/2026 (Brizy: every photo of a translated page at /it//wp-content/… — a 404; the same in Beaver Builder
+		// add-ons, WP Fastest Cache's minified CSS, Everest Forms, ShortPixel, which build file addresses with
+		// home_url()): a file is the same file in every language. TranslatePress (url_is_file) and Polylang do the same.
+		if ( preg_match( '#^/+(wp-content|wp-includes|wp-admin)(/|$)#i', $rest ) ) {
+			return $url;
+		}
+
+		if ( $this->has_own_domain( $lang ) ) {
+			return $this->language_base( $lang ) . UrlBases::to_translated( $rest, $lang );
+		}
+
 		// Re-entrancy guard: canonical/oEmbed/feed builders often pass an
 		// already-localized URL through home_url() again. If the path already
 		// carries our language prefix, adding it twice would yield /it/it/.
@@ -466,16 +843,55 @@ class Router {
 			return $url;
 		}
 
-		return rtrim( $base, '/' ) . '/' . $lang . $rest;
+		// /product/borsa/ → /it/prodotto/borsa/ (1.8.37, translated URL bases; nothing when the setting is off).
+		return rtrim( $base, '/' ) . '/' . $lang . UrlBases::to_translated( $rest, $lang );
 	}
 
 	/**
 	 * Output hreflang alternate links in <head> for SEO.
 	 */
+	/**
+	 * On a translated address: WordPress' short link, oEmbed discovery links and REST link are not announced
+	 * (in the page and in the HTTP headers). See boot().
+	 */
+	public function no_technical_links(): void {
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
+		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+		remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+		remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+	}
+
+	/**
+	 * Whether the page being served is kept in its original language by «Pages (URL paths)».
+	 */
+	private function untranslated_path(): bool {
+		return NoTranslate::path_excluded( $this->current_clean_path() );
+	}
+
+	/**
+	 * A page kept in its original language, opened under a language prefix: its canonical address is the original one.
+	 *
+	 * @param string $canonical The canonical URL WordPress worked out.
+	 * @return string
+	 */
+	public function canonical_of_untranslated_path( $canonical ) {
+		if ( $this->is_default( $this->current_language() ) || ! $this->untranslated_path() ) {
+			return $canonical;
+		}
+		$original = (string) $this->url_for_language( $this->default_language(), false );
+		return '' !== $original ? $original : $canonical;
+	}
+
 	public function hreflang_tags(): void {
 		// While translations are in admin-only preview, don't advertise the
 		// language URLs to crawlers — they redirect to the default language.
 		if ( \TranslateRocket\Frontend\Preview::hidden() ) {
+			return;
+		}
+		// 1.8.57: a page kept in its original language by «Pages (URL paths)» has no versions in other languages.
+		// Announcing them told search engines that the same French text was also the Spanish page.
+		if ( $this->untranslated_path() ) {
 			return;
 		}
 		// A page that doesn't exist has no versions in other languages: alternates on a 404
@@ -560,7 +976,10 @@ class Router {
 	 * Whether a major SEO plugin is active, so we don't duplicate its OG tags.
 	 */
 	private static function seo_plugin_active(): bool {
-		return defined( 'WPSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'AIOSEO_VERSION' ) || class_exists( 'RankMath' ) || class_exists( 'RankMath\Helper' );
+		// 21/10/2026: The SEO Framework printed its og:locale and we added a second one (banco, collaudo-seo). The page
+		// engine now also drops repeated og:locale tags on translated pages, for SEO plugins not listed here.
+		return defined( 'WPSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'AIOSEO_VERSION' ) || class_exists( 'RankMath' ) || class_exists( 'RankMath\Helper' )
+			|| defined( 'THE_SEO_FRAMEWORK_VERSION' );
 	}
 
 	/**
@@ -591,25 +1010,38 @@ class Router {
 		if ( $post_id <= 0 || $this->is_default( $this->current_language() ) ) {
 			return $url;
 		}
-		$translated = Slugs::get( $post_id, $this->current_language() );
-		if ( '' === $translated ) {
-			return $url;
-		}
-		$post = get_post( $post_id );
-		if ( ! $post || '' === (string) $post->post_name ) {
-			return $url;
-		}
+		return $this->swap_hierarchy( $url, $post_id, $this->current_language() );
+	}
 
-		$needle = '/' . $post->post_name . '/';
-		$pos    = strrpos( $url, $needle );
-		if ( false !== $pos ) {
-			return substr( $url, 0, $pos ) . '/' . $translated . '/' . substr( $url, $pos + strlen( $needle ) );
+	/**
+	 * 24/10/2026 (1.8.21, page addresses from translated titles): the post's own segment AND those of its parent pages,
+	 * each with its translated slug when it has one — /it/chi-siamo/conosci-la-squadra/, not /it/about-us/conosci-la-squadra/.
+	 * Only published posts, and only a slug different from the post's own.
+	 *
+	 * @param string $url     URL or path (no query).
+	 * @param int    $post_id Post.
+	 * @param string $lang    Language.
+	 */
+	public function swap_hierarchy( string $url, int $post_id, string $lang ): string { // public: the sitemap (1.8.21)
+		$chain = array( $post_id );
+		if ( is_post_type_hierarchical( (string) get_post_type( $post_id ) ) ) {
+			$chain = array_merge( $chain, array_map( 'intval', get_post_ancestors( $post_id ) ) );
 		}
-		$tail = '/' . $post->post_name;
-		if ( strlen( $url ) >= strlen( $tail ) && substr( $url, -strlen( $tail ) ) === $tail ) {
-			return substr( $url, 0, -strlen( $tail ) ) . '/' . $translated;
+		$slash = '/' === substr( $url, -1 );
+		$work  = $slash ? $url : $url . '/';
+		foreach ( $chain as $pid ) {
+			$post = get_post( $pid );
+			$tr   = sanitize_title( Slugs::active( $pid, $lang ) );
+			if ( ! $post || 'publish' !== $post->post_status || '' === (string) $post->post_name || '' === $tr || $tr === $post->post_name ) {
+				continue;
+			}
+			$needle = '/' . $post->post_name . '/';
+			$pos    = strrpos( $work, $needle );
+			if ( false !== $pos ) {
+				$work = substr( $work, 0, $pos ) . '/' . $tr . '/' . substr( $work, $pos + strlen( $needle ) );
+			}
 		}
-		return $url;
+		return $slash ? $work : substr( $work, 0, -1 );
 	}
 
 	/**
@@ -622,15 +1054,164 @@ class Router {
 	 * @param string $taxonomy Taxonomy name.
 	 */
 	public function filter_term_link( $url, $term, $taxonomy ) {
-		unset( $taxonomy );
-		if ( $this->is_default( $this->current_language() ) || ! is_object( $term ) || empty( $term->slug ) ) {
+		if ( $this->is_default( $this->current_language() ) || ! is_object( $term ) || empty( $term->slug ) || ! TermSlugs::enabled( (string) $taxonomy ) ) {
 			return $url;
+		}
+		if ( $term instanceof \WP_Term ) {
+			// 1.8.38: the parents too (/it/k/laboratorio-nerd/stampanti-3d/, not /it/k/102/stampanti-3d/).
+			$out  = $this->swap_term_chain( (string) $url, $term, $this->current_language() );
+			$base = (string) wp_parse_url( $this->language_base( $this->current_language() ), PHP_URL_PATH );
+			$p    = (string) wp_parse_url( $out, PHP_URL_PATH );
+			if ( '' !== $base && 0 === strpos( $p, $base . '/' ) ) {
+				$p = (string) substr( $p, strlen( $base ) );
+			}
+			$this->term_out[ $p ] = true;
+			return $out;
 		}
 		$tslug = TermSlugs::ensure( (int) $term->term_id, (string) $term->name, $this->current_language() );
 		if ( '' === $tslug || $tslug === $term->slug ) {
 			return $url;
 		}
 		return $this->replace_last_segment( (string) $url, (string) $term->slug, $tslug );
+	}
+
+	/**
+	 * The slug a term has in the addresses of a language: its own for the main language (or when the taxonomy's
+	 * addresses are not translated), the translated one otherwise. Kept per request.
+	 *
+	 * @param \WP_Term $term Term.
+	 * @param string   $lang Language.
+	 */
+	private function term_target( \WP_Term $term, string $lang ): string {
+		$k = (int) $term->term_id . '|' . $lang;
+		if ( ! isset( $this->term_targets[ $k ] ) ) {
+			$slug = (string) $term->slug;
+			if ( ! $this->is_default( $lang ) && TermSlugs::enabled( (string) $term->taxonomy ) ) {
+				$t = TermSlugs::ensure( (int) $term->term_id, (string) $term->name, $lang );
+				if ( '' !== $t ) {
+					$slug = $t;
+				}
+			}
+			$this->term_targets[ $k ] = $slug;
+		}
+		return $this->term_targets[ $k ];
+	}
+
+	/**
+	 * A slug as it is compared inside an address: decoded, lower case.
+	 *
+	 * @param string $slug Slug or path segment.
+	 */
+	public static function fold( string $slug ): string { // public: NotFound (1.8.59)
+		$slug = rawurldecode( $slug );
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $slug, 'UTF-8' ) : strtolower( $slug );
+	}
+
+	/**
+	 * A term archive's address (URL or path, query allowed) with the slug of the term AND of each parent term set
+	 * for a language. 10/11/2026 (piflarnakupuje.top, «stil not all the url are translated»): a shop whose product
+	 * categories have numeric slugs, one inside the other, got /en/k/1022/3d-printers/ — only the last word was
+	 * translated. Each segment is recognised whichever form it has now (the term's own slug, or its translated slug
+	 * in the language of the request or in the target one), going up from the term to its parents; /page/2/ at the
+	 * end is left alone. A segment that is none of them stops the walk and the rest stays as written.
+	 *
+	 * @param string   $path Address.
+	 * @param \WP_Term $term The archive's term.
+	 * @param string   $lang Target language.
+	 */
+	private function swap_term_chain( string $path, \WP_Term $term, string $lang ): string {
+		$tax   = (string) $term->taxonomy;
+		$chain = array( $term );
+		if ( is_taxonomy_hierarchical( $tax ) ) {
+			foreach ( get_ancestors( (int) $term->term_id, $tax, 'taxonomy' ) as $aid ) {
+				$a = get_term( (int) $aid, $tax );
+				if ( $a instanceof \WP_Term ) {
+					$chain[] = $a;
+				}
+			}
+		}
+		$cut  = strcspn( $path, '?#' );
+		$tail = (string) substr( $path, $cut );
+		$segs = explode( '/', (string) substr( $path, 0, $cut ) );
+		$i    = count( $segs ) - 1;
+		while ( $i > 0 && '' === $segs[ $i ] ) {
+			$i--;
+		}
+		global $wp_rewrite;
+		$pag = ( is_object( $wp_rewrite ) && '' !== (string) $wp_rewrite->pagination_base ) ? (string) $wp_rewrite->pagination_base : 'page';
+		if ( $i > 1 && ctype_digit( $segs[ $i ] ) && $segs[ $i - 1 ] === $pag ) {
+			$i -= 2;
+		}
+		$cur = $this->current_language();
+		foreach ( $chain as $n => $t ) {
+			$target = $this->term_target( $t, $lang );
+			$known  = array( self::fold( (string) $t->slug ), self::fold( $target ) );
+			foreach ( array_unique( array( $cur, $lang ) ) as $l ) {
+				$x = $this->is_default( $l ) ? '' : TermSlugs::get( (int) $t->term_id, $l );
+				if ( '' !== $x ) {
+					$known[] = self::fold( $x );
+				}
+			}
+			if ( 0 === $n ) {
+				// the term itself: the last segment that is one of its slugs
+				while ( $i > 0 && ! in_array( self::fold( $segs[ $i ] ), $known, true ) ) {
+					$i--;
+				}
+				if ( $i <= 0 ) {
+					return $path;
+				}
+			} elseif ( $i <= 0 || ! in_array( self::fold( $segs[ $i ] ), $known, true ) ) {
+				break;
+			}
+			$segs[ $i ] = $target;
+			$i--;
+		}
+		return implode( '/', $segs ) . $tail;
+	}
+
+	/**
+	 * The term whose archive a path of this site is (no language prefix, no query), or null. Only for taxonomies
+	 * whose addresses start with a fixed word (/category/, /k/): without one a path cannot be told from a page.
+	 *
+	 * @param string $solo Path.
+	 * @param string $lang Language whose translated slugs may be in the path.
+	 */
+	private function term_of_path( string $solo, string $lang ): ?\WP_Term {
+		global $wp_rewrite;
+		if ( null === $this->term_bases ) {
+			$this->term_bases = array();
+			if ( is_object( $wp_rewrite ) && $wp_rewrite->using_permalinks() ) {
+				foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tx ) {
+					$st = 'post_format' === $tx->name ? '' : (string) $wp_rewrite->get_extra_permastruct( $tx->name );
+					$at = '' !== $st ? strpos( $st, '%' . $tx->name . '%' ) : false;
+					if ( false === $at ) {
+						continue;
+					}
+					$base = '/' . trim( (string) substr( $st, 0, $at ), '/' ) . '/';
+					if ( '//' !== $base && ! isset( $this->term_bases[ $base ] ) ) {
+						$this->term_bases[ $base ] = (string) $tx->name;
+					}
+				}
+			}
+		}
+		foreach ( $this->term_bases as $base => $tax ) {
+			if ( 0 !== strpos( $solo, $base ) ) {
+				continue;
+			}
+			$rest = trim( (string) substr( $solo, strlen( $base ) ), '/' );
+			$pag  = ( is_object( $wp_rewrite ) && '' !== (string) $wp_rewrite->pagination_base ) ? (string) $wp_rewrite->pagination_base : 'page';
+			$rest = (string) preg_replace( '#(^|/)' . preg_quote( $pag, '#' ) . '/\d+$#', '', $rest );
+			if ( '' === $rest ) {
+				return null;
+			}
+			$cut  = strrpos( $rest, '/' );
+			$last = false !== $cut ? (string) substr( $rest, $cut + 1 ) : $rest;
+			// As the request is read (resolve_request): a translated slug first, then the term's own.
+			$real = TermSlugs::resolve( $last, $lang, $tax );
+			$t    = get_term_by( 'slug', '' !== $real ? $real : $last, $tax );
+			return $t instanceof \WP_Term ? $t : null;
+		}
+		return null;
 	}
 
 	/**
@@ -652,10 +1233,34 @@ class Router {
 		if ( ! ( $post instanceof \WP_Post ) || '' === (string) $post->post_name ) {
 			return $path;
 		}
+		// 26/10/2026 (SEO audit of translaterocket.com: /de/nachrichten/x/ announced /ja/nachrichten/x/ — a 404 — and
+		// /nachrichten/x/ for English): only the post's own slug was swapped, the PARENT pages' slugs stayed in the
+		// language of the request. Now the path goes back to the original slugs of the whole chain, then each one is
+		// translated for the target language — the same way the sitemap builds its alternates (swap_hierarchy).
+		if ( is_post_type_hierarchical( (string) $post->post_type ) && get_post_ancestors( $post_id ) ) {
+			$work = '/' === substr( $path, -1 ) ? $path : $path . '/';
+			if ( ! $this->is_default( $this->current_language() ) ) {
+				foreach ( array_merge( array( $post_id ), array_map( 'intval', get_post_ancestors( $post_id ) ) ) as $pid ) {
+					$p   = get_post( $pid );
+					$cur = sanitize_title( Slugs::get( $pid, $this->current_language() ) );
+					if ( ! $p || '' === $cur || '' === (string) $p->post_name || $cur === $p->post_name ) {
+						continue;
+					}
+					$pos = strrpos( $work, '/' . $cur . '/' );
+					if ( false !== $pos ) {
+						$work = substr( $work, 0, $pos ) . '/' . $p->post_name . '/' . substr( $work, $pos + strlen( $cur ) + 2 );
+					}
+				}
+			}
+			if ( ! $this->is_default( $lang ) ) {
+				$work = $this->swap_hierarchy( $work, $post_id, $lang );
+			}
+			return '/' === substr( $path, -1 ) ? $work : substr( $work, 0, -1 );
+		}
 		$real   = (string) $post->post_name;
 		$target = $real;
 		if ( ! $this->is_default( $lang ) ) {
-			$t = Slugs::get( $post_id, $lang );
+			$t = Slugs::active( $post_id, $lang );
 			if ( '' !== $t ) {
 				$target = $t;
 			}
@@ -686,20 +1291,10 @@ class Router {
 		if ( ! ( $term instanceof \WP_Term ) || empty( $term->slug ) ) {
 			return $path;
 		}
-		// Target slug for this language: the source slug for the default language, the
-		// translated slug for a secondary one. The current path's last segment is
-		// whichever slug the request used, so we rebuild it to the target.
-		$target = (string) $term->slug;
-		if ( ! $this->is_default( $lang ) ) {
-			$t = TermSlugs::ensure( (int) $term->term_id, (string) $term->name, $lang );
-			if ( '' !== $t ) {
-				$target = $t;
-			}
-		}
-		$trimmed = rtrim( $path, '/' );
-		$cut     = strrpos( $trimmed, '/' );
-		$prefix  = ( false !== $cut ) ? substr( $trimmed, 0, $cut + 1 ) : '/';
-		return $prefix . $target . '/';
+		// Target slugs for this language: the source slugs for the default language, the translated ones for a
+		// secondary one — the term and its parents (1.8.38). The path holds whichever slugs the request used;
+		// /page/2/ after them stays (it used to be taken for the term's slug).
+		return $this->swap_term_chain( $path, $term, $lang );
 	}
 
 	/**
@@ -727,7 +1322,337 @@ class Router {
 	 */
 	public function filter_canonical( $redirect_url ) {
 		// On secondary languages our prefix/slug routing owns the URL.
-		return $this->is_default( $this->current_language() ) ? $redirect_url : false;
+		$lang = $this->current_language();
+		if ( $this->is_default( $lang ) ) {
+			return $redirect_url;
+		}
+		// 16/10/2026 (competitors' code, ×4): with the canonical redirect off, /it/pagina and /it/pagina/ both
+		// answered 200. Only the trailing slash is put right here, on a plain GET without a query, with the
+		// language already in front (keep_language_on_redirect has nothing to add: no loop possible).
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore
+		if ( '' !== $this->query || ! in_array( $method, array( 'GET', 'HEAD' ), true ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || \TranslateRocket\Frontend\Preview::language_blocked() ) {
+			return false;
+		}
+		$path = (string) $this->clean_path;
+		if ( '' === $path || '/' === $path || false !== strpos( basename( $path ), '.' ) ) {
+			return false; // the language home, or a file
+		}
+		// 20/10/2026 (a user, with a button linking «/inizia-da-qui»: «an English visitor ends up on
+		// /en/inizia-da-qui»): a page with a translated slug answered on its source slug too, with a canonical
+		// pointing at the translated one and an hreflang at the source one. A plain visit to the source slug
+		// now moves, 301, to the translated address — the one the switcher, the sitemap and canonical give.
+		$tradotto = $this->source_slug_target();
+		if ( '' !== $tradotto ) {
+			return $tradotto;
+		}
+		$wants_slash = '/' === substr( (string) get_option( 'permalink_structure' ), -1 );
+		$has_slash   = '/' === substr( $path, -1 );
+		if ( $wants_slash === $has_slash ) {
+			return false;
+		}
+		return $this->language_base( $lang ) . ( $wants_slash ? $path . '/' : rtrim( $path, '/' ) );
+	}
+
+	/**
+	 * Post id of each path translated_link_path() looked up in this request.
+	 *
+	 * @var array<string,int>
+	 */
+	private $link_ids = array();
+
+	/**
+	 * Translated path of each «lang|path» looked up in this request (translated_link_path(), prime_links()).
+	 *
+	 * @var array<string,string>
+	 */
+	private $link_cache = array();
+
+	/**
+	 * Every page linked from a page, resolved at once (1.8.30, 29/10/2026: a translated page of a 5.000-page site
+	 * whose menu lists every page took 14 s against 4 s for the original — 15.000 queries, two or three for each link:
+	 * url_to_postid(), then get_post_meta() loading ALL the meta of the linked page, Elementor's included). Here: one
+	 * query for the pages whose names appear in the links, one for their translated slugs. A path that is not exactly a
+	 * published page (a post, a product, an archive, a paged list) is left to translated_link_path() as before.
+	 *
+	 * @param string[] $hrefs     Links as written in the page.
+	 * @param string   $lang      Language of the page.
+	 * @param string   $home_host Host of the raw home URL.
+	 * @param string   $home_path Path prefix of the raw home URL ('' at the root).
+	 */
+	public function prime_links( array $hrefs, string $lang, string $home_host, string $home_path ): void {
+		global $wpdb;
+		if ( $this->is_default( $lang ) || ! function_exists( 'get_option' ) ) {
+			return;
+		}
+		$paths = array();
+		$nomi  = array();
+		foreach ( $hrefs as $href ) {
+			$href = (string) $href;
+			if ( '' === $href || '#' === $href[0] || '?' === $href[0] || 0 === strpos( $href, '//' ) ) {
+				continue;
+			}
+			if ( '/' !== $href[0] ) {
+				if ( ! preg_match( '#^https?://#i', $href ) || 0 !== strcasecmp( (string) wp_parse_url( $href, PHP_URL_HOST ), $home_host ) ) {
+					continue;
+				}
+			}
+			$p = (string) wp_parse_url( $href, PHP_URL_PATH );
+			if ( '' !== $home_path && 0 === strpos( $p, $home_path ) ) {
+				$p = (string) substr( $p, strlen( $home_path ) );
+			}
+			if ( 0 === strpos( $p, '/' . $lang . '/' ) ) {
+				$p = (string) substr( $p, strlen( '/' . $lang ) );
+			}
+			if ( '' === $p || '/' === $p || '/' !== $p[0] || 0 === strpos( $p, '/wp-' ) || preg_match( '/\.[a-z0-9]{2,5}$/i', $p ) || isset( $this->link_cache[ $lang . '|' . $p ] ) ) {
+				continue;
+			}
+			$seg = array_values( array_filter( explode( '/', strtolower( $p ) ), 'strlen' ) );
+			if ( empty( $seg ) || count( $seg ) > 6 ) {
+				continue;
+			}
+			$paths[ $p ] = $seg;
+			foreach ( $seg as $s ) {
+				$nomi[ $s ] = true;
+			}
+		}
+		if ( count( $paths ) < 5 ) {
+			return; // a few links: one by one is as fast
+		}
+		// The pages with those names (and their parents, whose names are in the same paths).
+		$righe = array();
+		// Many names: every published page at once (three small columns, the type/status index) costs less than
+		// blocks of «post_name IN (…)» — 0,25 s each for 500 names on a 5.000-page site.
+		$blocchi = count( $nomi ) > 300 ? array() : array_chunk( array_keys( $nomi ), 500 );
+		if ( empty( $blocchi ) ) {
+			foreach ( (array) $wpdb->get_results( "SELECT ID, post_name, post_parent FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish'" ) as $r ) { // phpcs:ignore WordPress.DB
+				if ( isset( $nomi[ strtolower( (string) $r->post_name ) ] ) ) {
+					$righe[ (int) $r->ID ] = $r;
+				}
+			}
+		}
+		foreach ( $blocchi as $blocco ) {
+			$segnaposto = implode( ',', array_fill( 0, count( $blocco ), '%s' ) );
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_parent FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_name IN ({$segnaposto})", $blocco ) ) as $r ) { // phpcs:ignore WordPress.DB
+				$righe[ (int) $r->ID ] = $r;
+			}
+		}
+		if ( empty( $righe ) ) {
+			return;
+		}
+		$per_nome = array();
+		foreach ( $righe as $r ) {
+			$per_nome[ strtolower( (string) $r->post_name ) ][] = $r;
+		}
+		// Each path → the page whose own name and ancestors' names are exactly its segments, from the top.
+		$trovati = array();
+		foreach ( $paths as $p => $seg ) {
+			$ultimo = end( $seg );
+			$scelto = 0;
+			foreach ( $per_nome[ $ultimo ] ?? array() as $r ) {
+				$catena = array( (int) $r->ID );
+				$su     = (int) $r->post_parent;
+				$ok     = true;
+				for ( $i = count( $seg ) - 2; $i >= 0; $i-- ) {
+					if ( ! isset( $righe[ $su ] ) || strtolower( (string) $righe[ $su ]->post_name ) !== $seg[ $i ] ) {
+						$ok = false;
+						break;
+					}
+					$catena[] = $su;
+					$su       = (int) $righe[ $su ]->post_parent;
+				}
+				if ( $ok && 0 === $su ) {
+					$scelto = (int) $r->ID;
+					break;
+				}
+			}
+			if ( $scelto > 0 ) {
+				$trovati[ $p ] = $catena;
+			}
+		}
+		if ( empty( $trovati ) ) {
+			return;
+		}
+		// Their translated slugs in this language, in one query (not get_post_meta(): it loads every meta of each page).
+		$ids = array();
+		foreach ( $trovati as $catena ) {
+			foreach ( $catena as $id ) {
+				$ids[ $id ] = true;
+			}
+		}
+		$slug = array();
+		foreach ( array_chunk( array_keys( $ids ), 500 ) as $blocco ) {
+			$segnaposto = implode( ',', array_fill( 0, count( $blocco ), '%d' ) );
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id IN ({$segnaposto})", array_merge( array( Slugs::META_PREFIX . $lang ), $blocco ) ) ) as $r ) { // phpcs:ignore WordPress.DB
+				if ( ! AutoSlugs::enabled() && Slugs::is_auto( (int) $r->post_id, $lang ) ) {
+					continue; // 31/10/2026: made from the title, «translate slugs» switched off (Slugs::active)
+				}
+				$slug[ (int) $r->post_id ] = sanitize_title( (string) $r->meta_value );
+			}
+		}
+		// The same swap as swap_hierarchy(): each published page of the chain with a translated slug of its own.
+		foreach ( $trovati as $p => $catena ) {
+			$seg    = array_values( array_filter( explode( '/', $p ), 'strlen' ) ); // as written (case kept)
+			$n      = count( $seg );
+			$nuovi  = $seg;
+			$cambio = false;
+			foreach ( $catena as $pos => $id ) {
+				$t = $slug[ $id ] ?? '';
+				if ( '' !== $t && $t !== strtolower( (string) $righe[ $id ]->post_name ) ) {
+					$nuovi[ $n - 1 - $pos ] = $t;
+					$cambio                 = true;
+				}
+			}
+			$fine = '/' === substr( $p, -1 ) ? '/' : '';
+			$this->link_cache[ $lang . '|' . $p ] = $cambio ? '/' . implode( '/', $nuovi ) . $fine : $p;
+			$this->link_ids[ $p ]                 = (int) $catena[0];
+		}
+	}
+
+	/**
+	 * Where a page reached through its source slug in a secondary language belongs (its translated
+	 * address), or '' when it is already there. Only for a plain GET without a query, outside previews.
+	 */
+	public function source_slug_target(): string {
+		$lang = $this->current_language();
+		if ( $this->is_default( $lang ) || '' !== $this->query || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || \TranslateRocket\Frontend\Preview::language_blocked() ) {
+			return '';
+		}
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore
+		$qid    = ( function_exists( 'is_singular' ) && is_singular() ) ? (int) get_queried_object_id() : 0;
+		$path   = (string) $this->clean_path;
+		if ( $qid <= 0 || ! in_array( $method, array( 'GET', 'HEAD' ), true ) || '' === $path || '/' === $path ) {
+			return '';
+		}
+		$tradotto = $this->translated_link_path( $path, $lang );
+		// Only when the address visited IS the source slug of the page being shown. When a translated slug of
+		// another page equals it (page A translated to «prezzi», page B whose own slug is «prezzi»), the request was
+		// resolved to that other page and must stay where it is (20/10/2026, found reading WPML 5.0.2's fix).
+		$solo = (string) preg_replace( '/[?#].*$/', '', $path );
+		if ( $tradotto === $path || (int) ( $this->link_ids[ $solo ] ?? 0 ) !== $qid ) {
+			return '';
+		}
+		// 1.8.37: the path above has the original base (/product/x/) even when the visitor came through the
+		// translated one (/prodotto/x/) — that address is already the right one.
+		if ( '' !== $this->visited_path && self::same_path( $tradotto, $this->visited_path ) ) {
+			return '';
+		}
+		$wants_slash = '/' === substr( (string) get_option( 'permalink_structure' ), -1 );
+		$tradotto    = $wants_slash ? rtrim( $tradotto, '/' ) . '/' : rtrim( $tradotto, '/' );
+		return $this->language_base( $lang ) . $tradotto;
+	}
+
+	/**
+	 * The redirect itself (template_redirect): WordPress calls redirect_canonical's filter only when it
+	 * wants to move the page anyway, so a source-slug address that is already «canonical» for it needs its own.
+	 */
+	public function redirect_source_slug(): void {
+		if ( is_admin() || is_preview() || ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) ) {
+			return;
+		}
+		if ( $this->old_term ) {
+			$link = get_term_link( (int) $this->old_term[0], (string) $this->old_term[1] );
+			if ( is_string( $link ) && '' !== $link ) {
+				wp_safe_redirect( '' !== $this->query ? $link . ( false === strpos( $link, '?' ) ? '?' : '&' ) . $this->query : $link, 301, 'TranslateRocket' );
+				exit;
+			}
+		}
+		if ( $this->old_post ) {
+			$link = (string) get_permalink( $this->old_post );
+			if ( '' !== $link ) {
+				$paged = (int) get_query_var( 'paged' );
+				if ( $paged > 1 ) {
+					$link = trailingslashit( $link ) . 'page/' . $paged . '/';
+				}
+				wp_safe_redirect( '' !== $this->query ? $link . ( false === strpos( $link, '?' ) ? '?' : '&' ) . $this->query : $link, 301, 'TranslateRocket' );
+				exit;
+			}
+		}
+		$dove = $this->source_slug_target();
+		if ( '' !== $dove ) {
+			wp_safe_redirect( $dove, 301, 'TranslateRocket' );
+			exit;
+		}
+		// 1.8.37: /it/product/borsa/ (or a word used before) → /it/prodotto/borsa/, archives included.
+		// 1.8.38: a term archive reached through an address that is not the one its links use — the original slugs
+		// (/it/k/102/103/), or the mix the plugin wrote until 1.8.37 (/it/k/102/stampanti-3d/) — moves there too.
+		$termine = null;
+		if ( ! $this->is_default( $this->current_language() ) && ! Coexistence::on() && '' !== $this->visited_path && ( is_category() || is_tag() || is_tax() ) ) {
+			$termine = get_queried_object();
+			// Only when the address it would move to leads back to this very term (two terms with the same translated name).
+			if ( $termine instanceof \WP_Term ) {
+				$slug = $this->term_target( $termine, $this->current_language() );
+				if ( $slug !== (string) $termine->slug && TermSlugs::resolve( $slug, $this->current_language(), (string) $termine->taxonomy ) !== (string) $termine->slug ) {
+					$termine = null;
+				}
+			} else {
+				$termine = null;
+			}
+		}
+		if ( ( null !== $termine || in_array( $this->base_how, array( 'original', 'old' ), true ) ) && ! is_404() && ! is_feed() && ! \TranslateRocket\Frontend\Preview::language_blocked() ) {
+			$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore
+			$to     = $this->url_for_language( $this->current_language(), true );
+			$to_p   = (string) wp_parse_url( $to, PHP_URL_PATH );
+			$here   = (string) wp_parse_url( $this->language_base( $this->current_language() ) . $this->visited_path, PHP_URL_PATH );
+			if ( in_array( $method, array( 'GET', 'HEAD' ), true ) && '' !== $to_p && ! self::same_path( $to_p, $here ) ) {
+				wp_safe_redirect( $to, 301, 'TranslateRocket' );
+				exit;
+			}
+		}
+	}
+
+	/**
+	 * Two paths are the same address: one may carry a word encoded (%d0%ba…) and the other not, or a final slash.
+	 *
+	 * @param string $a Path.
+	 * @param string $b Path.
+	 */
+	public static function same_path( string $a, string $b ): bool { // public: NotFound (1.8.59)
+		$a = rtrim( rawurldecode( $a ), '/' );
+		$b = rtrim( rawurldecode( $b ), '/' );
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $a, 'UTF-8' ) === mb_strtolower( $b, 'UTF-8' ) : strtolower( $a ) === strtolower( $b );
+	}
+
+	/**
+	 * A path of this site (no language prefix) with the target post's own slug swapped for its translated slug in
+	 * a language — «/inizia-da-qui/» becomes «/start-here/» in English — or unchanged when the path is not a
+	 * post or page, or the page has no translated slug there. Used for the links inside translated pages and
+	 * for the redirect of a source-slug address. Kept per request: a page can link the same page many times.
+	 *
+	 * @param string $path Path, starting with «/», with no language prefix (query and fragment allowed).
+	 * @param string $lang Language.
+	 */
+	public function translated_link_path( string $path, string $lang ): string {
+		$fatti = &$this->link_cache;
+		if ( $this->is_default( $lang ) || '' === $path || '/' === $path ) {
+			return $path;
+		}
+		$solo  = (string) preg_replace( '/[?#].*$/', '', $path );
+		$resto = (string) substr( $path, strlen( $solo ) );
+		$k     = $lang . '|' . $solo;
+		if ( ! isset( $fatti[ $k ] ) ) {
+			$fatti[ $k ] = $solo;
+			$id          = 0;
+			remove_filter( 'home_url', array( $this, 'filter_home_url' ), 10 );
+			if ( function_exists( 'url_to_postid' ) ) {
+				$id = (int) url_to_postid( rtrim( (string) get_option( 'home' ), '/' ) . $solo );
+			}
+			add_filter( 'home_url', array( $this, 'filter_home_url' ), 10, 2 );
+			$this->link_ids[ $solo ] = $id;
+			if ( $id > 0 ) {
+				// Sanitized again on the way out (it ends up in an href and a Location header), and only for a published
+				// page: a link to a draft, a private or a trashed page keeps the address it was written with.
+				$fatti[ $k ] = $this->swap_hierarchy( $solo, $id, $lang );
+			} elseif ( ! isset( $this->term_out[ $solo ] ) ) {
+				// 10/11/2026 (piflarnakupuje.top): a link to a category written by hand in a menu or in the text
+				// (/k/1022/) kept the original address, which is not the one hreflang and the canonical declare.
+				$termine = $this->term_of_path( $solo, $lang );
+				if ( null !== $termine ) {
+					$fatti[ $k ] = $this->swap_term_chain( $solo, $termine, $lang );
+				}
+			}
+			$fatti[ $k ] = UrlBases::to_translated( $fatti[ $k ], $lang ); // 1.8.37: /product/x/ → /prodotto/x/
+		}
+		return $fatti[ $k ] . $resto;
 	}
 
 	/**
@@ -743,19 +1668,53 @@ class Router {
 
 		// Term archives: map a translated category/tag slug back to the real one (the
 		// source slug still resolves on its own, so no URL ever 404s).
-		foreach ( array(
+		// 22/10/2026 (piflarnakupuje.top, «WooCommerce … only 404 error and archives not showing»): filter_term_link
+		// translates the slug of EVERY taxonomy, but only category and post_tag came back here, so each translated
+		// product category (/en/k/102/3d-printers/), product tag or custom taxonomy archive answered 404.
+		$tassonomie = array(
 			'category_name' => 'category',
 			'tag'           => 'post_tag',
-		) as $qv => $tax ) {
+		);
+		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tx ) {
+			if ( ! empty( $tx->query_var ) && ! isset( $tassonomie[ $tx->query_var ] ) && ! in_array( $tx->name, $tassonomie, true ) ) {
+				$tassonomie[ (string) $tx->query_var ] = (string) $tx->name;
+			}
+		}
+		foreach ( $tassonomie as $qv => $tax ) {
 			if ( empty( $query_vars[ $qv ] ) ) {
 				continue;
 			}
 			$val  = (string) $query_vars[ $qv ];
+			// 1.8.38: the parents' translated slugs go back to the real ones too (/it/k/laboratorio-nerd/stampanti-3d/).
+			if ( false !== strpos( $val, '/' ) ) {
+				$pezzi = explode( '/', $val );
+				for ( $n = count( $pezzi ) - 2; $n >= 0; $n-- ) {
+					$vero = '' !== $pezzi[ $n ] ? TermSlugs::resolve( $pezzi[ $n ], $this->current_language(), $tax ) : '';
+					if ( '' !== $vero ) {
+						$pezzi[ $n ] = $vero;
+					}
+				}
+				$val               = implode( '/', $pezzi );
+				$query_vars[ $qv ] = $val;
+			}
 			$cut  = strrpos( $val, '/' );
 			$last = ( false !== $cut ) ? substr( $val, $cut + 1 ) : $val;
 			$real = TermSlugs::resolve( $last, $this->current_language(), $tax );
 			if ( '' !== $real && $real !== $last ) {
 				$query_vars[ $qv ] = ( false !== $cut ) ? substr( $val, 0, $cut + 1 ) . $real : $real;
+				if ( ! TermSlugs::enabled( $tax ) ) {
+					// translated addresses switched off: the one already indexed moves to the plain address
+					$t = get_term_by( 'slug', $real, $tax );
+					if ( $t instanceof \WP_Term ) {
+						$this->old_term = array( (int) $t->term_id, $tax );
+					}
+				}
+			} elseif ( '' === $real && ! term_exists( $last, $tax ) ) {
+				// 22/10/2026: a slug the term had before it was renamed → 301 to today's address (template_redirect).
+				$vecchio = TermSlugs::resolve_old( $last, $this->current_language(), $tax );
+				if ( $vecchio ) {
+					$this->old_term = array( $vecchio, $tax );
+				}
 			}
 		}
 
@@ -764,6 +1723,10 @@ class Router {
 			$slug = basename( (string) $query_vars['pagename'] );
 		} elseif ( ! empty( $query_vars['name'] ) ) {
 			$slug = (string) $query_vars['name'];
+		} elseif ( ! empty( $query_vars['attachment'] ) ) {
+			// 24/10/2026: /it/chi-siamo/conosci-la-squadra/ — a child page with translated slugs is no page path WordPress
+			// knows, so its rules read it as an attachment of «chi-siamo». Only when that slug is a translated one.
+			$slug = (string) $query_vars['attachment'];
 		}
 		if ( '' === $slug ) {
 			return $query_vars;
@@ -771,15 +1734,60 @@ class Router {
 
 		$id = Slugs::resolve( $slug, $this->current_language() );
 		if ( ! $id ) {
+			// 1.8.38: an address this page had before in this language (changed by hand, or made again): the page
+			// answers, then template_redirect sends the visitor to the present address with a 301.
+			$id = Slugs::resolve_old( $slug, $this->current_language() );
+			if ( $id ) {
+				$this->old_post = $id;
+			}
+		}
+		if ( ! $id ) {
+			// 25/10/2026 (translaterocket.com, /ja/特長/block-theme-menus/ → 404): the page itself has no translated slug
+			// in this language but a parent does, so the address mixes a translated parent and an original child.
+			// Each segment goes back to its real slug; the address is used only if that page exists.
+			// WordPress reads such an address as an attachment of the parent and passes only the last segment: the whole
+			// path comes from the request then.
+			$percorso = ! empty( $query_vars['pagename'] ) ? (string) $query_vars['pagename'] : ( ! empty( $query_vars['attachment'] ) && isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) ? (string) $GLOBALS['wp']->request : '' );
+			$percorso = trim( (string) preg_replace( '#^' . preg_quote( $this->current_language(), '#' ) . '/#', '', trim( $percorso, '/' ) . '/' ), '/' );
+			if ( '' !== $percorso && false !== strpos( $percorso, '/' ) ) {
+				$segs  = explode( '/', $percorso );
+				$veri  = array();
+				$cambi = false;
+				foreach ( $segs as $seg ) {
+					$pid  = Slugs::resolve( $seg, $this->current_language() );
+					$p    = $pid ? get_post( $pid ) : null;
+					$nome = ( $p && '' !== (string) $p->post_name ) ? (string) $p->post_name : $seg;
+					$cambi = $cambi || $nome !== $seg;
+					$veri[] = $nome;
+				}
+				if ( $cambi && get_page_by_path( implode( '/', $veri ) ) ) {
+					$query_vars['pagename'] = implode( '/', $veri );
+					unset( $query_vars['attachment'] );
+				}
+			}
 			return $query_vars;
 		}
+		unset( $query_vars['attachment'] );
 		$post = get_post( $id );
 		if ( ! $post ) {
 			return $query_vars;
 		}
 
+		// 31/10/2026 (Garlen): an address made from the title while «translate slugs» was on, reached after it was
+		// switched off (search engines, shared links): the page answers, then template_redirect sends it on with a 301
+		// to the original address the site's links use now.
+		if ( ! AutoSlugs::enabled() && Slugs::is_auto( $id, $this->current_language() ) ) {
+			$this->old_post = $id;
+		}
+
 		// Point the query at the real post, using the right var for its type.
-		if ( 'page' === $post->post_type ) {
+		if ( 'page' === $post->post_type && function_exists( 'wc_get_page_id' ) && $id === (int) wc_get_page_id( 'shop' ) && $id !== (int) get_option( 'page_on_front' ) ) {
+			// 31/10/2026 (Garlen, /fr/produits/ → 404): the WooCommerce shop page is not shown as a page but as the
+			// products' archive — WordPress reaches it at /products/ through post_type=product, never pagename.
+			// As a page it answered empty (no products) or 404, depending on the theme.
+			unset( $query_vars['pagename'], $query_vars['name'], $query_vars['page'] );
+			$query_vars['post_type'] = 'product';
+		} elseif ( 'page' === $post->post_type ) {
 			$query_vars['pagename'] = get_page_uri( $id );
 			unset( $query_vars['name'] );
 		} else {

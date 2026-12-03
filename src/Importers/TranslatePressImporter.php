@@ -25,6 +25,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class TranslatePressImporter implements ImporterInterface {
 
+	/** Where a stepped import got to (language index, last dictionary row, translations so far). */
+	const CURSOR = 'trrocket_tp_import_cursor';
+
 	public function id(): string {
 		return 'translatepress';
 	}
@@ -70,6 +73,34 @@ class TranslatePressImporter implements ImporterInterface {
 		return $wpdb->prefix . 'trp_dictionary_' . $clean( $default ) . '_' . $clean( $target );
 	}
 
+	/**
+	 * Which rows of a dictionary are real translations (14/10/2026, from TranslatePress' own code): status 1
+	 * (machine) and 2 (reviewed by a person); never 0 (not translated) nor 3 (a «similar» sentence TranslatePress
+	 * copied by itself), and never an obsolete block (block_type 2, a column older versions do not have).
+	 *
+	 * @param string $table Dictionary table.
+	 */
+	private function real_rows( string $table ): string {
+		global $wpdb;
+		$where = "status IN (1,2) AND translated <> ''";
+		$col   = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM `' . esc_sql( $table ) . '` LIKE %s', 'block_type' ) ); // phpcs:ignore WordPress.DB
+		if ( null !== $col ) {
+			$where .= ' AND ( block_type IS NULL OR block_type <> 2 )';
+		}
+		return $where;
+	}
+
+	/**
+	 * An address, not a sentence: TranslatePress keeps translated links in the same table. Links are
+	 * localised by the engine itself, so such a row is never imported as text.
+	 *
+	 * @param string $text Original.
+	 */
+	private static function only_address( string $text ): bool {
+		$t = trim( $text );
+		return '' !== $t && ! preg_match( '/\s/u', $t ) && (bool) preg_match( '#^(https?://|//|/|www\.)#i', $t );
+	}
+
 	private function table_exists( string $table ): bool {
 		global $wpdb;
 		return (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ); // phpcs:ignore WordPress.DB
@@ -88,7 +119,7 @@ class TranslatePressImporter implements ImporterInterface {
 			}
 			$table = $this->dictionary_table( $s['default-language'], $target );
 			if ( $this->table_exists( $table ) ) {
-				$total += (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE status > 0 AND translated <> ''" ); // phpcs:ignore WordPress.DB
+				$total += (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE " . $this->real_rows( $table ) ); // phpcs:ignore WordPress.DB
 			}
 			// The gettext (theme/plugin interface) table is intentionally NOT imported:
 			// the interface is translated via WordPress' own language packs, and that
@@ -112,11 +143,22 @@ class TranslatePressImporter implements ImporterInterface {
 		}
 
 		$our_default = Plugin::instance()->router()->default_language();
-		$count       = 0;
+		// 26/10/2026 (5.001 rows: 125 s in one request; many hosts cut a request at 30-60 s, so a big TranslatePress
+		// site stopped half-way with a 504): the import goes in steps of about 20 seconds. Where it got to is kept
+		// (language, last row) and the import page starts the next step by itself until everything is in.
+		$cur     = get_option( self::CURSOR );
+		$cur     = is_array( $cur ) ? $cur : array( 'lang' => 0, 'id' => 0, 'count' => 0 );
+		$count   = (int) $cur['count'];
+		$fino    = microtime( true ) + (float) apply_filters( 'trrocket_import_step_seconds', 20 );
+		$n_lang  = -1;
 
 		foreach ( (array) ( $s['translation-languages'] ?? array() ) as $target ) {
 			if ( $target === $s['default-language'] ) {
 				continue;
+			}
+			++$n_lang;
+			if ( $n_lang < (int) $cur['lang'] ) {
+				continue; // done in an earlier step
 			}
 			$lang = $this->map_lang( $target );
 			if ( ! Languages::exists( $lang ) || $lang === $our_default ) {
@@ -126,8 +168,25 @@ class TranslatePressImporter implements ImporterInterface {
 			// 1) Page-content dictionary.
 			$table = $this->dictionary_table( $s['default-language'], $target );
 			if ( $this->table_exists( $table ) ) {
-				$rows = $wpdb->get_results( "SELECT original, translated, status FROM `{$table}` WHERE status > 0 AND translated <> ''" ); // phpcs:ignore WordPress.DB
+				// 26/10/2026: the whole dictionary in one query filled the memory on big sites (tens of thousands of rows
+				// per language): it is read in blocks of 2.000 rows, in id order.
+				$dove   = $this->real_rows( $table );
+				$ultimo = $n_lang === (int) $cur['lang'] ? (int) $cur['id'] : 0;
+				do {
+				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, original, translated, status FROM `{$table}` WHERE {$dove} AND id > %d ORDER BY id LIMIT 2000", $ultimo ) ); // phpcs:ignore WordPress.DB
 				foreach ( $rows as $row ) {
+					if ( microtime( true ) >= $fino ) {
+						update_option( self::CURSOR, array( 'lang' => $n_lang, 'id' => $ultimo, 'count' => $count ), false );
+						return array(
+							'count' => $count,
+							'error' => '',
+							'more'  => true,
+						);
+					}
+					$ultimo = (int) $row->id;
+					if ( self::only_address( (string) $row->original ) ) {
+						continue;
+					}
 					// TranslatePress stores its segments in RENDERED form — HTML
 					// entities included ("Bed &amp; Breakfast", "pi&ugrave;"). Our
 					// engine matches DECODED DOM text ("Bed & Breakfast", "più"),
@@ -151,6 +210,7 @@ class TranslatePressImporter implements ImporterInterface {
 						++$count;
 					}
 				}
+				} while ( 2000 === count( $rows ) );
 			}
 
 			// Note: the gettext (theme/plugin interface) table is deliberately skipped.
@@ -161,6 +221,7 @@ class TranslatePressImporter implements ImporterInterface {
 
 		// 3) Translated post slugs (one shared table for all target languages).
 		$count += $this->import_slugs( $our_default );
+		delete_option( self::CURSOR );
 
 		return array(
 			'count' => $count,

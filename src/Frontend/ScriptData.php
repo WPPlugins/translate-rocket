@@ -40,7 +40,101 @@ class ScriptData {
 		foreach ( self::vars( $js ) as $var ) {
 			self::walk( $var['data'], $out );
 		}
+		foreach ( self::literals( $js ) as $lit ) {
+			$out[] = $lit['text'];
+		}
 		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Slider and carousel options written as a JavaScript object, not JSON: MetaSlider (900k sites) prints
+	 * «prevText:"Previous", nextText:"Next"» for FlexSlider in its own inline block, so the arrows kept the
+	 * source language on every translated page (3/10/2026). Only these known keys are read — a script is
+	 * code, and a value under any other name could be anything.
+	 */
+	const LITERAL_KEYS = 'prevText|nextText|prevSlideMessage|nextSlideMessage|firstSlideMessage|lastSlideMessage|paginationBulletMessage';
+
+	/**
+	 * The known option values in a script, with their byte range (quotes excluded).
+	 *
+	 * @param string $js Script body.
+	 * @return array<int,array{start:int,end:int,text:string,quote:string}>
+	 */
+	private static function literals( string $js ): array {
+		$found = array();
+		$re = '/(?<![\w$])["\']?(?:' . self::LITERAL_KEYS . ')["\']?\s*:\s*(?:"((?:[^"\\\\\n]|\\\\.)*)"|\'((?:[^\'\\\\\n]|\\\\.)*)\')/';
+		if ( ! preg_match_all( $re, $js, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+			return $found;
+		}
+		foreach ( $m as $set ) {
+			$single = isset( $set[2] ) && -1 !== $set[2][1];
+			$hit    = $single ? $set[2] : $set[1];
+			$quote  = $single ? "'" : '"';
+			$raw    = $hit[0];
+			$text  = '"' === $quote ? json_decode( '"' . $raw . '"' ) : stripcslashes( $raw );
+			if ( ! is_string( $text ) || ! preg_match( '/\p{L}/u', $text ) || ! self::is_text( 'text', $text ) ) {
+				continue;
+			}
+			$found[] = array(
+				'start' => $hit[1],
+				'end'   => $hit[1] + strlen( $raw ),
+				'text'  => $text,
+				'quote' => $quote,
+			);
+		}
+		return $found;
+	}
+
+	/**
+	 * The script with its known option values translated, or null when nothing changed.
+	 *
+	 * @param string               $js  Script body.
+	 * @param array<string,string> $map Source text => translation.
+	 */
+	private static function translate_literals( string $js, array $map ): ?string {
+		$out    = '';
+		$cursor = 0;
+		$any    = false;
+		foreach ( self::literals( $js ) as $lit ) {
+			$t = $lit['text'];
+			if ( ! isset( $map[ $t ] ) || '' === $map[ $t ] || $map[ $t ] === $t || ! self::same_placeholders( $t, $map[ $t ] ) ) {
+				continue;
+			}
+			// Security audit 7/10/2026: «</script>» or a line separator inside the literal would end
+			// the script; both are encoded so the translation stays a string whatever it contains.
+			$enc  = '"' === $lit['quote']
+				? substr( (string) wp_json_encode( $map[ $t ], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ), 1, -1 )
+				: strtr( addcslashes( $map[ $t ], "'\\\n\r" ), array( '<' => '\\x3C', '>' => '\\x3E', "\u{2028}" => '\\u2028', "\u{2029}" => '\\u2029' ) );
+			$out .= substr( $js, $cursor, $lit['start'] - $cursor ) . $enc;
+			$cursor = $lit['end'];
+			$any    = true;
+		}
+		return $any ? $out . substr( $js, $cursor ) : null;
+	}
+
+	/**
+	 * Translatable strings in an already decoded document (an Elementor widget's
+	 * «data-settings» attribute), with the same rules as a script's data.
+	 *
+	 * @param array $data Decoded JSON.
+	 * @return string[]
+	 */
+	public static function json_strings( array $data ): array {
+		$out = array();
+		self::walk( $data, $out );
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * The decoded document with its translatable strings swapped, or null when nothing changed.
+	 *
+	 * @param array                $data Decoded JSON.
+	 * @param array<string,string> $map  Source text => translation.
+	 */
+	public static function json_translate( array $data, array $map ): ?array {
+		$changed = false;
+		$out     = self::apply( $data, $map, $changed );
+		return $changed && is_array( $out ) ? $out : null;
 	}
 
 	/**
@@ -50,6 +144,18 @@ class ScriptData {
 	 * @param array<string,string> $map Source text => translation.
 	 */
 	public static function translate( string $js, array $map ): ?string {
+		$done = self::translate_vars( $js, $map );
+		$lit  = self::translate_literals( null === $done ? $js : $done, $map );
+		return null !== $lit ? $lit : $done;
+	}
+
+	/**
+	 * The block with the strings of its «var x = {…}» data swapped, or null when nothing changed.
+	 *
+	 * @param string               $js  Script body.
+	 * @param array<string,string> $map Source text => translation.
+	 */
+	private static function translate_vars( string $js, array $map ): ?string {
 		$vars = self::vars( $js );
 		if ( empty( $vars ) ) {
 			return null;
@@ -122,7 +228,7 @@ class ScriptData {
 	 * @param string $js  Script body.
 	 * @param int    $pos Position of the opening { or [.
 	 */
-	private static function json_end( string $js, int $pos ): ?int {
+	public static function json_end( string $js, int $pos ): ?int {
 		$len   = strlen( $js );
 		$depth = 0;
 		$in    = false;
@@ -192,6 +298,28 @@ class ScriptData {
 	 */
 	const SKIP_SUBTREE = array( 'keywords', 'breakpoints', 'fonts', 'icons', 'classes', 'css', 'styles', 'selectors', 'urls', 'routes', 'nonces', 'ajax', 'rest', 'endpoints', 'hooks', 'settings_keys' );
 
+	/**
+	 * Placeholders a script fills in: printf's %s, %d, %1$s and named ones like %curr%.
+	 */
+	const PLACEHOLDER = '/%(?:\d+\$)?[sd]|%[a-z][a-z_]*%/i';
+
+	/**
+	 * Whether a translation keeps exactly the placeholders of its source (same ones, same number):
+	 * a lost or renamed «%total%» would print a broken counter.
+	 *
+	 * @param string $source      Source text.
+	 * @param string $translation Translation.
+	 */
+	public static function same_placeholders( string $source, string $translation ): bool {
+		preg_match_all( self::PLACEHOLDER, $source, $a );
+		preg_match_all( self::PLACEHOLDER, $translation, $b );
+		$a = array_map( 'strtolower', $a[0] );
+		$b = array_map( 'strtolower', $b[0] );
+		sort( $a );
+		sort( $b );
+		return $a === $b;
+	}
+
 	private static function is_text( $key, $value, bool $lax = false ): bool {
 		if ( ! is_string( $value ) ) {
 			return false;
@@ -208,8 +336,19 @@ class ScriptData {
 		if ( '' === $v || strlen( $v ) > 300 || ! preg_match( '/\p{L}/u', $v ) ) {
 			return false;
 		}
-		if ( preg_match( '~^(https?:)?//|^[/#.]|[<>{}]|^%|%[sd]~', $v ) ) {
-			return false; // An address, markup or a template.
+		if ( preg_match( '~^(https?:)?//|^[/#.]|[<>{}]~', $v ) ) {
+			return false; // An address or markup.
+		}
+		// A sentence with placeholders the script fills in — Shortcodes Ultimate's lightbox counter
+		// «%curr% of %total%», «Showing %1$s of %2$s» — is words all the same (4/10/2026: it stayed
+		// English on every site without the plugin's language pack). Its translation is used only if
+		// it keeps the very same placeholders (see same_placeholders()). Anything else with a % in
+		// front, or a %s left over, is a template and stays out.
+		if ( false !== strpos( $v, '%' ) ) {
+			$plain = trim( (string) preg_replace( self::PLACEHOLDER, '', $v ) );
+			if ( '' === $plain || preg_match( '/%[a-z0-9$]/i', $plain ) || ! preg_match( '/\p{L}{2,}/u', $plain ) ) {
+				return false;
+			}
 		}
 		if ( $lax && preg_match( "/^\\p{Lu}[\\p{L}'’-]{2,}$/u", $v ) ) {
 			return true; // «Close», «Next», «Zoom» under an i18n key.
@@ -225,6 +364,30 @@ class ScriptData {
 	 * @param string[] $found Accumulator.
 	 * @param mixed    $key   Key of $node in its parent.
 	 */
+	/**
+	 * Keys whose value may be a short piece of HTML the visitor reads: Social Chat keeps the header
+	 * and the footer of its WhatsApp box as «<p>Talk to the house</p>» in data-box (3/10/2026: left
+	 * in English, markup being refused). Only words between block tags are taken (Schema::markup_pieces).
+	 */
+	const HTML_KEYS = array( 'header', 'footer', 'content', 'html', 'body', 'description', 'message', 'text', 'intro', 'caption', 'notice', 'title', 'subtitle' );
+
+	/**
+	 * Whether a value is HTML holding sentences, under a key that says so.
+	 *
+	 * @param mixed $key   Key.
+	 * @param mixed $value Value.
+	 */
+	private static function is_markup( $key, $value ): bool {
+		if ( ! is_string( $value ) || false === strpos( $value, '<' ) || strlen( $value ) > 4000 ) {
+			return false;
+		}
+		$k = strtolower( (string) $key );
+		if ( ! in_array( $k, self::HTML_KEYS, true ) && ! preg_match( '/(^|_)(i18n|msg|message|text|html|content|header|footer|description|notice)(_|$)/', $k ) ) {
+			return false;
+		}
+		return (bool) Schema::markup_pieces( $value );
+	}
+
 	private static function walk( $node, array &$found, $key = '', bool $lax = false ): void {
 		if ( is_array( $node ) ) {
 			foreach ( $node as $k => $v ) {
@@ -235,6 +398,10 @@ class ScriptData {
 			}
 		} elseif ( self::is_text( $key, $node, $lax ) ) {
 			$found[] = trim( $node );
+		} elseif ( self::is_markup( $key, $node ) ) {
+			foreach ( Schema::markup_pieces( $node ) as $piece ) {
+				$found[] = $piece;
+			}
 		} elseif ( null !== ( $inner = self::nested( $node ) ) ) {
 			self::walk( $inner, $found, $key, $lax );
 		}
@@ -259,9 +426,17 @@ class ScriptData {
 		}
 		if ( self::is_text( $key, $node, $lax ) ) {
 			$t = trim( $node );
-			if ( isset( $map[ $t ] ) && '' !== $map[ $t ] && $map[ $t ] !== $t ) {
+			if ( isset( $map[ $t ] ) && '' !== $map[ $t ] && $map[ $t ] !== $t && self::same_placeholders( $t, $map[ $t ] ) ) {
 				$changed = true;
 				return str_replace( $t, $map[ $t ], $node );
+			}
+			return $node;
+		}
+		if ( self::is_markup( $key, $node ) ) {
+			$html = Schema::translate_markup( $node, $map );
+			if ( null !== $html ) {
+				$changed = true;
+				return $html;
 			}
 			return $node;
 		}

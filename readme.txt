@@ -3,13 +3,13 @@ Contributors: federicodev
 Donate link: https://translaterocket.com/donate/
 Tags: translate, translation, multilingual, language, woocommerce
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 1.8.66
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate your whole site with no API key — Chrome and Edge do it on your own computer. Unlimited languages, free, no paid tier.
+Translate your whole site in one click, with no API key, from any browser. Unlimited languages, free.
 
 == Description ==
 
@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=WsLpAISB_vo
 
 **Already using WPML, Polylang, TranslatePress or Weglot? Try TranslateRocket next to it — your site does not change.** Activate it alongside your current translation plugin: visitors keep seeing exactly the same site, while you import your translations, complete them and preview any page in any language as an administrator. When you are convinced, deactivate the old plugin and put TranslateRocket online with one click. Nothing of the other plugin is deleted, and switching it back on takes you straight back to where you started.
 
-**You do not need an API key at all.** Chrome and Edge on a computer carry a translator that runs on the device itself, and TranslateRocket can drive it: install the plugin, pick your languages, press one button and the site is translated. It costs nothing, needs no account, and the text never leaves your machine. It is the fastest way to a translated site. When you want fluent, idiomatic copy, the same pages can go through DeepL or an AI model with your own key (OpenAI, Anthropic, Gemini — you pay the provider directly), through ChatGPT or Gemini with a ready-made prompt at no cost, or through your own hands, line by line — and everything already translated is kept, so nothing is ever done twice.
+**You do not need an API key at all, and any browser will do.** Install the plugin, pick your languages and press «Translate my site»: every page is read and translated, and the languages go online. With no key, TranslateRocket uses the translator built into Chrome and Edge on a computer (it runs on the device itself, so the text never leaves your machine), and from Firefox, Safari or a phone it uses MyMemory, the free public translation service of Translated. It costs nothing and needs no account. It is the fastest way to a translated site. When you want fluent, idiomatic copy, the same pages can go through DeepL or an AI model with your own key (OpenAI, Anthropic, Gemini — you pay the provider directly), through ChatGPT or Gemini with a ready-made prompt at no cost, or through your own hands, line by line — and everything already translated is kept, so nothing is ever done twice.
 
 **Switching from another translation plugin? Your existing translations come with you.** One click imports everything you have already paid for or typed by hand — from **TranslatePress, Polylang, WPML, Weglot, qTranslate (X and XT), WPGlobus, WP Multilang, Bogo, Multilanguage by BestWebSoft, Falang, Sublanguage, Loco Translate and Autoglot**, plus CSV and TMX for anything else. Most are read straight from the tables, the posts or the files, so the import still works after the other plugin has been deactivated or even deleted — which is the usual state of a site that is moving on. Pages built with Elementor or Bricks come across too, widget by widget — their words live in a meta field, not in the page content, and most importers never look there.
 
@@ -27,17 +27,24 @@ It detects translatable text as you browse — visible text, link titles, image 
 
 You translate however you like:
 
-* 🆓 **In your browser, with no key** — Chrome and Edge translate the whole page, or the whole site, on the device itself. Nothing to sign up for, nothing to pay, nothing sent anywhere. Available both on the live page and on the bulk screen.
+* 🆓 **No key, any browser** — one button translates the whole site. Chrome and Edge do it on the device itself (nothing sent anywhere); Firefox, Safari and phones use MyMemory, free and official, about 5,000 characters a day (about 50,000 if you choose to give it your e-mail). Nothing to sign up for, nothing to pay.
 * 🖱️ **On the live page** — switch on the visual editor and click any text to translate it in a small, draggable popup, with Previous/Next, a progress bar and a "skip already-translated" mode.
 * 🆓 **Free with Google Translate (no key)** — every field has a link that opens Google Translate prefilled, so you translate for free on Google's own site and paste the result back.
 * ✍️ **By hand**, in a clear per-page editor (also inside the post/page screen) with red highlighting for what's still missing — plus a copy & paste box for bulk Google translation.
 * 💬 **With ChatGPT or Gemini, no key** — one button copies the whole page with a translation prompt written for your site; paste the answer back and every line goes to its place.
 * 🆓 **With free AI, on your own free account** — Cloudflare Workers AI (about 1,900 sentences a day with Llama 3.3 70B, or 11,000 with a plain translation model), Groq (gpt-oss-120b) or OpenRouter's free models. A two-minute guide gets you the key, no card needed; a counter shows today's free share, and when it runs out the next provider in your chain carries on.
-* 🤖 **With AI** — bring your own key for DeepL, OpenAI, Google Gemini, Anthropic (Claude) or Google Cloud Translate. Text is sent only to the provider you choose, only when you ask.
+* 🤖 **With AI** — bring your own key for DeepL, OpenAI, Google Gemini, Anthropic (Claude), Google Cloud Translate, DeepSeek or Qwen (Alibaba Cloud). Text is sent only to the provider you choose, only when you ask.
 
 = Highlights =
 
-* 🔑 **No API key required — and not just "by hand".** Chrome and Edge translate the whole site automatically, on your own computer, for free. Or do it by hand in the visual editor, or free with Google Translate, and edit any translation later. There is no signup, no account and no key to create — AI providers are optional and only used if you add one yourself.
+* 🔎 **Search in every language, free** — a search box that always searches in the language of the page: a visitor on `/it/` types in Italian and finds your pages, posts and WooCommerce products by their translated title and text, with suggestions as they type. Make one profile for the header, one for the footer and one for the phone menu, each with its own look and a live preview; add it as a block, with the `[translaterocket_search]` shortcode or as an item of your menu. The site's own search box, Ajax Search Lite and FiboSearch find translated text too.
+* 🟢 **Simple view: one click** — choose the languages, press «Translate my site». The plugin picks the engine by itself, translates every page and puts the languages online. Nothing to configure and no key. Everything else stays one click away under «Advanced», and nothing is ever removed.
+* 🧠 **Sentences an engine cannot translate are kept** — a brand name, an address or a line already in another language stays as it is and the page still counts as complete, with a «translate again» button if you want to try another engine.
+* 📊 **Visits per language, without cookies** — how many visits each language gets, its most read pages and the languages your visitors' browsers ask for, so you know which language to translate next.
+* 🍪 **Cookie banners in the visitor's language** — Complianz, CookieYes, iubenda, Cookiebot and Usercentrics show their banner in the language of the page, and their legal texts are never machine-translated.
+* 💳 **Checkout and e-mails in the customer's language** — the WooCommerce checkout (Stripe tested), the order e-mails and the e-mails of form plugins (WPForms, Contact Form 7, Fluent Forms, Ninja Forms, Gravity Forms) reach each visitor in the language they used. WooCommerce lists TranslateRocket as compatible with High-Performance Order Storage and with the Cart and Checkout blocks.
+* 🆓 **Free AI on your own free account** — Groq, Cloudflare Workers AI or OpenRouter’s free models, with a two-minute guide to the key and no card; and MyMemory with no key at all, built in (about 5,000 characters a day, about 50,000 with an e-mail address).
+* 🔑 **No API key required — and not just "by hand".** The whole site is translated automatically, for free, from any browser: Chrome and Edge on your own computer, MyMemory everywhere else. Or do it by hand in the visual editor, or free with Google Translate, and edit any translation later. There is no signup, no account and no key to create — AI providers are optional and only used if you add one yourself.
 * 🌍 **Unlimited languages** (36 built in), 100% free. Donations welcome, never required.
 * ⚡ **Built for huge sites**: past ~20,000 strings the engine switches by itself to indexed per-page lookups — flat memory and the same render time at 500 or 500,000 strings (load-tested), where map-loading translation plugins hit the PHP memory limit.
 * 🖱️ **On-page visual editor**: click text to translate it in a draggable popup — no admin round-trips.
@@ -57,7 +64,7 @@ You translate however you like:
 
 = Languages =
 
-Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is translated into nine languages besides English: Japanese, Spanish, German, French, Brazilian Portuguese, Italian, Dutch, Russian and Polish.
+Translate your site into the languages your visitors actually speak: Spanish, French, German, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Romanian, Greek, Arabic, Hindi, Indonesian, Vietnamese, Thai, Chinese, Japanese, Korean — 36 languages ship built in, and you can add unlimited custom ones (any language code works). The plugin's own admin interface is translated into fifteen languages besides English: Arabic, Chinese, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Persian, Polish, Brazilian Portuguese, Russian, Spanish and Turkish.
 
 = Works with =
 
@@ -66,7 +73,9 @@ TranslateRocket translates the page your site actually sends to the browser, so 
 * **Page builders:** Elementor and Elementor Pro (theme builder headers and footers included), the block editor. While a builder is editing a page - Elementor, Beaver Builder, Divi, Bricks, Oxygen, Breakdance, Brizy, WPBakery, Thrive Architect, the Customizer - TranslateRocket stays out of its way.
 * **Shops:** WooCommerce - product pages, cart, checkout and the order e-mails, in the customer's language.
 * **Forms:** Forminator, Contact Form 7, WPForms, Gravity Forms, SureForms, Formidable, Ninja Forms.
-* **Cookie and consent banners:** Complianz, CookieYes, GDPR Cookie Compliance, Cookie Notice - the banner text is collected, can be clicked in the visual editor and reaches visitors translated.
+* **Cookie and consent banners:** Complianz, CookieYes, GDPR Cookie Compliance, Cookie Notice - the banner text is collected, can be clicked in the visual editor and reaches visitors translated; iubenda, Cookiebot and Usercentrics are told the language of each page.
+* **Payments:** WooCommerce checkout with Stripe, in the visitor's language.
+* **Search:** WordPress search, Ajax Search Lite, FiboSearch.
 * **SEO:** Yoast SEO, Rank Math - translated titles, descriptions and social tags.
 * **Caching and optimisation:** Cache Enabler, Autoptimize, WP Fastest Cache.
 * **Side by side with, and importing from:** WPML, Polylang, TranslatePress, Weglot, Bogo and others.
@@ -74,6 +83,18 @@ TranslateRocket translates the page your site actually sends to the browser, so 
 The full list, with what was checked and the date of the last test: https://translaterocket.com/compatibility/
 
 Something missing, or not behaving? Tell me from https://translaterocket.com/support/ and I will test it.
+
+= Double-checked translation, in TranslateRocket Premium =
+
+A translation engine alone is right most of the time, and nobody tells you which sentences are the other ones. **TranslateRocket Premium** is a separate plugin made for sites where a wrong sentence matters:
+
+* **Two or three engines** of different families translate every sentence, with your own keys.
+* **Automatic checks** compare numbers, prices, links, names and the words you protect.
+* **An AI judge** reads the versions only where the engines disagree, and says why it chose.
+* **You have the last word**: every sentence has a confidence score, and the doubtful ones wait for you in a review list.
+* It can also translate a page by itself when you publish it, with the same double check.
+
+It is machine translation checked by machines, not a sworn or certified translation. Premium is sold separately at https://translaterocket.com/premium/ and is not hosted on WordPress.org. **Nothing in this plugin is locked, limited or waiting for a licence**: TranslateRocket stays free, with everything it has today.
 
 = Need a hand with your site? =
 
@@ -85,7 +106,7 @@ The plugin stays free either way — nothing here is locked behind that. Write t
 
 This plugin can connect to third-party services, but only with your involvement:
 
-* **AI translation providers (optional).** If you add an API key and ask to translate, the relevant text is sent to the provider you selected so it can return a translation. No text is sent until you configure a provider and trigger a translation. Providers and policies:
+* **AI translation providers (optional).** If you add an API key and ask to translate, the relevant text is sent to the provider you selected so it can return a translation. No text is sent until you configure a provider and trigger a translation. When you open the AI Translation screen, your server asks each provider's address one small question with no key and no text, to tell you whether your hosting can reach it. You choose the translation engines and accept their terms directly with them. Some engines (for example DeepL or Google Cloud Translation) ask you to tell visitors that a page was machine-translated, or to credit them: check your engine's terms. TranslateRocket does not add these notices for you. Providers and policies:
   * DeepL — service: https://www.deepl.com/en/pro , privacy: https://www.deepl.com/en/privacy
   * OpenAI — service: https://platform.openai.com , privacy: https://openai.com/policies/privacy-policy/
   * Google Cloud Translation / Gemini — service: https://cloud.google.com/translate , privacy: https://policies.google.com/privacy
@@ -93,19 +114,22 @@ This plugin can connect to third-party services, but only with your involvement:
   * Cloudflare Workers AI — service: https://developers.cloudflare.com/workers-ai/ , privacy: https://www.cloudflare.com/privacypolicy/
   * Groq — service: https://console.groq.com , privacy: https://groq.com/privacy-policy/
   * OpenRouter (and the provider of the model you pick there) — service: https://openrouter.ai , privacy: https://openrouter.ai/privacy
+  * DeepSeek — service: https://platform.deepseek.com , terms: https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html , privacy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
+  * Qwen, on Alibaba Cloud Model Studio (in the region of your key: Singapore, United States or China) — service: https://www.alibabacloud.com/product/modelstudio , privacy: https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy
+* **MyMemory (only when you press «Translate my site» and no other engine can do it).** In the Simple view, «Translate my site» uses your own AI key if you set one, otherwise the translator built into Chrome or Edge, which works on your computer and sends nothing. Only when neither is available (Firefox, Safari, a phone, a plain-http admin) are the site's texts sent, one sentence at a time, to the free public MyMemory API by Translated (about 5,000 characters a day, no account). No personal data is sent, unless you tick the box under «Translate my site» (never ticked for you), or press the button shown when the daily limit runs out, that lets MyMemory know your e-mail address: it then allows about 50,000 characters a day. You can remove the address at any time from the same card. Service: https://mymemory.translated.net , terms and privacy: https://mymemory.translated.net/terms-and-conditions
 * **Google Translate (manual, always available).** Every editor offers a per-phrase link and a copy-paste box that open Google Translate (translate.google.com) prefilled, so you translate on Google's own site and paste the result back. This is just a convenience link — your browser, not the plugin, contacts Google. Service: https://translate.google.com , terms: https://policies.google.com/terms , privacy: https://policies.google.com/privacy
 * **Optional one-click Google auto-fill (off by default).** A site owner can opt in (the `TRROCKET_AUTO_GOOGLE` constant / the `trrocket_auto_google` filter) to let the server fetch a translation from Google's free endpoint with one click. This uses an undocumented endpoint and is best-effort, so it is disabled out of the box and the plugin never calls it on its own. For dependable automatic translation use the official AI providers below.
 * **translaterocket.com support ticket (optional, on request).** The Diagnostics screen has a form that opens a support ticket for you. It sends nothing until you fill it in and press Send, and what it sends is exactly what the page shows you: your name, your email address (so the answer can reach you), your subject and message, your site address and the plugin version, plus the technical report if you leave that box ticked. The report never contains API keys. To prove the request really comes from your site and not from a spam robot, the support site then makes one request back to your site's home URL with a one-time token. Nothing else is transmitted, nothing is stored on your site, and if you would rather not use it the same page still offers the copy-and-paste route. Service: https://translaterocket.com , privacy: https://translaterocket.com/privacy-policy/
-* **translaterocket.com deactivation feedback (optional, only if you press Send).** When you deactivate the plugin, a box asks why. The answer is saved on your own site. Only if you press «Send and deactivate» is it sent to https://translaterocket.com/wp-json/translaterocket/v1/farewell : the reason you picked, what you typed, and the numbers shown in the box (plugin, WordPress and PHP versions, number of languages and of detected sentences, the translation provider in use, whether the setup wizard was completed, days since install, your admin language). No site address, no name, no e-mail, no page or translation content; the IP address is not stored. «Skip and deactivate» sends nothing, and the `trrocket_farewell_send` filter turns sending off entirely. Service: https://translaterocket.com , privacy: https://translaterocket.com/privacy-policy/
+* **translaterocket.com deactivation feedback (optional, only if you press Send).** When you deactivate the plugin, a box asks why. The answer is saved on your own site. Only if you press «Send and deactivate» is it sent to https://translaterocket.com/wp-json/translaterocket/v1/farewell : the reason and the quick answers you picked, what you typed, your e-mail only if you typed it to get a reply, your browser type, and the details shown in the box (plugin, WordPress and PHP versions, number of languages and of detected and translated sentences, the translation provider in use and which providers have a key — never the keys themselves —, where the language switcher is placed, whether the setup wizard was completed, minutes and days since install, your admin language, the active theme and the folder names of the other active plugins). No site address, no name, no page or translation content; the IP address is not stored. «Skip and deactivate» sends nothing, and the `trrocket_farewell_send` filter turns sending off entirely. Service: https://translaterocket.com , privacy: https://translaterocket.com/privacy-policy/
 * **translaterocket.com (optional).** The "Help & Feedback", "Request customization", "Send feedback" and "Get tips & updates" links open translaterocket.com in your browser with your site's domain in the URL. Nothing is sent automatically — these are links you choose to click. Service: https://translaterocket.com , privacy: https://translaterocket.com/privacy-policy/
 
 == Installation ==
 
-1. Upload the `translate-rocket` folder to `/wp-content/plugins/`, or install it from the Plugins screen.
-2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Go to **TranslateRocket → Settings** and pick your source language and the languages to translate into.
-4. Browse your site to detect content, then translate from **TranslateRocket → Translations** (by hand, copy & paste, or AI).
-5. Add the language switcher anywhere with the `[translaterocket_switcher]` shortcode, the block, or the widget.
+1. Install TranslateRocket from **Plugins → Add New** (search for "TranslateRocket") and activate it.
+2. Open **TranslateRocket** and tick the languages you want (the quick setup asks for them).
+3. Press **Translate my site**: every page is translated, free and with no key, from any browser — Chrome or Edge on your computer, MyMemory anywhere else. Add a free AI account, or your own key, whenever you like.
+4. The languages go online at the end, and a link opens your translated site. In the Advanced view you can keep a language offline until you are happy with it.
+5. Add the language switcher and the search box where you want them — block, shortcode or menu — from the **Switcher** and **Search** screens.
 
 First steps, filmed from installation to the first translated page:
 
@@ -115,19 +139,19 @@ https://www.youtube.com/watch?v=FgrO7Fqun4U
 
 = Is it really free? =
 
-Yes. All translation features and unlimited languages are free, with no paid tier inside the plugin. You only ever pay your own AI provider, directly, if you choose to use AI.
+Yes. All translation features and unlimited languages are free, with no paid tier inside the plugin. You only ever pay your own AI provider, directly, if you choose to use AI. A separate plugin, TranslateRocket Premium, adds a double check by several engines for those who want it; nothing in this plugin depends on it and nothing is taken away.
 
-= How do you keep it free with no income from it? =
+= How do you keep it free? =
 
-I build websites for a living, and I use TranslateRocket on every multilingual site I make. Every fix reaches those sites the day I release it, so the plugin gets maintained because I need it maintained — publishing it for everyone costs me nothing on top of that. What comes back is worth more to me than a licence fee would be: bug reports from setups I could never reproduce on my own, which end up improving my own clients' sites too. Donations are welcome and change nothing about what the plugin does.
+I build websites for a living, and I use TranslateRocket on every multilingual site I make. Every fix reaches those sites the day I release it, so the plugin gets maintained because I need it maintained — publishing it for everyone costs me nothing on top of that. What comes back is worth more to me than a licence fee would be: bug reports from setups I could never reproduce on my own, which end up improving my own clients' sites too. Donations are welcome and change nothing about what the plugin does. There is also a separate paid plugin, TranslateRocket Premium, which adds a double check by several engines; this plugin is not a trimmed version of it and loses nothing because of it.
 
 **And if you want that work done on your own site, you can hire me.** Building and fixing WordPress sites is the day job: a site built from scratch, a design put right, a multilingual setup done properly, custom development, a migration off a plugin that charges you every month. That is where the money comes from — not from crippling this plugin. Ask me from the "Help & Feedback" screen inside the plugin, or at https://translaterocket.com/support/ .
 
 = Do I need an AI key? =
 
-No — and without one you are not limited to typing by hand. **Chrome and Edge on a computer carry a translator that runs on the device itself, and one button puts it to work on your whole site.** It costs nothing, needs no account and no signup, and the text never leaves your machine. Quality sits below DeepL and the AI models, so it is the quickest way to a translated site rather than the finest one — but everything it translates is kept, so adding a provider later never repeats the work.
+No — and without one you are not limited to typing by hand. **One button, «Translate my site», translates the whole site with no key, from any browser.** On a computer with Chrome or Edge it uses the translator built into the browser, which runs on the device itself, so the text never leaves your machine; in Firefox, Safari or on a phone it uses MyMemory (Translated), free and official. It costs nothing, needs no account and no signup. Quality sits below DeepL and the AI models, so it is the quickest way to a translated site rather than the finest one — but everything it translates is kept, so adding a provider later never repeats the work.
 
-It needs Chrome, or Edge 148 or later, on a computer that can run the built-in model: Windows 10 or 11, macOS 13 or later, Linux or ChromeOS (not Windows Server), 16 GB of RAM or a graphics card with more than 4 GB, and 22 GB of free disk space, with the admin on https. Anywhere else, the copy-and-paste route works in any browser and still needs no key.
+It needs Chrome, or Edge 148 or later, on a computer that can run the built-in model: Windows 10 or 11, macOS 13 or later, Linux or ChromeOS (not Windows Server), 16 GB of RAM or a graphics card with more than 4 GB, and 22 GB of free disk space, with the admin on https. Anywhere else MyMemory takes over by itself, still with no key.
 
 Beyond that you can click any text on the live page and type its translation, edit it again later, and publish it. Every field also offers a free Google Translate link you can paste back from. AI keys are optional and only used at the moment you ask for one.
 
@@ -169,6 +193,10 @@ Safer still: run TranslateRocket next to your current plugin, import, and switch
 
 https://www.youtube.com/watch?v=K5qmxn3_4po
 
+= Can visitors search my site in their own language? =
+
+Yes, for free. The search box of TranslateRocket always searches in the language of the page: on `/de/` a visitor types in German and finds your pages, posts and WooCommerce products by their translated title, excerpt and content, with suggestions while typing, and the results open on the German pages. You can let it look in every language at once, choose which content types it shows and add filters. The search box WordPress already has on your site, Ajax Search Lite and FiboSearch understand the translated words too.
+
 = What if a page shouldn't exist in another language? =
 
 Open the page and use the "Language visibility" box to redirect it, show a custom message, or return a 404 — per language.
@@ -191,21 +219,596 @@ https://www.youtube.com/watch?v=Bc83GXh1NvI
 
 = My browser isn't Chrome or Edge, or I work from a phone. Can I still translate without a key? =
 
-The translator built into the browser exists only in Chrome and Edge on a computer. TranslateRocket Labs, a separate free add-on you can ask for at https://translaterocket.com/labs/, adds free translation engines that work from any browser, phones included — each one is switched on only after you read and accept its conditions. Labs is not needed: everything described on this page works without it.
+Yes. «Translate my site» then uses MyMemory, the free public service of Translated: no key, no account, about 5,000 characters a day, about 50,000 if you tick the optional box that gives it your e-mail. TranslateRocket Labs, a separate free add-on you can ask for at https://translaterocket.com/labs/, adds more free engines with no key that work from any browser, phones included — each one is switched on only after you read and accept its conditions. Labs is not needed: everything described on this page works without it.
 
-Both, in one minute — a page translated in the browser with no key, then Labs translating a new page the moment it is published:
+A one-minute video: a page translated in the browser with no key, then Labs at work (recorded with an earlier version of Labs):
 
 https://www.youtube.com/watch?v=Zsf1PXWFhVI
 
 == Screenshots ==
 
 1. Your whole site in every language: each language on its own address (/it/, /de/, /fr/), ready for Google, with a language switcher for your visitors.
-2. Free AI translation with your own free account: a Groq key in two minutes, no card, in any browser — phones and Firefox too. Or bring your own OpenAI, Claude, Gemini or DeepL key.
-3. Click any sentence on your page to fix it: type it yourself, or ask the browser translator, Google Translate or your AI.
-4. Coming from another plugin? WPML, Polylang, TranslatePress and ten more have their own importer; the universal importer reads your pages as visitors see them, with a preview before you switch.
-5. Design the language switcher — dropdown or list, flags, colours — with a live preview.
+2. Free translation in three steps: choose your languages, press Translate, put them online. Your own browser (Chrome or Edge) translates for free, with no API key and no account; free AI accounts or your own keys are there when you want more.
+3. A free search box that speaks every language: visitors type in their own language and find your pages, posts and products, with suggestions as they type. Add it to your menu, as a block or with a shortcode.
+4. Click any sentence on your page to fix it: type it yourself, or ask the browser translator, Google Translate or your AI.
+5. Coming from another plugin? WPML, Polylang, TranslatePress and ten more have their own importer; the universal importer reads your pages as visitors see them, with a preview before you switch.
+6. Design the language switcher — dropdown or list, flags, colours — with a live preview.
 
 == Changelog ==
+
+= 1.8.66 =
+* Improved: when the free daily limit runs out before the whole site is translated, the «Translate my site» card no longer says «Done!». It says how much is still waiting and offers the free way to finish today: a Groq key, two minutes, no card.
+* Fixed: when TranslateRocket could not read any text on your pages (a security plugin, a firewall or a maintenance mode in the way), «Translate my site» said the free daily limit was reached. It now says that no text was found, why it can happen and what to do; and the next click reads the pages again instead of skipping them.
+
+= 1.8.65 =
+* New: the Translations list shows, under each page, the address it has in the language (/rooms/ → /it/stanze/) or «Address not translated yet», so you see at a glance which addresses are done.
+* New: the big «Translate my site» button is on the Languages screen in the Advanced view too, not only in the Simple one.
+* Improved: «Page addresses» says when the work happens: in the background with WP-Cron, starting about a minute after you switch it on, then every hour. It also tells you when WP-Cron is switched off or late on your site.
+* Improved: in the Simple view the Translations list is lighter: one progress bar instead of three number columns, who translated each page in one grey line, the engine's details behind «Details», and «Stop the translation running now» instead of a bare «Stop».
+* Fixed: with the Redirection plugin, a rule written with a language (/it/old-page/ to /it/new-page/) now works, and a rule that leads to the same page in another language (/contact/ to /it/contact/) no longer sends that page to itself for ever. Rules without a language work on every language, as before.
+
+= 1.8.64 =
+* Fixed: with Rank Math's Redirections, a rule that leads to a page of another language (about-us to /it/about-us/) no longer sends that page to itself for ever. Every other redirect is left as it is.
+* Fixed: a name in Exclusions, «Words & phrases», is now recognised whichever apostrophe or space the page writes it with (D'ART typed, D’ART printed by WordPress), also inside a sentence sent to the AI; and up to 300 names that appear in the same texts are protected, instead of 40.
+* Fixed: a translation that repeats a mark of the sentence (the place of a link or of a bold word) is no longer saved as good: the page could not use it and stayed in the original language.
+
+= 1.8.63 =
+* Fixed: on a big site the one-click translation now tells the truth about time. Before the click, a site of 300 pages or more is told how long the browser's translator alone takes (one sentence at a time, only with the tab open) and gets the faster way next to it, a free AI key; the setup wizard says it too. While it works, the card shows the time left at the real pace.
+* Fixed: each language now goes online as soon as it is finished, instead of waiting for the last one: a big shop no longer shows nothing to visitors after hours of work.
+* Fixed: after «Stop», «Translate my site» now really continues from where it stopped: the pages already read are not read again (on a 2,000-page shop that was hours), and a site read in the last day goes straight to translating.
+* New: on the pages of a language that is not online yet, the administrator sees a small «Preview» bar saying that visitors do not see it yet.
+* Fixed: on a phone, the setup wizard's buttons go to a new line instead of running off the screen.
+
+= 1.8.62 =
+* Fixed: with Polylang (or WPML) running the languages, TranslateRocket now says so from the start: the setup wizard explains that it works side by side and gives the two ways (import its translations, or deactivate it); the one-click card says «Shows you a preview» instead of «Puts it online»; and the site scan no longer reads the other plugin's own language copies (its French pages) as text to translate.
+
+= 1.8.61 =
+* Fixed: with many plugins in the admin bar (Elementor Pro, JetEngine, Yoast and others), the «Translate visually» item pushed the bar onto a second row, drawn over the site's header. The item now shrinks to its rocket, and when even that does not fit it moves into the «Howdy» menu: the bar stays on one row.
+* Fixed: Polylang installed but with no language set up no longer puts TranslateRocket on the side: the translations go online as usual. With Polylang really in use, the end of «Translate my site» now says that only you can see the translations (with Preview) until Polylang is deactivated, instead of «Your site is now in…» with links that answered «Not found»; and the notice that explains it is always shown first.
+
+= 1.8.60 =
+* Fixed: «Translate all» with an AI and your own key (OpenAI and others) stopped at the same percentage and then lost the connection, on pages with long paragraphs. A request now carries at most about 4,000 characters; a request the AI answers too slowly is split in two and asked again, instead of being sent again whole; and a pause the AI asks for (its limit of requests per minute) is waited out instead of stopping the run.
+* Fixed: «Translate my site» with many languages and no key. When the free daily limit of MyMemory is reached, the run stops asking the remaining languages one by one; a language with nothing translated yet stays hidden from visitors (it no longer goes online with the original text and its own hreflang); and the message says that the free limit of the day is reached, instead of asking to check a key.
+
+= 1.8.59 =
+* Fixed: fewer «Not found (404)» pages in Search Console. An address that mixes two languages — the prefix of one language with the page name of another, like /es/ followed by a Chinese page name, written by an old bug of the language switcher that search engines still remember — now moves with a permanent redirect (301) to the same page in the language of the prefix. The same happens for a translated page name with no language prefix at all.
+* Fixed: when the translated address of a page or of a category changes, the address of before keeps working inside longer addresses too (a child page under a parent page whose translated name changed), with a 301 to the present one. The last five addresses per page and language are remembered.
+* The redirect happens only when the whole address, word by word, belongs to exactly one published page, post or archive. Drafts, private and password-protected pages are never revealed, and an address that could be two different pages stays a 404.
+* For developers: the filter trrocket_resolve_404 switches this off; the filter trrocket_404_redirect lets an add-on give its own address for a 404 that is left; the action trrocket_404 fires when a page request really ends as a 404.
+
+= 1.8.58 =
+* Changed: the «Labs ✨» screen, the overview and the Automatic translation screen present TranslateRocket Labs only for what it is now looked after for: translation engines that need no key, from any browser. Translating a page when you publish it and keeping the whole site translated are presented as part of TranslateRocket Premium, a separate plugin. Sites that already have Labs keep seeing every Labs function they use. Nothing changes in the free plugin's own features.
+
+= 1.8.57 =
+* Fixed: fewer addresses for crawlers to walk. On a translated address WordPress announced three technical addresses of its own in the page and in the HTTP headers: the short link (/it/?p=12), the oEmbed preview and the REST address of the content. Each existed once per language, so a site with many languages offered tens of thousands of uncached addresses, and a crawler walking them could slow the server down. They are now announced on the original address only, as before TranslateRocket.
+* Fixed: a page kept in its original language with «Pages (URL paths)» is no longer presented to search engines as a translation. Under a language address it declared itself as its own canonical page, carried hreflang tags and was listed in WordPress' wp-sitemap.xml. Now its canonical address is the original one, it has no hreflang tags and no language copies in the sitemap. The page still opens under the language address, in its original text, so an excluded checkout keeps the visitor's language. Thanks to Marie-Dominique.
+
+= 1.8.56 =
+* Fixed: with «This browser» chosen in «Translate with», the «Translate» button of a single page sent that page to the first AI engine with a key instead. It now opens the sentences of that page, where the browser translates them; nothing is sent to another engine. Thanks to Marie-Dominique.
+* Changed: the free setup on request now says plainly what it covers. We set up small sites for you and start the translation; larger sites need more time and resources, so we look at each case and tell you what we can do. The request form asks roughly how many pages your site has, and no longer offers an administrator account: if we ever need access, we will ask.
+* New: a short card on the AI Translation page and in the overview says what TranslateRocket Premium is: a separate plugin that has every sentence translated by two or three engines and checked. It is a description with a link, nothing more. Nothing in this plugin is locked or limited: it stays free, with everything it has today. The card is not shown where Premium is installed.
+* Changed: the invitation to leave a review no longer says «It has no paid version», and this page describes Premium in its own section.
+
+= 1.8.55 =
+* Fixed: in the page editor, the «SEO and indexing» box of the homepage could show the SEO title and meta description of another page. A draft page, or an independent copy (which is a draft), has an address like /?page_id=123, and its sentences seen by the administrator were filed under the homepage. They are still learnt and translated, but no longer filed under any page. Sites already affected: open the homepage once as an administrator and the foreign title and description go away at once. Thanks to Nikolai.
+
+= 1.8.54 =
+* Fixed: an independent copy of a page built with Brizy lost the site header (and every other Brizy global block shown only on that page), and on some sites the edits made in the copy did not show at all. The copy now gets the same global blocks as its original page. Thanks to Nikolai.
+* Fixed: a page served from an independent copy had no canonical address, or one like /it/?page_id=123. It now declares the address visitors see.
+
+= 1.8.53 =
+* Improved: in the visual editor you no longer need to know about the [1] [2] markers of a link or of bold text. Write the translation as plain text and save: the editor puts the markers back by itself, around the same words when they are still there. Thanks to Nikolai.
+* Fixed: with All in One SEO, /translaterocket-sitemap.xml answered "page not found", because All in One SEO takes over every address ending in -sitemap.xml. TranslateRocket now answers first, so Google can read the sitemap of your translated pages. Thanks to Jeroen.
+
+= 1.8.52 =
+* Fixed: in the visual editor, when the [1] [2] markers of a link or of bold text were removed from a translation, the save was refused with a small green line at the bottom, and it looked as if the window had frozen. Now a red box says «Not saved» and which markers are missing, the translation box is outlined in red, and both go away as soon as you type again. Thanks to Nikolai.
+* Improved: any other save the server refuses in the visual editor is now shown in red too.
+
+= 1.8.51 =
+* New: the dropdown of the language switcher can open as a panel with the languages side by side, in 2 to 6 columns, the current one highlighted (two columns on phones), and its button can show the word «Language», or a word of your own, instead of the current language (Switcher → Dropdown button, Dropdown list). Handy when the languages are many.
+* Fixed: when a free AI engine answered «request too large» (Groq's free plan with long texts, 20 sentences at a time), it was taken for an account out of credit: the engine was shown as unavailable and the sentences stayed untranslated. The requests now get smaller by themselves, the same sentences are asked again, and the size the engine accepted is remembered.
+* Fixed: «Translate all» reloaded the page as if it had finished when an engine broke after translating part of the sentences. The reason now stays on the screen, with what is left to translate. Thanks to Matjaž.
+* Improved: when a translation fails, the log (Diagnostics) gives the reason of every engine in your order, not only of the last one.
+
+= 1.8.50 =
+* Fixed: in the menu of a classic theme with «Open: on click», the theme's little arrow next to the language now turns while the list is open, and is hidden when «Arrow» is switched off (Switcher → More style options). Thanks to Tom.
+
+= 1.8.49 =
+* Fixed: in the menu of a classic theme (Astra, GeneratePress, OceanWP and others) the language list opened as soon as the mouse touched it, even with «Open: on click». It now waits for a click, stays open while the mouse moves away, and closes with a click elsewhere or Esc; on phones the theme's own menu works as before.
+* New: a flag of your choice for languages spoken in several countries (Languages → Advanced → Flags): German with the Austrian or Swiss flag, English with the American, Canadian, Australian, Irish or New Zealand one, Spanish with the Mexican, Argentinian, Colombian, Chilean or American one, French with the Belgian, Swiss or Canadian one, and more. Only the flag changes. Thanks to Tom for both.
+
+= 1.8.48 =
+* Fixed: with sentences excluded in «Words & phrases», «Translate all» stopped after about a thousand sentences as if it had finished, and had to be pressed again and again on a big site; the excluded sentences also stayed «missing» for ever, so the language never reached 100% and pages kept coming back as not finished. They are now kept as they are and counted as done, and «Translate all» goes on to the end in one run. Thanks to Matjaž for insisting.
+
+= 1.8.47 =
+* Fixed: WordPress' own sitemap (wp-sitemap.xml) did not list the translated addresses of pages, posts and products: TranslateRocket used a hook that WordPress does not have. It now adds them, with the translated slug and leaving out pages hidden from a language, and it reads those settings for the whole sitemap at once. The TranslateRocket sitemap (translaterocket-sitemap.xml) already had them.
+
+= 1.8.46 =
+* Improved: switching a language online on the Languages page now says how many of its sentences are not translated yet, and that visitors would read them in your site language, with a «Translate them first» button. The «Go online» notice shown after deactivating another translation plugin says the same, language by language. Thanks to Alain for the honest feedback.
+* Fixed: on WooCommerce products and other custom post types with a translated address, the SEO panel of the visual editor said «Not detected on this page yet» for the SEO title and meta description (Rank Math and the other SEO plugins), and the sentences of the translated product were filed under the translated address instead of the original one. Pages and posts were not affected. Thanks to Rolf for the report.
+
+= 1.8.45 =
+* New: two more AI engines with your own key, DeepSeek and Qwen (Alibaba Cloud Model Studio), for sites that cannot use OpenAI or Anthropic where they are. They work like the other engines: in «Translate all», in the fallback chain and in the editors, with your glossary, protected words and house style. For Qwen you pick the region of your key (Singapore, United States or China). Thanks to Alexey for asking.
+* New: on AI Translation every engine says whether your hosting can use it. Your server asks the engine a small question, with no key and no text, and the card tells you if the engine is reached, if it does not serve the country or region where your server is, or if your host blocks the connection — before you buy any credit. «Check again» repeats it.
+
+= 1.8.44 =
+* Improved: the AI provider settings and the «External services» section say that some engines (for example DeepL or Google Cloud Translation) ask you to tell visitors a page was machine-translated, or to credit them. You choose the engine and accept its terms; TranslateRocket does not add these notices for you.
+
+= 1.8.43 =
+* Fixed: translated addresses now use the letters of their own language, whatever the language of the site. On an English or Italian site the German «Über uns» became «uber-uns» and «Größen» became «grosen»: now they are «ueber-uns» and «groessen», as German writes them (Danish «å» becomes «aa», and Catalan, Serbian and Bosnian are right too). This holds for addresses typed by hand and for the automatic addresses of categories and tags. Addresses made before stay as they are; an address that changes keeps sending visitors from the old one with a 301.
+* Tested with PHP 8.5, The SEO Framework 5.2.1 (translated pages in its sitemap) and Cookiebot 4.8.1 (the banner in the language of the page).
+
+= 1.8.42 =
+* Fixed: «Scan site for text» and «Translate my site» stopped early on sites with more than 500 pages. The addresses are read in blocks of 500, first pages and products and then categories; at the point where the pages end, a group of categories was skipped and the scan said «finished» (for example 800 of 1,200). Every category, tag and product category is now read.
+* Setup wizard: the language list can no longer be emptied by the browser. Chrome could fill the «Find a language» box with a saved user name on its own, so the list showed «No language matches» and no language could be picked. Text that nobody typed is taken out again, and the key fields no longer invite the browser to fill them.
+* Setup wizard: the header now has the starry banner with the logo, like the other screens.
+
+= 1.8.41 =
+* Fixed: «Scan site for text» and «Translate my site» now read the categories that hold nothing yet, too. A product category, a category or a tag with no items of its own was never read, so its page (description, SEO title) stayed in the original language, although it often sits in the menu. Those with a description or in a menu are now read; the empty tags and attributes of a big shop are still skipped.
+
+= 1.8.40 =
+* Fixed: on pages whose address is written in a non-Latin alphabet (Japanese, Chinese, Korean, Arabic, Persian, Russian, Ukrainian, Thai, Hindi, Greek…), hreflang and the language switcher sent the other languages to that same address (/it/特長/), which does not exist: Google found thousands of «Not found» pages. Browsers ask for the address as %E7%89%B9 and WordPress saves it as %e7%89%b9; the two are now the same thing, for pages, child pages and categories.
+
+= 1.8.39 =
+* Fixed: no more server errors (500) during «Translate all» on large shops. Short words that are on every page («Black», «Cart») made the search for ready-made pieces read tens of thousands of pages for each sentence; it now asks the database once, and a step of 20 sentences takes seconds again.
+* Fixed: setup in Safari or Firefox without a key. Who pressed «Finish» without pasting a free AI key landed on the copy-paste editor; now they get «Translate my site», which translates the whole site for free with MyMemory, in any browser, with no key.
+* Improved: when no engine is set up, the visual editor now points to «Translate my site» (free, with MyMemory) or to a free AI key.
+
+= 1.8.38 =
+* Fixed: category addresses translated in full. On a shop whose categories sit one inside the other, only the last word of the address was translated (/en/k/1022/3d-printers/); now the parent categories are translated too (/en/k/nerd-lab/3d-printers/), for categories, tags, product categories and custom taxonomies. The old address moves to the new one with a 301, links typed by hand in the content follow, and page 2 and the following pages have the right hreflang.
+* Fixed: «Translate all» is fast again. Since 1.8.34 every step looked for ready-made pieces among all the sentences waiting (up to 1,000) before sending anything, which made large sites slower; now it looks only at the sentences it is about to send.
+* Fixed: «Another translation is running» with a single tab open. When the server cut a translation step half-way (time limit, memory), the lock stayed on for up to two minutes and the next clicks were refused; the lock is now released as soon as the step ends, however it ends.
+* Fixed: the percentages no longer go down by themselves on pages with a text that changes at every visit (a counter, a clock). The values of the past visits are no longer counted as sentences to translate; nothing translated is removed.
+* Fixed: Serbian alphabet. The conversion of the translations already saved could stop half-way (WP-Cron switched off, a time limit) with the screen still saying «converting»: it now starts again by itself when you open the admin area. And «Undo» of «Translate again» puts the sentences back in the alphabet you chose.
+* Fixed: a correction made by hand in the visual editor (a menu item, for example) could come back wrong after a reload when the same words were also saved as a link title with an older machine translation. The hand-made translation now always wins.
+* Fixed: changes made in the visual editor now reach visitors at once on servers with a cache emptied through the response (LiteSpeed and the like). The request to empty the cache used to leave after the answer of the save, too late, so the live site could keep showing the old text or the old address.
+* Fixed: when you change the translated address of a page (visual editor, SEO panel), the address it had before now moves to the new one with a 301 instead of answering 404. And an address typed by hand is no longer treated as one made automatically.
+* Improved: «Translate my site» — while it works the button keeps its colours and the rocket flies, and it stops when you press Pause.
+
+= 1.8.37 =
+* New: translated URL bases. The fixed first word of archive and product addresses can be translated too: /it/prodotto/leather-bag/ and /de/kategorie/reisen/ instead of /it/product/leather-bag/ and /de/category/reisen/. Links, hreflang, the language switcher and the sitemap follow, and the address with the original word moves to the translated one with a 301. The words for category, tag, product, product category and product tag are built in for 33 languages, custom post types use their translated name, and you can type your own word for any language (Settings, «Fixed words in addresses»). Off by default; switched off again, the translated addresses already visited move back with a 301.
+* Fixed: a language could stay at 99% for ever. A few code snippets collected by older versions (WordPress media templates) had been "translated" in one language only; they are now kept as they are in every language, so the counter reaches 100%. Nothing is deleted and nothing has to be translated again.
+* Improved: Exclusions, «Translate again the sentences that contain them». If your engine is not an AI (Google, DeepL, the browser's translator), the screen now says before the click that it cannot follow glossary terms inside a sentence, so the sentences would come back without them. And the last run keeps its «Undo» link on the screen, also after you leave the page.
+
+= 1.8.36 =
+* New: choose the alphabet for Serbian (Settings, under your languages): Latin (latinica) or Cyrillic (ћирилица). Engines used to pick their own, so both could end up on the same page. Now the AI is told which one to use, every new translation is converted to it when it is saved (whatever engine made it), the Serbian translations already saved are converted in the background, and the theme's and WooCommerce's own Serbian texts follow too. Cyrillic to Latin is exact, letter by letter; from Latin to Cyrillic, brand and model names, codes and short acronyms stay in Latin. Nothing has to be translated again.
+
+= 1.8.35 =
+* Improved: translated page addresses are now made from the whole translated title, like the original WordPress address. Long product names (more than six words) used to keep the original address in every language; they now get their translated address at the next hourly pass, with a 301 from the old one. Addresses already made never change. Developers can set a limit with the `trrocket_auto_slug_max_words` filter.
+* New: reCAPTCHA and hCaptcha speak the page language on translated pages (Contact Form 7, WPForms, Elementor Pro, Gravity Forms and any plugin that loads them).
+* Tested: WooCommerce e-mails sent from the admin (order status, customer note, «Send order details») reach the customer in the order language; the admin «New order» e-mail stays in the site language.
+
+= 1.8.34 =
+* New: 100% guaranteed. A sentence an engine keeps sending back unchanged is tried three times, then kept as it is and counted as done, with «translate again» if you want another engine to try. A failing engine (quota, network) never counts as a try.
+* New: pieces of code (symbols with almost no letters) are kept as they are in every language and never sent to the engine.
+* Fixed: with two languages of the same family on (German and Swiss German), the «flag + code» switcher showed «DE» twice; now it shows DE and DE-CH.
+* Fixed: sentences that a security or admin plugin (Wordfence, for example) hands only to a signed-in administrator were collected as page text and counted as missing in every language. Now only the script texts a visitor really receives are collected.
+* Fixed: a text shown elsewhere «flattened» into one line — a product's short description in Blocksy's compare table — now reuses the translations of its pieces instead of waiting for the engine.
+* Fixed: the «Step-by-step setup guide» link is back on the Start screen.
+
+= 1.8.33 =
+* New: «Translate my site» shows what it does in three steps, your languages as flags right above the button, and a bigger button. While it works you can Pause or Stop it, and a line shows the page being read or the sentence being translated right now.
+* New: «Stop» next to the hourglass. It stops every translation running now — in this tab, in other tabs and Labs in the background — and keeps what was already translated. Starting a second translation from another tab is no longer possible: it says one is already running, instead of translating the same sentences twice.
+* New: the translation quality of every engine (Fair, Good, Very good, Excellent) in the «Active provider» menu and on every provider card, on the same scale as the engine menu of the Translations page.
+* New: «Pause» in the «Translate with your browser» box, next to «Stop»; both are centred and easy to see, and the box explains itself in a short list.
+* New: in «Translate my site», a pencil to give MyMemory another e-mail address.
+* Improved: the Languages card is centred and easier to read, and «Save changes» stays visible at the bottom of the screen while you scroll the list of languages.
+* Improved: on the Translations page the list of pages loads 50 at a time with «Show 50 more», so a site with thousands of pages opens quickly; the search still finds every page.
+* Improved: Labs is reachable from the Simple view too.
+* Fixed: during a translation the percentage on the language button moved while the bar and «N strings still to translate» under it stayed at the figure of when the page was opened. They now move together.
+* Fixed: the hourglass came on when sentences were only reused, edited by hand or imported, as if a translation were running.
+* Fixed: lines of code from WordPress JavaScript templates («<# if ( closeType ) { #>») were collected as sentences that no engine can translate, holding a language at 99%. They are no longer collected, and the ones already collected are removed by themselves.
+* Fixed: the flag menu of «Custom language» did not close with Esc, and stayed open over the «i» of the next setting.
+
+= 1.8.32 =
+* New: «Translate my site» — one button, nothing to choose. In the Simple view the plugin reads every page, picks the engine by itself (your AI key if you have one, otherwise the free translator built into Chrome and Edge, otherwise MyMemory, free and official, for Firefox, Safari and phones), translates every language and puts it online. When it ends, a link opens your translated site.
+* New: MyMemory (Translated.net) as the free engine of «Translate my site» when the browser has no translator: no key, no account, about 5,000 characters a day — ten times more if you tick the optional box that lets MyMemory know your e-mail.
+* New: your site's own address (such as «example.com») is kept as it is inside every sentence, with DeepL, Google Cloud and the AI models, without writing it in Words & phrases.
+* Fixed: a text that is only an address — the site's name such as «example.com», a web address, an e-mail — is now kept as it is in every language and never sent to the AI. On one site it was the last sentence «to translate» in 13 languages, holding them at 99%.
+* Improved: on phones the floating language switcher shrinks to its flag (the names come back as soon as it opens) and steps aside while the page scrolls, so it no longer covers the button of a page's first screen. Nothing changes on computers, and a switcher that shows names only keeps them.
+* Fixed: a page explaining qTranslate or WPGlobus, with examples of their [:en]…[:] marks written in the text, was cut down to almost nothing: the examples were taken for real marks. Marks with a single language in the middle of a sentence are now left as they are written.
+* Fixed: after importing from Polylang, a page whose old copy in another language had been moved to the Trash kept showing that copy (still in the original language) instead of its translation. A copy in the Trash is no longer shown.
+* Fixed: OpenRouter withdrew the free model TranslateRocket tried first, so every batch began with an error before moving to the next model. Gemma 4 now comes first, and models OpenRouter no longer lists (checked once a day in its public catalogue) are skipped by themselves.
+
+= 1.8.31 =
+* New: «Still to translate» on the AI Translation page — every sentence still without a translation, with the languages it misses. Some are better left as they are (a code sample, a product code, a name): tick them and press «Keep the selected as they are», or «Keep all as they are». The original stands in those languages and the progress reaches 100%. Translations already made are never touched, and «Translate the selected again» undoes it.
+* Fixed: the translation of a text that shows HTML code as an example — a `<link rel="alternate">` line in an article about hreflang, or the meta description of such a page — was refused every time: the security check removed the code, which is part of the text, and an empty translation is not saved. A tag written exactly as in the original is now kept; scripts, styles and any tag the original does not have are still removed.
+* Fixed: on a translated page, text already shown in that language (a translation coming back from a cached piece or a widget) could be collected as a new sentence to translate — «echoes» that kept a site just below 100%. The e-mail address of the signed-in administrator is no longer collected either.
+
+= 1.8.30.7 =
+* Fixed: a site could stay at «99%» in every language for ever. A sentence with a mark that has no words of its own — a bold full stop between two sentences, which page builders such as Brizy write — came back from the AI with the two sentences joined and the mark gone, and the translation was refused every time. When a translation keeps losing its marks, the text between them is now translated piece by piece, with links and bold left where they are (the browser engine already did this).
+* Fixed: guests' reviews written in German, Italian or French on an English site stayed «to translate» in their own language: asked to translate them into the language they are already written in, every engine gives them back as they are. A text that is not in the site's language and that the whole chain of engines leaves unchanged is now kept as it is and counted as done. An English sentence an engine sends back untranslated still waits for a real translation.
+* Improved: the setup wizard shows a short list of languages — the most used, your visitors' and the ones you picked — with «Show all languages» and a search box that finds any of them; labels on the left and choices on the right, so it fits on one screen.
+* Fixed: Chrome's translator drops the capital letter at the start of a sentence («The pools» became «le piscine»). In-browser translation now keeps it when the original starts with one.
+
+= 1.8.30.6 =
+* Fixed: a REST request made from a translated page (/fr/wp-json/…, used by other plugins to load their apps, maps and lists) loaded every translation of the language into memory to translate its answer. On a site with WooCommerce and a 128 MB PHP limit the request died with «Allowed memory size exhausted» in the translated languages only. REST and AJAX answers now look up only the sentences they contain.
+* Improved: the setup wizard is one screen, in every browser: pick the languages and press «Finish & start translating» — no key, nothing else to choose. The engine and the switcher wait behind «More options». When the browser can translate every language you picked (Chrome and Edge on a computer) the homepage is translated in front of you; otherwise the wizard says how to go on without a key (copy and paste into any translator, a free AI key, or Labs). «Finish» waits until at least one language is ticked.
+* Fixed: arriving from the wizard, the in-browser translation of the homepage started without a click, and Chrome downloads a language only after a real click: it could sit at «Downloading the language model… 0%». When the language still has to be downloaded, the button now lights up and asks for that one click.
+* Fixed: after an error the in-browser translator was rebuilt without closing the old one; after a few errors Chrome refused them all («translation service count exceeded») and the page ended with 0 sentences translated.
+* Fixed: the German label of the wizard's «Finish» button.
+
+= 1.8.30.5 =
+* Fixed: translating the whole site in the browser, or with «Translate all», emptied every cache of the site (the plugin's own, the cache plugin's — WP Fastest Cache, LiteSpeed Cache, WP Rocket… — and the host's) after every batch of 60 sentences, about every 40 seconds for as long as the run lasted: a shop with 277,000 sentences ran a whole day without its page cache and got slow. A long run now empties the caches at most once every ten minutes, and once more when it ends; a page saved in the visual editor still shows at once.
+* Improved: every batch saved by the browser engine refreshes the translation maps once, not once per sentence.
+* Fixed: when a free engine (Groq, Cloudflare Workers AI, OpenRouter) answered «rate limit reached, try again in a few seconds» in bursts, a step of «Translate all» could spend over a minute waiting and retrying sentence by sentence inside one request — a proxy cuts it at 60 seconds and the run looked dead. The step now ends at once, says «the free engine asked for a short pause: the translation goes on by itself in N seconds», and resumes on its own.
+
+= 1.8.30.4 =
+* Fixed: the visual editor counted as missing the texts WordPress, the theme or WooCommerce already show in the page language («Search», the 404 page, the cart: «Tu carrito», «Ver mi carrito»...), so a page translated in full could show 73%. They now count as translated; a sentence where only a name was translated still counts as missing.
+
+= 1.8.30.3 =
+* Improved: the multilingual sitemap (/translaterocket-sitemap.xml) now lists every language version of a page as its own <url> with its own <loc>, each with the full set of hreflang alternates, as in Google's multilingual sitemap guidelines. Before, only the original address had a <loc> and the translations were listed only as alternates. Very large sites get an index of numbered files (/translaterocket-sitemap-1.xml, -2.xml...) under the 50,000 URL / 50 MB limits; Yoast, Rank Math, SEOPress and All in One SEO list them in their own index.
+* Improved: pages kept out of search engines are left out of the multilingual sitemap in every language: noindex in Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework (for the page or for its whole post type), password-protected pages, and WooCommerce's cart, checkout and account pages.
+
+= 1.8.30.2 =
+* Fixed: with Yoast SEO on a live (production) site, the canonical, og:url and schema address of a translated page still pointed to the original page (/nl/ons-verhaal/ said /our-story/). Yoast keeps each page's address in its own table on live sites; on translated pages it now builds the address of the language being shown. Pages in the original language and canonicals typed by hand are unchanged.
+* Fixed: with Yoast SEO on a live site, when the first visit to a page came in another language, Yoast could store that language's address and then give it as the canonical of the original page too. Yoast now stores addresses only from visits in the site's language.
+
+= 1.8.30.1 =
+* Fixed: with «Translate the addresses of pages and posts» switched off, the addresses it had made while it was on (from the translated titles) were still used in links, menus and breadcrumbs, so a link to the WooCommerce shop (/products/) became /fr/produits/ in French. Now they go back to the original address, and the old translated one sends visitors on with a 301. Addresses typed by hand in the editor are kept.
+* Fixed: the WooCommerce shop page reached at its translated address (/fr/produits/) showed an empty page or a 404 instead of the products.
+* Faster: on a big site that is translating, the TranslateRocket screens no longer count every language again whenever a sentence is saved. They show the last numbers at once and bring them up to date in the background, one at a time, after the page has been sent (the start screen of a 50,000-sentence, 13-language site went from about 30 seconds to under 4). Small sites still count right away.
+
+= 1.8.30 =
+* New: images, links and buttons get their own alt text, title and ARIA label in each language, even when the original has none. In the visual editor the image window shows the fields, a link or a button has «Properties» in its text window, and an icon with no text opens its own small window. They are kept apart from the sentences: never counted as «to translate», never rewritten by an engine.
+* New: the search box has colours like the language switcher — 12 ready-made looks (Light, Dark, Ocean, Violet…) plus six colours and the corners of your own, with the preview following every change. Without a choice the theme decides, as before.
+* Changed: suggestions while typing in the search box are off for new boxes; switch them on in TranslateRocket → Search.
+* Fixed: with «search in every language», a visitor reading the site's own language got the pages found in the other translations first, and the pages with the words in their title could be missing from the suggestions (WordPress's own search was also ordered by date). The site's language comes first, by relevance.
+* Improved: the Labs page lists everything the free plugin includes and what Labs adds, search box and per-language properties included.
+* Changed: «Write a review» now leads to Trustpilot.
+* Automatic translation: under the pages read, the number that matters — «Sentences left: 12,345 in 13 languages · about 4 days at today's pace». A page is read once but translated in every language, so «Pages read: 2867 of 4074» never meant 70% done. The pace costs no scan: one small option, reset once a day.
+* Fixed: since 1.8.27 the counters (translated, to translate, per language) could stay behind after a page was taken off the list, after new sentences on a new page, or after translations were deleted outside the plugin (phpMyAdmin, another plugin). They are counted again as soon as the plugin changes something, and are never older than 10 minutes (an hour on a big site, where counting is slow).
+* Faster: a translated page with many links (a menu listing every page, a long list of posts) looked up each linked page's translated address one by one — 15,000 database queries and 14 seconds for a page linking 5,000 pages, against 4 for the original. Now all the links are resolved at once: about 200 queries.
+
+= 1.8.29 =
+* Fixed: on a big site with a page cache that also empties the object cache on every purge (LiteSpeed, Redis), the «next steps» box and the counters were rebuilt on every wp-admin screen, and again after every saved translation: CPU gone on a 4.000-page site in 13 languages. The list is now kept in an option that survives purges, good for five minutes, and a saved translation only marks it to be redone — at most once every two minutes.
+
+= 1.8.28 =
+* Improved: on the «Automatic» page an engine you tick but that cannot work yet says so right under its name — conditions not accepted, «where it runs» set to the server only, or paused by the service — with a link to the one thing to do. Ticking an unofficial engine opens its conditions and lights up the box to tick, instead of saving an engine that then comes back grey.
+* Improved: without Labs, the locked engines explain in one line how to switch them on (get Labs, come back, tick them).
+* New: with Labs 0.9.13, under Advanced you choose how hard the background translation works on your server: Light (1 page every 2 minutes), Normal (3 pages a minute) or Fast (6 pages every 30 seconds).
+
+= 1.8.27 =
+* Fixed: on a big site (hundreds of thousands of translations) the check that decides whether the progress numbers must be counted again was itself a scan of the translations table, run up to 26 times on every admin screen. It is now one index-only query per screen.
+* Improved: TranslateRocket Labs 0.9.12 no longer counts the sentences still to translate in every language on every wp-admin screen: only when a browser engine (Chrome's translator, Google unofficial) may work there, and keeping the last count for a while on a site that is translating.
+
+= 1.8.26 =
+* Fixed: with Themify's page cache on (Themify Ultra and the other Themify themes, Themify Builder), the first language a page was shown in was served to every visitor afterwards: a Polish site showed its Polish home page on /de/ and /en/, and the language seemed to change at random from one page to the next. Themify now keeps one copy per language, and its cache is emptied together with TranslateRocket's.
+
+= 1.8.25 =
+* Fixed: on a big site translating in the background with every language still offline, the site's whole page cache (LiteSpeed, WP Rocket, Breeze…) was emptied every ten minutes and rebuilt, for pages no visitor could see yet: CPU at 65% with spikes on a 4.000-page site in 13 languages. While every language is offline, the background work now leaves the site's caches alone; they are emptied the moment a language goes online.
+* Improved: TranslateRocket Labs 0.9.11 no longer clears a language's maps on every page when nothing was translated into it (17 writes per page saved).
+
+= 1.8.24 =
+* Fixed: «Translate all» could stop with a couple of sentences left and no word about them, when its time ran out while asking the engine again for single sentences. It now goes on until they are done.
+* Fixed: a long name the engine rightly gives back unchanged (a region such as «Aisén del General Carlos Ibañez del Campo» in WooCommerce's list) stayed «to translate» for ever. It is now saved as it is.
+* New: the «Automatic» page shows what is being translated right now — the engine, the page and the language — with an hourglass on that engine. It is rebuilt every 30 seconds and disappears by itself when the work stops, even if a step is cut short.
+* New: «Pause» and «Resume» on the «Automatic» page, «Just finished» with the last pages completed (each opens in its translated language), and «Every engine is resting until…» when the free engines are taking a break.
+* Improved: the pages line is always there: how many pages the site has, and once started how many are read and how many are left.
+* Improved: ticking an engine on the «Automatic» page saves it at once, with no «Save» button to look for at the bottom.
+* New: in the visual editor, the image window lists the texts of the image (alt text, title) with what visitors read now; a tap translates them.
+* Fixed: with another translation plugin active (GTranslate, Weglot…), the visual editor said «visitors now see» your language although visitors still see the other plugin. It now says so, with a link to Plugins.
+* Fixed: in the visual editor, clicking a link or button of the page before the editor had finished loading followed the link and left the page.
+* Fixed: the image window of the visual editor could not be closed with ✕ or Esc, and on phones its address box ran past the edge.
+* Fixed: WooCommerce products with more than 30 variations: the description, stock line and image texts of the chosen variation came back in the original language.
+* Fixed: oEmbed of translated pages: a translated address pasted into another WordPress site (or read through the discovery link) answered «not found». It is now recognised, with the title in its language; languages still offline stay private.
+* Fixed: Brizy and Brizy Pro: on translated pages the photos disappeared and links pointed to «/it//page/», because Brizy builds them from the site address. Photos and links now work in every language and in the preview.
+* Fixed: addresses of files built by other plugins (images, styles, scripts under wp-content) no longer get the language in them, which made them «not found» on translated pages.
+* Improved: big sites while they translate: the «Automatic» page and the admin screens no longer count every language again each time a sentence is saved — on a site of 60,000 sentences and 14 languages, from about 10 seconds of database work every 30 seconds to under half a second. The numbers may be a minute or two behind while the work runs.
+
+= 1.8.23 =
+* Fixed: on servers with a newer libxml (the HTML reader PHP uses), pages in non-Latin scripts — Arabic, Russian, Greek, Chinese… — could come out garbled («Ø / Ù») in the translated pages and in the visual editor, because libxml ignored the UTF-8 hint it was given. Pages are now read in a way that does not depend on that hint, on every version.
+* Fixed: on child pages, the hreflang tags and the language switcher now use the translated address of every parent in the chain, as the sitemap already did, instead of a mix of translated and original ones.
+* Fixed: hyphenated words such as «Wi-Fi», «On-line», «on-site» or «pre-sale» were taken for language codes and left untranslated.
+* Fixed: in block-theme menus, a menu item with sub-pages was read as one sentence with its sub-menu hidden inside, and could stay in English; the language names in the switcher are no longer translated («English» stays «English»), as in classic menus.
+* Fixed: a long sentence that an engine sends back unchanged is no longer saved as translated: the next engine is tried, or it stays to be translated.
+* Fixed: «Translate all» stopped when a step answered with an HTML page instead of data (for example while the server's object cache was restarting). It now waits and tries again by itself.
+* Improved: the TranslatePress importer works in steps of 20 seconds that continue by themselves, so large sites (tens of thousands of translations) import on hosts that cut requests at 30–60 seconds.
+* Improved: the «Automatic» page says «Paused» when the reading of the site is paused, with a link to resume it in Labs, and estimates the days left from when it was resumed.
+
+= 1.8.22 =
+* Fixed: a child page whose parent has a translated address but which has none of its own in a language (/ja/特長/block-theme-menus/) answered 404, and so did its old address after the redirect. It opens now.
+* Fixed: on a page that does not exist, the language switcher led to the same missing address in every other language; it now leads to each language's home page, so visitors and search engines no longer walk from one 404 to the next.
+* Fixed: with a Groq (or other) key saved but no engine marked as active, «Translate page» in the visual editor tried the browser's own translator — absent in Firefox, Safari and on phones — and reported «could not be translated». The first ready engine is used, as «Translate all» already did. The setup wizard also makes Groq the engine when «Free AI» is chosen with a key already saved.
+* Fixed: right after «Translate page», a sentence with a link or bold words showed its marks («<1>our story</1>») in the editor until the page was reloaded. The links and bold words are put back at once.
+* Fixed: after the setup wizard, the Translations screen said «0 strings detected» and «Everything is translated» although the home page had just been translated. When you open a translated page, the site now reads the original page once in the background so its sentences are counted; with nothing found yet the button says «scan the site first».
+* Fixed: «Translate all» with Groq's free plan could stop halfway without a word when Groq asked for a pause of a second or two (its limit per minute), because Groq's message about its per-minute limit mentions «billing» and was taken for an empty account. A rate limit is never taken for a spent quota any more; the pause the provider asks for is waited out, and the screen says the translation goes on by itself.
+* Fixed: the background cache warm-up kept asking the site for its own pages even when the server could not answer itself (every request waiting 15 seconds), keeping PHP busy on small hosts. After the first time-out it now waits 30 minutes.
+* Fixed: a sentence the engine translated but whose link marks it lost was kept in the original language and counted as translated. It now stays to be translated, and is tried again.
+* Fixed: links your theme writes with the language already in them (/it/support/) now get the page's translated address too, instead of going through a redirect on every click.
+* Improved: the welcome notice no longer asks you to pick your languages after you have finished the setup wizard; the plugin's description in the Plugins list says that no API key is needed.
+
+= 1.8.21.1 =
+* Improved: translated page addresses come first from the menu label of the page (short: «How it works» → /it/come-funziona/), then from its title only when the title is short (six words at most). A page whose title is a whole slogan keeps its original address instead of getting a very long one.
+* Fixed: punctuation of every script is left out of translated addresses (Japanese and Chinese «、» and «。», Spanish «¿», «!»…).
+* Fixed: accented letters follow the address's own language (German «Über» → «ueber», «Datenschutzerklärung» → «datenschutzerklaerung»), and a menu label or title left the same in a language (a brand, a name) makes no address.
+* Fixed: switching «Translate the addresses of pages and posts» off now stops the work already running in the background at once.
+
+= 1.8.21 =
+* New: translate your site with the chat AI you already have — ChatGPT, Gemini, Claude… — with no API key (Import screen). Download the sentences of a language in files small enough for a chat (only the missing ones, to complete it, or all of them, to have it checked), give each file to the AI with the ready-made instructions, and import the file it gives back, or paste its answer. Every row is checked on import (tags, placeholders, rows moved, sentences left untranslated, code added) and the report says what was skipped and why; one link undoes the whole import. Works in steps on large sites.
+* New: translated page addresses. Settings → «Translate the addresses of pages and posts»: each page, post and product gets in every language the address made from its translated title (/it/chi-siamo/), the links of the site follow, and the original address answers with a 301. Addresses typed by hand are never changed, and an address never changes once made. On for new sites; sites updating keep their addresses until they switch it on.
+* New: «Language switcher» in Appearance → Menus. Add it to any menu, anywhere — top level or inside a submenu, in several menus at once — and it becomes your languages, in the style of the Switcher screen. Thanks to the shop owner who suggested it.
+* Fixed: in the visual editor, «Restore original» on a theme or shop label (like «Add to cart») put back the label as WordPress had already translated it, so nothing changed for visitors. The editor now shows and restores the real original.
+* Fixed: child pages with a translated address (typed by hand or made from the title) answered 404; the whole address is now translated, parent pages included, in the links and in the sitemap.
+* Improved: «Translate again» and its «Undo» work in shorter steps (about five seconds).
+
+= 1.8.20.3 =
+* Fixed: on large sites, «Undo» after «Translate again the sentences that contain them» stopped after its first step, leaving part of the translations aside (they were kept, and a second click put them back). It now goes to the end by itself. Each step is also shorter (about five seconds).
+
+= 1.8.20.2 =
+* New: «Also in these menus» on the Switcher screen. Sites with one menu on the computer and a different one on tablets and phones can now have the languages in both: tick the other menu — a place of your theme, or any menu by name, which also covers the phone panel of Blocksy, Elementor's Nav Menu and other headers that call the menu itself. Before, the languages went into one menu only. Thanks to the shop owner who asked.
+
+= 1.8.20.1 =
+* Fixed: «Translate again the sentences that contain them» ended in «Request Timeout» on large sites (many languages, a long glossary). The sentences are now read once, a block at a time, and the work goes in steps of a few seconds, with a progress page that carries on by itself; «Undo» works the same way. On a test site with 60,000 sentences, 14 languages and 150 glossary terms, finding them went from 180 seconds in one request to under 7. Thanks to the shop owner who reported it.
+
+= 1.8.20 =
+* Improved: when an AI engine refuses a request, the visual editor now says why in plain words and stops — a key that is wrong or out of credit, the daily limit reached — with a link to fix it, instead of leaving the page half translated with a row of warnings. A busy service (429, 5xx, timeouts) is tried again by itself up to three times.
+* Improved: the setup wizard tries your Groq key with one word as you finish. If Groq refuses it, the last screen says so at once, with the link to copy it again — or the way to translate in your browser without a key — instead of «You're all set».
+* New: at the end of the first translation, if the language is still visible only to you, the editor offers «Show it to visitors» — one click and visitors see it, with the language switcher.
+* New: «Translate again the sentences that contain them» on the Exclusions screen. After adding names or glossary terms, only the translated sentences that do not respect them go back to «missing», in every language, and are translated again with the new rules. One link undoes it. The glossary is now also passed to AI engines with each request.
+* Fixed: the site scan now visits category, tag and shop archive pages too, so their texts — SEO titles and descriptions included — are collected and translated even if nobody has opened them yet. Thanks to the shop owner who reported it.
+* New: «Also in the phone menu of your theme» on the Switcher screen. Themes like Blocksy have a «mobile» menu place; when it holds another menu (categories, for example), untick it and the languages stop appearing twice. Phones without the main menu still get the floating switcher.
+* Fixed: on Apache servers, if the site's rewrite rules were saved while a translated page was being served (by WP-CLI or by a plugin that refreshes them during a visit), .htaccess could get «RewriteBase /it/» and every page answered with an error. The rules are now always written with the site's own address.
+* Fixed: Cloudflare Workers AI with an e-mail or a wrong value in the «Account ID» field: the right account is now found from the token and saved, instead of failing every request.
+
+= 1.8.19 =
+* Improved: right after the setup wizard, «Translate my homepage now» translates your homepage by itself with the engine you just chose — you watch it turn into your language. Before, the page opened still in the original language and the translation was behind two buttons, so some of you thought nothing worked.
+* Faster: «Auto-translate everything with AI» in the visual editor sends ten sentences per request and saves them together, instead of two requests for every sentence. A homepage takes seconds instead of minutes.
+* Fixed: the page counter in the editor bar now moves while the page is being translated, instead of staying at 0% until the end.
+
+= 1.8.18 =
+* New: cache warm-up. Each time TranslateRocket clears the caches, a minute later the home and the most visited pages of every language are visited again in the background, a few at a time, so the next visitor finds them ready instead of waiting for the page to be built. The pages come from the visit statistics, or from your menu. It runs only with a page cache (ours, WP Rocket, LiteSpeed, Breeze…), waits when the server is busy, and can be switched off in Settings.
+* Fixed: with Complianz, consent given on a translated page was stored for that language only (/it/), so the cookie banner came back at every change of language. Consent now covers the whole site, as with the other multilingual plugins Complianz knows.
+* Fixed: with LiteSpeed Cache, REST answers loaded by a page (maps, sliders, «load more») could be cached in one language and served to all of them. Answers asked by a page of the site now stay out of the page cache; calls from apps and other servers are cached as before.
+* Fixed: «link on the whole box» of page builders now leads to the page in the visitor's language: Essential Addons' Wrapper Link, Premium Addons' element link, Divi Supreme's lightbox, clickable columns and Divi 4's module, row and section links. Developers can add more attributes with the trrocket_url_attributes filter.
+
+= 1.8.17 =
+* New: «Translate the addresses of categories and tags» (Settings, next to SEO meta). On, as before, each language uses the translated name: /de/product-category/drucker/. Off, every language keeps your own slug: /de/product-category/printers/ — the links, the hreflang tags and the language switcher all follow, and translated addresses that search engines already know move to the plain address with a 301. For shops whose category addresses are already indexed. Developers can choose per taxonomy with the trrocket_translate_term_slugs filter.
+
+= 1.8.16 =
+* Fixed: on WooCommerce shops, translated product category and product tag addresses answered 404 (for example /de/product-category/drucker/). The links used the translated name, but the address was not recognised when a visitor opened it. Custom category bases, subcategories and any public taxonomy are covered. Thanks to the shop owner who sent the details.
+* New: when a category or tag is renamed, or its translation is corrected, its translated address follows, and the old address sends visitors and search engines to the new one with a 301. Slugs imported from other plugins are left as they are.
+* New: every AI engine card shows the recommended model, with a «Use it» button; in the model lists the recommended one comes first and is marked. Groq and OpenRouter lists updated after a translation test of their free models.
+* New: «Use this engine» on every engine card. Switch an engine off and it is never used, not even as a fallback, while its key stays saved (for example when the account has no credit left).
+* Improved: «Test this text» lets you choose the language to translate into, refreshes the «free requests today» counter at once, and warns when the result mixes in letters of another alphabet, a sign that the model does not suit that language.
+* Improved: search across all languages runs one database query instead of one per language: on sites with many languages each suggestion is several times faster.
+* Fixed: text added by JavaScript inside an area listed in «Exclude selectors» was still collected when an administrator viewed the page (for example a help-desk plugin showing tickets). It is now skipped, like the rest of the area.
+* Fixed: OpenRouter's «no endpoints found» on a free model now says that the model's free provider is not answering, instead of «the model does not exist».
+
+= 1.8.15 =
+* Faster pages for your visitors while translations run in the background: Labs, WP-Cron and WP-CLI now clear the site's caches (page cache, Breeze, LiteSpeed, Varnish, object cache) at most once every ten minutes, instead of after every page. The last change is still shown within ten minutes; what you edit by hand is shown at once, as before.
+* An engine that is only resting (DeepL paused after refusals, a free engine that has used its share for the hour) is no longer logged as «AI translation failed» for every language and step: one «Translation is waiting» line, with the time it goes on. Real failures are still logged as before.
+* The «i» buttons of the overview link to the page of translaterocket.com that explains each feature, in your language when the site has it.
+
+= 1.8.14 =
+* Faster and lighter «Translate all» on small servers: each step writes to the options table about 80% less (the maps were flushed after every sentence, with a scan of the whole table each time) and runs about half the database queries; the settings are read once per request. Thanks to Isis for the PHP slow log that pointed straight at it.
+* «Translate all» goes on by itself after a 502, 504 or Cloudflare 524 from your server, waiting a little longer each time, instead of asking you to press the button again.
+* One translation at a time on the site: a second tab, or Labs in the background, waits for the one running instead of loading the server with several PHP processes at once.
+* New WP-CLI command: wp translaterocket translate --lang=zh (or --all), with --engine, --batch and --pause. Translate the backlog in one low-priority process, away from your visitors.
+* DeepL that keeps refusing a key rests an hour, then a day, then a week, instead of being asked again every hour; «Test» on the AI screen tries it at once.
+* The daily character cap for paid AI and DeepL's rest are kept in the database: a cache purge (object cache, Breeze, WP Rocket, LiteSpeed) no longer resets them.
+* When Chrome's built-in translator does not start (its model stays at 0%, or it stops with an error), the Translations screen offers a free Groq key at once.
+* Block themes: a different Navigation menu per language now works with Twenty Twenty-Five as installed (WordPress showed the newest menu in every language), and the menu chosen for a language is left as written.
+* Fixed: automatic updates could be rolled back on slow hosts. Right after an update WordPress loads the home page once to check for errors, and that request ran the database upgrade of the new version; on a shared host it could pass the 50 seconds WordPress waits, and the update was undone. The upgrade now runs on the next request, one request at a time.
+* Fixed: the safety net that removes key-like strings from the diagnostics report did not match anything since August; keys you had configured were always removed.
+
+= 1.8.13 =
+* New: The SEO Framework. Its sitemap is a single list, so the translated pages were in no sitemap: now every translated address is inside it. Its og:locale was printed twice on translated pages; now once, and a repeated og:locale from any other SEO plugin is removed too.
+* New: «Read more» in the ⓘ buttons of engines, limits, bots and search opens the page that explains the feature on translaterocket.com, in your admin language when the site has it.
+* New: a «Step-by-step setup guide» link in the setup wizard and on the Start screen.
+* Improved: the box that describes the chosen engine on the Translations screen is easier to read — one tile per fact, the quality with its bars. «All free» in the overview is now a green label.
+* Fixed: the «Crawlers» checkbox on the AI screen was saved but did nothing, because a visit never starts an AI translation. The row now says so instead of offering a switch with no effect.
+* Fixed: the help of «Fallback priority» said that providers left on «—» stay out of the chain; they are used after the numbered ones, and the text now says so.
+
+= 1.8.12 =
+* Fixed: links inside translated pages now use the translated slug of the page they point to — a button to «/start-here/» leads an Italian visitor to «/it/inizia-da-qui/», not «/it/start-here/». The source-slug address, if someone still reaches it, moves there with a 301, so canonical, hreflang, the switcher and the sitemap all name the same page. Thanks to Tommaso for reporting it.
+* Fixed: in the Simple view, «Translate» next to a language only opened the Translations screen, and nothing seemed to happen. It now starts the translation with the engine in the menu.
+* Fixed: the percentages count only sentences that are on a page of the site. Sentences of pages rewritten or deleted, and pieces of pages read directly through the REST API by crawlers, kept a fully translated site below 100%. «Translate all missing» skips them too, so no engine time goes to text nobody sees.
+* Fixed: a code example made only of tags (an hreflang snippet in a tutorial) is not a sentence any more; ones already collected go with the update.
+
+= 1.8.11 =
+* Fixed: sentences nobody but the administrator ever sees were counted as «still to translate», and a fully translated site showed 63%: the labels of the editor WordPress loads for a signed-in admin (quicktags, links, media), the descriptions of the REST routes read by the dashboard in the admin's language, and sentences of a page rewritten weeks ago. None of them is collected any more, and when a page is read again whatever was last seen on it more than two days ago leaves its count. Sites that already have such sentences: open the page again as an administrator and they go.
+* Fixed: addresses, paths, domains, bare tags and language codes («https://…», «/de/», «<head>», «en-GB») were collected as sentences and, as nothing can translate them, kept every language short of 100%. They are left out now, and the ones already collected go with the update (those somebody translated stay).
+* Faster Translations screen: up to 200 pages the list is drawn at once and the search box, «Only pages still to translate» and the column sort work in the browser, with no request to the server — on a shared host each one used to wait for WordPress to start. Larger sites keep the 50-rows-at-a-time list.
+
+= 1.8.10 =
+* Faster suggestions in the search box: while a visitor types, the answers now come from a light endpoint (suggest.php) that starts only a slice of WordPress — no plugins, no theme — instead of the REST route, which on a shared host took 2–7 seconds, nearly all of it WordPress starting up. Measured on the same site: 0.2 s instead of 3–4 s, with exactly the same results. If a host blocks direct access to plugin files, the box falls back to the REST route by itself. The index keeps the address, title and kind of each page in a small new table, built once in the background after the update; the kind of page («Product», «Page») follows the language of the page.
+
+= 1.8.9 =
+* Fixed: on WordPress Playground (the «Live Preview» on wordpress.org) and on any site that runs on SQLite, a sentence corrected in the visual editor and the translations brought in by the importers were not saved: one database query was MySQL-only. It now works the same on MySQL, MariaDB and SQLite. The Live Preview also opens on a demo page already translated into Italian, Spanish, German and French.
+* Improved: the search box «in the header menu» now appears in block themes too (the Navigation block of Twenty Twenty-Five and the like), on the computer and inside the phone menu.
+* Fixed: in the full-screen phone menu of block themes the language names were white on white — only the flags could be seen. There they now take the colours of the theme, like the other links.
+* Improved: a product never opened in a language is found by its translated title and excerpt (the search index is rebuilt once); while suggestions are on their way a small wheel turns in the search button; «Filters» opens as a button.
+* Improved: the «Save changes» bar stays at the bottom of the form and floats only when there is something to save, instead of covering the languages; the preview of the icon search styles opens the panel inside the frame, on the phone too.
+* Fixed: a tag between two words of a title no longer glued them together in the suggestions.
+
+= 1.8.8 =
+* New: Simple and Advanced view. Simple shows only what is free and immediate — choose the languages, press «Translate», put the language online — in three steps at the top of the plugin and three entries in the side menu; everything else is one click away under «Advanced». Nothing was removed.
+* New: «Search» screen. The search box that searches in the language of the page has its own screen, after Switcher, with profiles (header menu, phone menu, bottom of every page, shortcode or block), four looks (field, rounded field, magnifier that opens a field, magnifier that opens the search over the page), width, placeholder, computer/phone visibility, suggestions while typing, the kinds of content it searches, search in every language, and filters for the visitor (always in sight or behind a «Filters» button), with a live preview at computer and phone width.
+* New: sentences an engine cannot translate (a name, text not in the site's language) are kept as they were and the page counts as complete, instead of staying at 89% forever. The notice says how many, with a link to see them in Translation memory («Only kept as they were»); «Translate again the kept ones», in a page's «⋯» menu, tries them with another engine.
+* New: «Recommended: …» under every option where it applies, in all 15 languages of the plugin; quality bars and a gear (to its settings) next to every engine in «Translate with»; the engine's details are a tidy grid.
+* New: on deactivation, a box offers immediate free help (keep the plugin active and open a ticket), the Simple view, and an optional e-mail to be contacted about that problem only, with consent and deletion after six months.
+* Improved: the pages list shows «Translate» (with the engine chosen above), «Review» and a «⋯» menu (open the sentences, visual editor, translate again the kept ones, start over, hide) instead of a row of similar buttons; the list and the «Only the pages still to translate» box show that they are loading; «Next steps» leaves the side menu (its drawer stays on every screen in Advanced).
+* Improved: numbers, dates and euro follow the plugin's language, not WordPress'; the switcher presets light up at once and the preview shows it is redrawing; the menus-per-language explanation says where menus are made, with a link to Appearance → Menus; the texts of the editor blocks (Language switcher, TranslateRocket search) are in the plugin's language.
+* Compatibility: cookie banners of iubenda, Cookiebot and Usercentrics get the language of each page and their legal texts are never translated (iubenda: one policy per language); Aruba HiSpeed Cache and the host caches are cleared when a translation changes; Slider Revolution 7 slides and WoodMart elements are translated.
+* Compatibility, from a reading of what fourteen other multilingual plugins fix for their users: WooCommerce now lists TranslateRocket as compatible with high-performance order storage and the block checkout; the mini-cart no longer shows the previous language after a switch; where a form, a booking or a checkout sends the visitor next (AJAX answers) keeps the language; the e-mails of any plugin to the visitor (membership, booking, newsletter) go out in the language of the page, only when sent to the address the visitor typed; CookieYes and every theme or plugin that draws HTML from a template script are collected and translated; Ajax Search Lite and FiboSearch find the pages when the visitor types in their language; /it/page and /it/page/ no longer answer both (301 to the one your permalinks use); Google Site Kit no longer reports a changed home URL; WordPress' own sitemap lists the translated addresses.
+* Fix: the hourglass stayed on after a translation ended with a message; two switcher presets were both called «Soft» in Italian, German, Spanish and French; the free engines' counters showed English thousands separators.
+* 100+ new sentences translated in the 15 languages of the plugin.
+
+= 1.8.7 =
+* Faster on large sites (tested with 5,000 pages and 75,000 sentences): the counts of every language and of every page are kept until something really changes, instead of being counted again on every screen. The admin screens no longer slow down because of TranslateRocket (the next-steps panel could add 7 to 15 seconds to every page, the WordPress page list included); Translations opens in about 3 seconds instead of 15.
+* Faster search in the translated languages: the sentences are read once for all the words typed, with exactly the same results and order as before (about three times faster on a large site).
+* Fix: «Translate all missing with AI» and «Improve with AI» in Translation memory, and «Translate with AI» and the free Google translation in the page editor's TranslateRocket box, translated everything in one request and could end in «504 Gateway Timeout» on large sites. They now work in short steps: the memory offers «Continue translating», the editor box goes on by itself and shows how many sentences it has translated.
+
+= 1.8.6.1 =
+* Fix: on large sites, the «AI» button of a page and «Translate N missing» on AI Translation could end in «504 Gateway Timeout»: they translated everything in one request. They now work in short steps of about 25 seconds, like «Translate all missing», with a progress bar and a «Continue translating» button, so no request reaches the server's time limit. What was already translated is kept.
+
+= 1.8.6 =
+* Fix: a language kept offline while you translate it, and preview mode, sent visitors back to the same address over and over («too many redirects»; a redirect loop for search engines) instead of to the page in your default language. Present since 1.7.11.
+* New: one «Translate with» menu. The browser translator is in it (the default when you have no key), with every engine marked FREE (green), FREE with a daily limit, or paid — and under the menu, for the chosen engine: quality, limit, what it needs, where it runs and where your text goes. What is left of today's free limit is shown beside each engine.
+* New: visits per language, without cookies — how many visits each language gets, its most read pages, and the languages your visitors' browsers speak, with a hint when many of them read a language your site does not have yet. Off until you switch it on.
+* New: content per language — a «Languages» panel on every block and on every Elementor widget, section and container: show it only in some languages, or hide it in some.
+* New: a different menu per language, for classic and block themes.
+* New: other plugins doing the same job are detected. When a page cache is already active, TranslateRocket's own cache steps aside and says so; when two plugins optimize JavaScript, a warning says to keep that on in one only. More cache plugins are cleared when a translation changes (Hummingbird, FlyingPress, WP Engine, Kinsta, Varnish).
+* New: the Translations screen shows 50 pages at a time with «Show more», and searches, filters and sorts on the server — fast with thousands of pages.
+* Improved: the overview — every row opens its settings, with clearer green checks.
+* Improved: when DeepL refuses a key that has not used its allowance, the message says so with DeepL's own words and the code its support asks for; DeepL rests for an hour and the next engine carries on.
+* Fix: importing from TranslatePress skips its rows that are not real translations.
+
+= 1.8.5 =
+* New: search in every language. On a translated page the site's search box finds pages by their translated text (title, excerpt, content, Elementor), never by menus, buttons, footers or cookie banners. The theme's search box, Elementor's search widget and the Search block work as they are. A switch with an info button turns it off.
+* New: the plugin's screens in six more languages: Turkish, Indonesian, Simplified Chinese, Korean, Arabic and Persian.
+* New: when a new version of TranslateRocket or Labs is out, a pill beside the version and a notice with «Update now» say it inside the plugin — red when it is a security release.
+* New: Next steps recommends automatic updates, with one click for TranslateRocket and Labs, and says so honestly when the host has turned them off.
+* Improved: an AI provider's error is said in plain words with its HTTP code (no credit, wrong model, text too long, safety filter, firewall or proxy page, timeout, DNS, SSL…), the provider's own answer under «Technical details»; «Load available models» and the provider test say the same.
+* Improved: a provider's daily limit (for example Groq's tokens per day) is said as a daily limit, not «wait a minute», and the notice shows only on TranslateRocket's screens, without the provider's account codes in sight.
+* Improved: simpler screens — Languages, Translations, Automatic, AI, Switcher, Memory, Next steps in front and the rest under «More»; the translation memory in pages; the list of 80 languages folded until you open it; the «pages changed» notice only on Translations; Labs marked FREE in green.
+* Fixed: «Scan site» stopped after 1,000 pages and posts: on a site with 5,600 pages the rest stayed at 0/0. It now visits every published page, post and product, a block at a time.
+* Security: the cache of translated pages no longer stores the page of a visitor who unlocked a password-protected post, has their name saved for comments or has a cart — no password-protected page is cached at all.
+* Security: the wording collected from WooCommerce emails leaves out the order number, the details under each item (gift card codes, licence keys) and the note written to the customer.
+* Security: in the editor's translation panel, a user who is not an administrator works only on the sentences of their own page, not on the header, menu and footer shared by the whole site.
+* Security: a tag left open in a translation is shown as text, never as markup; the site's requests to itself follow WordPress's own SSL setting (https_local_ssl_verify).
+* Labs 0.9.3: «Translate the whole site» goes on from where it was — pages already translated in every language are skipped, also in a job already running — with Pause and Resume; each page stops after 45 seconds and comes back, instead of being cut by the server's time limit.
+* Labs 0.9.3 (security): links for external collaborators are kept encrypted in the database, a whole-site link no longer shows private or password-protected pages nor e-mails, the history export is safe to open in a spreadsheet, the support access acts only through TranslateRocket's own code in wp-admin too, and the background reading of a page never follows a redirect to another site.
+
+= 1.8.4 =
+* Security: the translation panel in the post editor works on published content only, and removing a page's translations or running the AI or Google from it is for administrators. A Contributor's draft could reach the home page's translations.
+* Security: only an administrator can send the visitors of a translated page to another site.
+* Fixed: «Save» and «Import» in the translation panel of the post editor saved nothing.
+* Labs 0.9.2 (security): the support access is limited to TranslateRocket's own tools on the site too, and the Labs page and the domains per language stay the owner's.
+
+= 1.8.3 =
+* New: on Translations, small labels under each page say who translated it in this language and how many sentences each — an AI provider, a free Labs engine, this browser, the visual editor, by hand, an import or reuse. A page translated in several ways shows several labels.
+* New: choosing MyMemory under «Translate with» shows a box for the e-mail address that raises its free limit from about 5,000 to about 50,000 characters a day, with a button to use the site's address and a Save button that keeps it at once.
+* Fixed: «Plugin language» now also applies to the Labs texts shown in TranslateRocket's pages, such as the conditions of the Labs engines.
+* Fixed: the «Translate with» row stays in one line, the notes under it and the «Translate with your browser» box take the full width.
+
+= 1.8.2 =
+* Fixed: a network problem, a gateway timeout (502, 504, 524), a firewall or a provider not available in your server's region no longer reads «The provider refused this API key». The HTTP code now decides the message, and is shown with it; the provider's own answer is under «Technical details».
+* Improved: «Translate all missing» runs in short steps of about 25 seconds with a progress bar, saving and continuing by itself. No single request comes near the 100-second limit of Cloudflare and of many hosts.
+* New: «Sentences per request» in AI Translation → Usage & limits (Automatic, 5, 10, 20, 50): fewer for a slow or distant provider, more on a quick connection.
+* Improved: requests that meet Cloudflare's 520, 522 and 524 errors are tried again, like 502, 503 and 504.
+
+= 1.8.1 =
+* New: «Translate with» on the Translations screen: choose the engine — your priority order, one AI provider, a free engine from Labs, or this browser. The menu says which engines are official APIs and which are unofficial endpoints, and warns when a Labs engine is chosen. Engines that are not ready stay visible with what they still need; the choice is remembered and also used by the «AI» button of each page.
+* Improved: the language switcher is one switcher in one place. «Where to show the switcher» now offers Header and Footer: one profile for the header menu, another for the row at the bottom of every page, each with its own look. Sites that had both in the same profile keep them: the bottom row moves to a new «footer» profile with the same look.
+* Improved: «Your site, live» on a phone opens the theme's ☰ menu to show the languages, without scroll bars; a footer profile shows the bottom of the page.
+* Fixed: a page counted its images and the sentences deleted since, and stayed below 100% with nothing left to translate.
+* Fixed: the «AI» button of a single page no longer sends image addresses to the engine (a translated address made the image disappear).
+* New: a small ⓘ on every line of «Everything you can do — all free», with more detail on each feature, in TranslateRocket and in Labs.
+* Improved: the hourglass of a language shows only while its number of translated sentences is really going up; if the live numbers cannot be refreshed, it goes off instead of standing still.
+* Improved: the «AI» button of each page is there also without an AI key, when another engine of the menu works.
+
+= 1.8.0 =
+* New: «Automatic translation», one page to switch it on and watch it work. A bar for each language moves by itself while the page is open, an hourglass marks the language being translated right now, the engines are one list in the order really used, and a language can go online by itself once it is fully translated (it waits until the whole site has been read).
+* New: «Everything you can do — all free» at the top of the plugin: what TranslateRocket does on your site, with its state and the page where it is set, and what the free add-on Labs adds.
+* New: «Test this text» in every AI provider: a short sentence of your choice, translated with the saved key (it costs almost nothing). A green «Tested» tick stays until the key or the model changes.
+* New: free setup on request — ask from inside the plugin and we configure TranslateRocket on your site.
+* Improved: the bar and percentage of each language open its translations; the Translations page shows a small progress bar under every flag; «Published, or still being translated?» and «Progress» are now one table.
+* Improved: the language in a block-theme header menu is one button, as in the preview — the arrow inside, no underline.
+* Improved: Cloudflare Workers AI finds the Account ID from the token, and says so plainly when the one typed is wrong; a free provider that used up today's requests says so, instead of «add the API key».
+* Improved: the loading indicator of the switcher's live previews, header and bottom of the page, with words; a note explains when the live preview is not shown, and where the row at the bottom of every page is set.
+* Improved: when the browser cannot translate a page, the help suggests a free Groq key (the free Gemini plan may not be offered to users in the EU and UK).
+* Improved: the question on deactivation offers one-click answers, an optional e-mail for a reply, and says that support is fast and free.
+* Fixed: a language with nothing collected yet showed «100%».
+* For developers: the filters trrocket_language_base and trrocket_language_from_host let an add-on give a language a domain of its own; trrocket_auto_engines, trrocket_auto_status and trrocket_auto_save connect it to «Automatic translation».
+
+= 1.7.12 =
+* Fixed: a redirect set with Redirection (or by any plugin that uses WordPress' redirect) sent a visitor on /it/old-page/ to the new page in the source language. The language of the address the visitor started from is kept.
+* Fixed: in lists on a translated page, the titles of password-protected and private posts («Protected: …», «Private: …») stayed in the source language: WordPress localizes that prefix on every page. The prefix is now set aside and the title translated.
+* Tested with 25 more plugins (Essential Addons, Jetpack, Dokan, Ajax Load More, WPCode, Advanced Ads, SEOPress, The SEO Framework, CoBlocks, Essential Blocks, Genesis Blocks, Shortcodes Ultimate, Strong Testimonials, Easy Table of Contents, AddToAny, Everest Forms, Asgaros Forum, Restrict Content, WP Recipe Maker, Booking Calendar, Woo Variation Swatches, WP Show Posts, WP-PostRatings, Simple Lightbox, Instagram Feed…), with the language switcher in the menu of Astra, OceanWP and GeneratePress, with a right-to-left language, with a site whose source language is Spanish, and with WordPress' own Query Loop pagination, comments, password-protected posts and search on translated pages.
+
+= 1.7.10 =
+* Fixed: the excerpts of the «Latest posts» block (and any sentence ending with a «Read more» link WordPress writes itself) stayed untranslated: WordPress localizes that link on every page, so on /it/ the sentence never read like the one collected. The link now keeps its place and its words, like a date, and the sentence around it is translated.
+* Improved: the «your site, live» card of the switcher customizer shows a loading indicator instead of a white box while the page is drawn.
+* Tested: a site whose source language is not English (Spanish at the root with /it/ and /en/), the language switcher in every placement × layout on a block theme and on a classic theme, and every button of the plugin's admin pages clicked in a real browser.
+
+= 1.7.9 =
+* Security: a translation can never carry markup its original did not have — whatever brought it in (an AI answer, an import, a paste, another plugin). Scripts, event handlers and foreign tags are removed when the translation is saved, in one place for every channel; texts translated through gettext are escaped when their source had no markup; a translation placed inside a script is encoded so «</script>» cannot end it.
+* Security: a visitor can no longer make the site collect texts from invented «AJAX» addresses, read the translations of a language that is offline, or fill the page cache with spellings of the same address; the editor side panel only saves the strings of its own page; the universal importer reads this site only.
+* Fixed: the «Import pasted translations» of the editor side panel now pairs lines like the strings page (a line without a number continues the one before it).
+* Improved: the switcher customizer tells you when the header menu shows another profile, with a one-click «Use this profile in the header menu».
+* Fixed: a sentence with a bold or italic part that has no letters («Price <strong>25%</strong> off tonight», «<em>€</em> 1.234,56») is now collected whole; it used to be cut in two and the second half stayed untranslated.
+
+= 1.7.8 =
+* Fixed: importing translations by copy and paste (Google Translate, DeepL…) matched a line without a number to the sentence in the same position, so a long text that the translator split over two lines pushed its second half onto another sentence — a cookie banner could end up showing a blog post. A line without a number now continues the line before it, and a translation that cannot belong to its original is skipped.
+* Fixed: clicking a colour preset in the switcher customizer now redraws the «your site, live» preview at once, and the preset's colours are applied to the language item in your header menu too (not only to the dropdown under it).
+* Improved: the switcher customizer tells you when the header menu is showing another profile than the one you are editing.
+* Fixed: windows and pop-ups that a plugin loads after a click and then shows (LatePoint's booking window, product comparison tables, quick views…) are now collected while you browse your site, so they can be translated. Their text used to be skipped as «hidden» and never looked at again.
+* Tested with 39 more plugins, among them Relevanssi, Ivory Search, SearchWP Live Ajax Search, Advanced Woo Search, Kadence Blocks, Happy Addons, Modern Events Calendar, WP Event Manager, LatePoint, Amelia, Bookly, YITH and HUSKY product filters, WPC Smart Compare, TablePress, wpDataTables, Popup Maker, GiveWP, Charitable, Fluent Forms, WPForms, Mailchimp for WP, Easy Digital Downloads, Ultimate Member, Paid Memberships Pro, Tutor LMS, wpDiscuz and wpForo.
+
+= 1.7.7 =
+* Fixed: content loaded after the page (AJAX) on a translated page kept its scripts and styles whole. A script holding HTML in a string — like SupportCandy's ticket form — came back cut in half, and its «Submit» button did nothing.
+* Fixed: links in content loaded by AJAX (a portfolio's next page, «load more») now stay in the visitor's language even when none of its texts is translated yet — «Read more» used to lead back to the default language.
+
+= 1.7.6 =
+* New: Switcher → «Your site, live» — with the languages in your header menu (or in a spot you chose) the Switcher screen shows your real header, drawn with the settings on the page before you save, on desktop and phone.
+* New: put the languages right after any item of your header menu (Switcher → Where in the menu → «Right after:»), not only at its start or end. Classic menus and the Navigation block of block themes.
+* New: a profile such as «header» can be the one in the header menu: choose «In my header menu» in that profile and the menu shows its style. One profile at a time.
+* Fixed: the colours of the switcher (text, hover, dropdown background, border, corners) now apply to the languages in your header menu too — they used to be ignored there.
+* New: the row of languages at the bottom of the page can be aligned left, centre or right, and shown as a table of 2, 3 or 4 columns (2 on phones); it takes the switcher's text colours. «Your site, live» shows the bottom of the page too.
+* Fixed: «Your site, live» shows only the languages your visitors see (not the ones still offline).
+
+= 1.7.5 =
+* Fixed: «Translate in this browser» (no API key) now saves sentences that have a link or bold words inside. They used to come back without their link marks and stayed untranslated; now the marks are kept, and where the browser's translator drops them the sentence is translated piece by piece around its links.
+* Fixed: a phrase the browser's translator refuses is tried once, not again and again — the run could go round without end and the counter passed the total («Translating 162 of 154»).
+* New: «Translate in this browser» also on the screen of a single page (Translations → a page), for that page's strings only.
+* Fixed: the same link-safe translation in the visual editor's «Translate in this browser».
+* Fixed: in block themes (Navigation block) the languages in your header menu now show their flags, and open on click when the switcher is set to open on click — the rest of your menu keeps opening as before.
+* Clearer: a switcher profile other than Default says that the header menu, the spot on your page, the floating switcher and the bottom row all use the Default profile.
+
+= 1.7.4 =
+* New: the language switcher in your theme's header menu — Switcher → «In my header menu». The languages become a real item of the menu, drawn by your theme like its other items, with its submenu and its phone menu: classic themes (Astra, GeneratePress, Kadence, OceanWP…), Elementor's Nav Menu, and block themes through the Navigation block. At the start or at the end of the menu. Where a page has no such menu, the switcher floats in the corner, so it is never missing. The setup wizard offers it when the theme has a menu.
+* New: if your switcher floats in a corner, TranslateRocket offers once to move it into your header menu — one click, and you see it on your site.
+* New: put the switcher exactly where you want — Switcher → «In a spot I choose on my page» opens your home page with the header, menu, footer and sidebar outlined; click a spot, choose its start or its end, and the real switcher shows there at once. Where the spot is missing or hidden (another page, the desktop menu on a phone) the switcher floats instead.
+* New: a row of languages at the bottom of every page, in a line or as a table, and a «Grid» layout for the switcher block and shortcode: flags and names in as many columns as fit.
+* New: 40 more languages, 77 in all — among them Catalan, Serbian, Basque, Galician, Lithuanian, Latvian, Estonian, Albanian, Macedonian, Bosnian, Georgian, Armenian, Azerbaijani, Kazakh, Urdu, Tamil, Telugu, Marathi, Gujarati, Punjabi, Nepali, Sinhala, Swahili, Afrikaans, Filipino, Icelandic, Irish, Welsh, Maltese, Belarusian, Mongolian, Khmer, Burmese, Amharic, Uzbek, Luxembourgish, Esperanto, Mexican Spanish, Canadian French and Swiss German — each with its flag, its own address and the WordPress language pack for the interface. A site written in one of them can now pick it as its own language.
+* Fix: DeepL received Traditional Chinese as Simplified Chinese, and Norwegian with a code it does not know.
+* Fix: on some sites the translated pages lost the theme's design — fonts, colours, the fixed header, footer menus — because a plugin printed an element in the page head (reported with The7, Elementor and the Angie assistant). The attributes of the page body are kept now, whatever another plugin prints.
+* Fix: Diagnostics had «Test connection» only for DeepL, OpenAI, Claude, Gemini and Google Translate: Groq, Cloudflare Workers AI and OpenRouter — the free providers the setup wizard recommends — could not be tested there. Every provider with a key is listed now.
+* Improved: when a provider refuses a key or answers with an error, «Test connection» says so in a plain sentence in your language («The provider refused this API key…») instead of the provider's technical answer, which stays in the Diagnostics log.
+* Fix: saving the settings raised a PHP warning (a leftover from a limit removed long ago); on a site that shows PHP warnings it could break the page shown after saving.
+* Fix: plugins that answer on WooCommerce's own AJAX address — FiboSearch's suggestions while a visitor types — answered in the source language on a translated page, and their links led back to the source language. They are translated now and the links keep the page's language (what the visitor typed is never collected). Links to pages of the site inside any AJAX answer keep the page's language too.
+* Fix: sentences a plugin or theme writes by hand into the page for its scripts, in a block marked type="text/javascript" — Ultimate FAQ's list of questions suggested while a visitor types in the FAQ search, and many older themes' messages — were skipped and stayed in the source language. Script templates (text/template) are still left alone.
+* Fix: on large sites (over 20,000 sentences) the block cart and checkout showed product attributes in the source language («Colour» on an Italian page), and form messages could stay untranslated: both read a group of interface sentences no longer filled since June. They now use the translations of what the cart holds and of the page the form is on.
+* Fix: sentences a plugin hands to its scripts with blanks the script fills in — Shortcodes Ultimate's lightbox counter «%curr% of %total%», «Showing %1$s of %2$s» — stayed in the source language where the plugin has no language pack. They are translated now, and a translation is used only if it keeps exactly the same blanks: a counter can never come out broken.
+* Fix: Social Chat — the header and footer of the WhatsApp box stayed in the source language: they are a short piece of HTML inside the plugin's settings. Words between paragraphs and headings are now translated; the HTML stays as it is.
+* New: text a translated page loads through admin-ajax after it is shown — Ninja Tables rows, many themes' «load more» — becomes translatable, filed under the page that asked for it. Before, it was translated only if the same sentence had been met elsewhere: a table's rows never were. Only public answers are read (never a cart, an account, an order, a signed-in customer's request or anything a visitor sent), and codes a script passes around are left out.
+* New: WP Job Manager — the job list on a translated page arrives translated, with the plugin's words in the page's language. It is loaded after the page from an address of its own (/jm-ajax/), which used to answer in the source language whatever page asked. The same holds for LearnPress' and bbPress' own AJAX addresses.
+* New: Events Manager — «next month» in the calendar of a translated page shows the events translated. The month is fetched from the page itself and came back with the month name translated and the events in the source language.
+* New: structured data for Google — a job's title (JobPosting, read by Google for Jobs) and descriptions written in HTML are translated; the HTML stays as it is. A sentence that holds bold or a link is left whole, never cut into pieces.
+* Fix: words a plugin keeps in an attribute whose name runs together — the message Ultimate Blocks' countdown shows when the offer ends, the «This field cannot be blank» and «invalid» errors of Formidable Forms fields — stayed in the source language.
+* Fix: once everything was translated, the Translations page still read «14 strings still to translate — 89%» next to a button saying «Everything is translated»: the addresses of the page's images were counted as text to translate. They are not (an image can be swapped per language, if you want), and the count now agrees with the button.
+* Improved: a simpler dashboard. The side menu keeps six entries (the other screens are one click away in the buttons at the top), notices from other plugins fold into one line on TranslateRocket's screens, and the Labs box is a single line.
+* Improved: with 77 languages, a search box over the language lists (setup wizard and Languages): type a language's own name, its English name or its code. The English name now shows next to the native one — «Српски Serbian».
+* Improved: Translations — one main button per page, «Translate»; «Start over» and «Hide» are in a «⋯» menu and still ask before doing anything. A new «Only pages still to translate» filter.
+* Improved: AI Translation — the providers you do not use fold to one line; the active one and those in your fallback chain stay open, and choosing a provider opens its card.
+* Improved: Switcher — where the switcher goes comes first, then its layout; colours, sizes, font and the phone options are under «More style options».
+* Fix: on Windows, Chrome and Edge showed the dashboard's emoji flags as two letters («GB»): the plugin's own flags are used instead.
+* Fix: on PHP 7, searching languages or pages by a name in a non-Latin script (Cyrillic, Japanese, Greek…) found nothing.
+* Fix: in Dutch, Polish, Russian and Japanese three counters of the dashboard showed in English («3 pages updated.»): their plural forms are in place now.
+* Improved: the Translations screen explains <1>…</1> in a visible line where they appear: they mark a link or formatted words, which stay as they are on the site (until now only a tooltip said so).
+* Fix: on the Translations and Memory screens, the «Translate with your browser» panel appeared a moment after the page and pushed it down; it is drawn in place now.
+* Fix: on the Plugins screen, after the short «why are you leaving?» question, the deactivation page could open twice (the answer and a 4-second safety net both ran it).
+
+= 1.7.3 =
+* New: e-mails sent to the visitor by contact forms reach them in the language of the page they wrote from, with their name and answers in place; e-mails to you keep the site's language. Contact Form 7 (the «Mail (2)» automatic reply), WPForms, Fluent Forms, Ninja Forms, Formidable Forms, Everest Forms and SureForms. Their sentences appear in the translation screens under their own heading («Contact Form 7 e-mails», «WPForms e-mails»…); in an HTML message only the text is translated, and a translation that lost one of the [tags] or {tags} is not used for that line.
+* New: GiveWP's e-mails to the donor (donation receipt, offline donation instructions) follow the language of the page the donation was made from. Sentences under «GiveWP e-mails».
+* New: the message shown once a form is sent (WPForms, Fluent Forms, Ninja Forms, Everest Forms, SureForms, Contact Form 7, Otter Blocks) becomes translatable the first time a visitor sends the form, under «Forms: messages and e-mails», and is then shown in the page's language. Before, it never appeared on a page, so it was never collected. Only the form's own wording is read, never what the visitor typed.
+* New: text a translated page loads from the REST API after it is shown — WP Go Maps marker titles and descriptions, and any other content fetched the same way — becomes translatable, filed under the page that asked for it (or under «Content loaded by the page»). Only public answers are read: never a cart, an order, an account, a signed-in customer's request or anything a visitor sent.
+* Fix: sentences with a date inside — «Posted on <date>», used by most themes — stayed in the source language on every translated post: WordPress writes the date in the page's language, so the sentence never matched the one collected. A date now keeps its place and only the words around it are translated.
+* Fix: GiveWP 3 donation forms (shown in a frame that GiveWP prints without <html>) stayed entirely in the source language on translated pages — title, amounts, labels, payment methods. The form and receipt views are now translated like any page; the `trrocket_translate_frame_view` filter covers similar frames.
+* Fix: MetaSlider's arrow labels (and other slider options written as JavaScript rather than JSON: FlexSlider's prevText/nextText, Swiper's accessibility messages) stayed in the source language.
+* Fix: sentences WordPress builds around a title — the «Continue reading …» label of the more link, a composed feed title — are translated with the title in them; a post's category in structured data (articleSection) is translated.
+* Fix: headings of texts that are not on a page («Forms: messages and e-mails», «WooCommerce emails», the form e-mails…) are shown in the administrator's language; collected while a visitor used a translated page, they could be stored in that page's language.
+* Compatibility: Kadence Blocks' icon tooltips and Fluent Forms' payment item labels are translated. Checked with more popular plugins and themes: Chaty, Popup Builder, Otter Blocks, Strong Testimonials, Modula, WP Simple Booking Calendar, and the themes Twenty Twenty-Five, Neve, Sydney, Zakra, Botiga and Hestia.
+
+= 1.7.2 =
+* New: a «Plugin language» menu at the top of every TranslateRocket screen. Read the plugin in English, Italian, Spanish, French, German, Portuguese (Brazil), Dutch, Polish, Russian or Japanese whatever your WordPress profile says — each user chooses for themselves, and «Automatic» keeps following the profile. It changes only TranslateRocket's own texts; the tooltip says where to switch the whole dashboard.
+* Compatibility: rotating «Fancy Text» phrases are translated phrase by phrase — Essential Addons keeps them in one attribute separated by bars, Premium Addons in the widget's JSON settings — and so are ElementsKit's countdown labels (Days, Hours…) and its Before/After image comparison labels. On/off switches that some blocks keep in attributes named like text (data-show-label="true") are never taken for words to translate. Checked with ten more popular plugins: Easy Table of Contents, Breadcrumb NavXT, AddToAny, Click to Chat (the pre-filled WhatsApp message too), Ally, CookieAdmin, FiboSearch, MC4WP, Essential Addons and ElementsKit.
+* Compatibility: words inside the JSON settings that widgets and chat boxes keep in data-* attributes are translated, keys and options untouched — Social Chat's WhatsApp button, Premium Addons' typing text — and Variation Swatches' colour and size tooltips. Plural labels kept in attributes ending in «-plural» are translated too (Qi Addons' countdown shows «Days» from data-day-label-plural).
+* Compatibility: MetForm forms (600,000 sites) are translated — labels, placeholders, the button and the error messages. MetForm prints each form as a JavaScript template that the page translation never read; now only its words are replaced and the template works as before.
+* Fix: on phones, the language list under «Published, or still being translated?» no longer pushes the ONLINE label out of the table, and the AI provider cards keep their fields, guide and buttons inside the card.
 
 = 1.7.1 =
 * New: invoices from PDF Invoices & Packing Slips in the language of the order. An invoice, credit note, proforma or receipt is built in the language the customer ordered in — from the download link, attached to the e-mail or resent from the order screen — and your own footer is translatable under «WooCommerce PDF documents». The customer's details, the invoice number and product codes stay as they are; packing slips stay in the site's language for the warehouse.
@@ -227,245 +830,281 @@ https://www.youtube.com/watch?v=Zsf1PXWFhVI
 * Improved: German admin screens address you consistently; the Labs page lists what Labs adds for teams.
 * Fixed: translations whose source string no longer existed were counted but never shown or exported; they are removed on update.
 
-= 1.5.9 =
-* New: the words only a visitor who is not logged in can see — login and registration forms (Ultimate Member, bbPress, WooCommerce «My account»), «You must be logged in to reply», the e-mail field of the review form, guest-checkout notes — are collected too. Text was collected while an administrator looked at a page, and an administrator is logged in: those words were never collected, and every visitor saw them in the source language. Now, after an administrator has read a page, the site reads it once more by itself as a guest, in the background, once a day per page.
-* New: content loaded after the page — «Load more» buttons, product filters, quick views, infinite scroll — comes back translated, with its links in the language. Themes and plugins fetch those pieces through admin-ajax; the page engine never saw them, so on /it/ everything loaded after the first screen was in the source language.
-* New: the REST API answers a translated page in its language: WooCommerce's blocks (All Products, filters, the cart), client-side navigation and headless themes get product names, titles, excerpts and descriptions translated, permalinks in the language. Ids, slugs, prices and the editor's own requests are untouched.
-* New: the sentences a theme or plugin hands to its scripts — «Product was successfully added to your cart», «View cart», «Loading…», Elementor's «Close», «Next», «Share on Facebook» — are translated and collected like any other text. A paid theme without language packs (WoodMart, Flatsome, Avada) showed them in English on every language. This reads a JSON handed over as a string too (WooCommerce's address labels «Town / City», «Postcode / ZIP», Kadence's countdown labels), a theme's own `const` or `window.name = {…}` block, and a block printed by hand in the page head.
-* New: feeds of a translated language (/it/feed/, Atom) carry translated titles, excerpts and bodies, with links in the language. Feed readers, newsletter tools and Google Discover read that file.
-* New: any `data-*` attribute whose name says it holds words (`data-product-title`, `data-none-results-text`, `data-toast-cta`, `data-tooltip-message`…) is translated, as are `data-alt` on sliders, Bootstrap's `data-bs-title` tooltips, bare names like `data-label` or `data-caption` and numbered series like `data-button-transition-text-1`; analytics labels are left alone.
-* New: import from Autoglot. Its table of paid translations — page sentences and the owner's own replacements, in every language it served — is read straight from the database, with Autoglot switched off; translated addresses and sentences it never finished are left out.
-* New: Ninja Forms fields — labels, placeholders, options, the submit button — are translated before the form is drawn. Fluent Forms is recognised (its messages too).
-* New: a visitor who signs up on /it/ keeps that language: WordPress' password-reset and new-account e-mails, and WooCommerce's account e-mails, go out in it.
-* Improved: SEO plugins. `og:locale` now names the page's language whatever the site locale is (Yoast, Rank Math, All in One SEO, SEOPress); no second `og:locale` with All in One SEO; our multilingual sitemap is listed in All in One SEO's and SEOPress's sitemap index too.
-* Improved: a breadcrumb («Home / Rooms / Sea view»), a list of tags or a pagination is no longer taken for one sentence: each link is translated on its own, and the product's name there is the same one as on its page. An icon-only link inside a sentence no longer turns the sentence into a unit.
-* Improved: the switcher's live preview shows exactly what visitors will see: a language still offline is left out of it and named underneath, instead of being drawn as if it were online.
-* Improved: right-to-left languages keep their direction — and load the theme's and WooCommerce's `-rtl.css` — even when «Translate the interface» is off.
-* Improved: imports from Polylang and WPML bring the translations of categories, tags, product categories and attribute values, the purchase note, product attributes, variation descriptions and Advanced Custom Fields; the copy cleanup checks them before offering to trash a copy.
-* Improved: imports from Polylang and WPML read pages built with SiteOrigin's Page Builder and Beaver Builder, whose text lives in a serialized field, not in the page content — as Elementor and Bricks already were.
-* Fix: a TMX or CSV brought back into the site keeps the pairs that read the same in both languages («Agrigento» stays «Agrigento»): they are decisions, and the round trip export → import lost them. The «What to do next» guide no longer says «Everything is translated» while a new phrase is waiting, when a deleted string left a translation behind.
-* Fix: a picture chosen per language is also swapped where ShortPixel, EWWW and a3 Lazy Load park the real address (`data-lazy-src`).
-* Fix: WooCommerce e-mails sent from the dashboard («Completed», a note to the customer) are translated; variations («Linen shirt – Blue») and product names inside WooCommerce's sentences too; searching on /it/ finds products by their translated name.
-
-= 1.5.8 =
-* Fix: WooCommerce e-mails sent from the dashboard — «Completed», a note to the customer, a resent invoice — were never translated: the customer who ordered in Italian got them entirely in English. Each e-mail is now written in its reader's language: the customer's in the language of the order (subject included, from WooCommerce's own language pack), the shop's own notifications in the site language — before, the shop received them in the customer's language.
-* Fix: variations and product names inside WooCommerce sentences stayed in the source language — «Linen shirt - Blue» in the cart, on the thank-you page and in the e-mails, «“Blue mug” has been added to your cart», «Be the first to review “Blue mug”», the breadcrumb's last step and the quantity label read by screen readers. Now they are translated like the product itself; this works for any theme or plugin that quotes a name inside its own wording.
-* New: searching on a translated page finds what the visitor typed in their language — «tazza» on /it/ finds the product stored as «mug». It was the most reported problem in the forums of other translation plugins.
-* New: WP Rocket integration. WP Rocket now knows your languages, as it does with WPML, Polylang and TranslatePress: a page excluded with «Never cache this URL» (or its box on the edit screen) is also excluded in every language — the /it/ copy of a members' page was cached before; the empty mini-cart it keeps is kept per language instead of one for everybody; cart, checkout and account are excluded in every language; «Clear cache» offers each language; «Remove Unused CSS» keeps the language switcher's styles.
-* Fix: imports from Polylang and WPML now bring the translations of categories, tags, product categories and attribute values (Red → Rosso in the variation choices), the purchase note, the attributes typed in a product, variation descriptions and Advanced Custom Fields filled in the translated copy. The copy cleanup no longer offers to trash a copy whose fields were not imported yet.
-* Fix: a big TMX or CSV import (2,000 translations) could stop halfway with a server error on hosts that limit a request to 40 seconds. It now runs in one database transaction: the same file takes a few seconds.
-* Fix: WooCommerce checkout: the address labels (Town / City, Postcode…) no longer show in English for a moment when the page opens or the country changes.
-* Fix: in the block cart, attribute labels («Colour:») are translated.
-* Fix: structured data for Google: a title composed as «Product - Site name» is translated.
-* Fix: with themes that restyle every button (Hello Elementor), the open language menu kept the current language white on white and narrower than the menu.
-
-= 1.5.7 =
-* Changed: the «Labs ✨» page describes the free engines of TranslateRocket Labs as free translation engines, without naming third-party services.
-* Readme: a new question for people without Chrome or Edge, and an animated first screenshot.
-
-= 1.5.6 =
-* New: when you deactivate the plugin, «Send and deactivate» sends your reason to the developer — anonymously, and only if you press it. Until now the answer stayed on your site, and nobody ever learned why people left. «Skip and deactivate» sends nothing; the box shows exactly what is sent (versions and a few counts, no site address, no name, no e-mail).
-* Improved: the request for a review now comes at a better moment and never gets in the way. It appears only on TranslateRocket's own screens (never on Posts, WooCommerce or the Dashboard), after 3 days and 50 real translations — empty or waiting rows no longer count. «Maybe later» and the × put it off for three weeks, twice at most; «I already did», «No thanks» and «Write a review» close it for good. Before, the × closed it forever, so someone busy at that moment was never asked again. «Maybe later» on the donation note now puts it off for 60 days instead of closing it.
-* New: a «Labs ✨» page tells you what TranslateRocket Labs adds — a free add-on, on request, that translates with no API key from any browser, phones included, and does more of the work by itself. It shows on the plugin home and on AI Translation, and can be folded into one line. It opens only inside TranslateRocket, never as a notice elsewhere, and disappears once Labs is installed.
-* Improved: «Reuse saved translations» → «All except free machine translations» now also leaves out what the free engines of TranslateRocket Labs translated, not only the browser translator. Whoever moves to an AI gets the AI quality on repeated sentences too (menus, footer, buttons); your own edits, imported and AI translations are still reused.
-* Fix: a page whose `<html>` or `<body>` carries `translate="no"` is translated again. That attribute tells Chrome, Edge and Safari not to offer their own translation — Weglot writes it, and so do owners who dislike the browser's popup — but TranslateRocket read it as «skip the whole page» and left the site untranslated with no explanation. `translate="no"` on a part of the page is still respected.
-* Fix: 16 more tracking-only parameters no longer stop a translated page from being cached — first of all `srsltid`, which Google Shopping adds to every click on a product, so on a shop most paid traffic was translated again at every visit. Also `ref`, `dclid`, Pinterest's `epik`, LinkedIn's `li_fat_id`, Matomo's `pk_campaign` and others, as the main cache plugins do. A page with a real parameter (a search, a filter) is still never cached.
-* Fix: product SKUs (`.sku`) are never translated, even when a translation for the same text exists: a customer quoting a translated code to support, while choosing a variant put the original back, saw two codes on one page.
-* Fix: while a language is not online yet, the redirect that sends visitors back to your main language is marked «do not cache», so no cache in front of the site keeps sending them away after you press «Go online».
-* Fix: importing again no longer overwrites the translations you corrected by hand. Importing a second time — because you translated more in the other plugin, or to be sure — brought back the old text over your corrections, and the count stayed the same so nothing showed it.
-* Fix: Polylang, WPML and Bogo imports take only published, private or scheduled translations. Drafts, pending ones and translations in the trash — often binned on purpose because they were wrong — were imported as good ones.
-* Fix: a Norwegian site (Bokmål, `nb_NO`) imported nothing from Bogo, Loco Translate and Multilanguage, without saying so. It now lands in Norwegian.
-* Fix: qTranslate-XT, WPGlobus and WP Multilang markers with a region — `{:en_US}`, `{:pt_BR}`, `{:zh_CN}` — are understood. With the source written `{:en_US}` the whole post was skipped.
-* Fix: a TMX file from Trados, memoQ or OmegaT, which write the source language as `en-US` or `en-GB`, imported zero translations. The source now matches like the target languages already did.
-* Improved: NitroPack and Cloudflare (the official Cloudflare plugin, with its page cache or APO on) are now refreshed when translations change, so a corrected translation no longer waits for their cache to expire. The call goes out once, a minute after the last change, so a bulk translation does not call their API hundreds of times.
-* Developers: another plugin can now add a translation provider with the `trrocket_providers` and `trrocket_provider_defs` filters. It then appears on the AI Translation screen (with no key field, if it needs none) and works everywhere the built-in ones do: bulk translation, the fallback chain, the visual editor.
-
-= 1.5.5 =
-* Fix: sentences you translated with an older version show up translated in the visual editor again. Older versions collected a sentence with a link, a bold word or a line break as separate pieces, and newer ones read it as one; visitors kept seeing it translated, but the visual editor showed it in the original language with an empty box, as if the work were lost. The editor now shows it as visitors do, with the box already filled, and once after the update every such sentence whose pieces are all translated gets its whole translation saved — exactly what visitors already read. Sentences with an untranslated piece and translations you wrote yourself are left alone, and nothing is deleted.
-* Fix: «Translate everything in this browser — no key» no longer leaves you waiting on a browser that cannot do it. The button turns off, a progress bar shows the one-time download of the language model and then each sentence, and if the download stalls or the first sentences fail, a box right under the button explains why and offers three free ways: a free Gemini key (5 minutes, no card) with a step-by-step guide, copy → Google Translate → paste back, or a desktop Chrome or Edge. Before, the only sign was «0 translated · 12 ⚠» after minutes.
-* Fix: the setup wizard tells you at the translation step when the browser you are using cannot translate by itself (phones, Firefox, Safari), and points to the free Gemini key guide.
-* Fix: «Only flags on phones» hid every language name except the current one, which stayed on screen next to its flag. Found by the new live preview below.
-* Fix: in the dropdown switcher, a language name that is short in letters but wide on screen could be cut off in the open menu. The width now comes from the widest name as drawn, not from the one with the most letters.
-* Fix: admin screens no longer jump at every click. Notices from WordPress and other plugins were printed above the screen and moved under the title only once the page had finished loading — on a slow site after 2–3 seconds, pushing everything down and back. They are now in place from the start.
-* Improved: the switcher's live preview is now your real switcher, drawn by the same code and CSS as your site in a frame of its own. It follows every change before you save — layout, names, colours, divider — opens and closes like on the site, and has a Desktop / Phone view. Before, it was a copy that cut names short in the dropdown and showed layout changes only after saving.
-* Improved: changing, adding or deleting a switcher profile, or saving, brings you back to where you were on the page, not to the top.
-* Improved: «Load available models» says what went wrong, right next to the button: no key yet, key refused, too many requests, or the site cannot reach the provider. Before, every case showed the same browser alert.
-* Found with a new check that installs TranslateRocket on a brand-new WordPress (Astra + Elementor), follows the setup as a first-time user would, and times it — on a phone-sized and a desktop screen.
-
-= 1.5.4 =
-* New: choose what the AI may reuse from the translation memory (AI Translation → Translation memory): everything (the cheapest), everything except what the free browser translator wrote, or nothing. Moving from the free Chrome/Edge translation to an AI, every repeated sentence — menus, footer, buttons — used to be copied from the browser version and never reached the AI. Glossary terms always apply, and the browser translator itself keeps reusing everything, since it costs nothing.
-* New: «Improve N browser translations with AI» on the Memory screen. It sends only the sentences the browser translator wrote to your AI provider; a sentence that has a hand-written version elsewhere is copied instead of paid for, and a translation a person saved is never touched.
-* Fix: every admin screen fits a phone. The translation panel under the page editor squeezed the translation to one letter per line; it now shows one card per sentence, original above and translation below. The same for the translation memory, the list of pages and the progress per language; the AI provider cards no longer run past the right edge, and the language visibility menus fit the editor sidebar.
-* Fix: the floating language switcher no longer covers the buttons of a cookie banner. It stays above banners, as since 1.5.2, but now also moves up above any bar fixed to the bottom of the screen, and comes back down when the bar goes away.
-* Fix: the setup wizard shows only its three steps, without notices from TranslateRocket or other plugins.
-* Improved: in the list of pages, «Redo» is now «Start over» and «✖» is now «Hide» (nothing is deleted), with an info icon explaining every button; the Undo link says what it puts back.
-* Tested on a phone-sized and a desktop screen, 17 screens and pages checked automatically, including the visual editor and the public site as a visitor.
-
-= 1.5.3 =
-* New: import from Falang and Sublanguage. Both keep the translation of a page as extra fields on the original page, not as copies; TranslateRocket reads them straight from the database, so the import works after the other plugin has been switched off. Only what Falang marks as published comes across, and an empty field - which both plugins read as "use the original" - is not imported as a translation. The translated page addresses come across too (/it/chi-siamo/ stays /it/chi-siamo/), so the links search engines already know keep working. Menu labels typed by hand come across as well, and so do the site title and the widget texts saved by Falang.
-* New: when an import would do harm, it stops and says why. If the plugin you are coming from says your site is written in another language than the one set in TranslateRocket, every sentence would be paired with the wrong side; now nothing is imported and a message explains what to change, instead of a silent "0 imported".
-* Fix: after switching off a translation plugin, pages no longer send visitors to the home page. Falang, Sublanguage and others leave their own address rules behind; WordPress kept reading addresses with the rules of a plugin that was gone. The rules are now rebuilt on the first visit after any plugin is switched off.
-* Fix: the page title in the browser tab, in search results and in social previews is translated even before anyone translates it as a whole. Themes and SEO plugins glue "Page title - Site name" together; that glued sentence never existed in the plugin you imported from, while both pieces did. It is now put together from its translated pieces, and a translation of the whole title, when there is one, still wins.
-* Fix: texts that visitors read but that live in data attributes are translated: the column headings WooCommerce and Tutor LMS show on phones, the "Sending..." text of Beaver Builder buttons, loading texts, tooltips (BuddyPress included) and data placeholders. Every other data attribute is left alone on purpose: they are ids and keys that scripts depend on.
-* Fix: Divi 4 texts written differently for desktop, tablet and phone are translated for every device. Divi keeps them in a data attribute and puts them on screen with JavaScript, so a phone showed the original language.
-* Fix: OpenAI's reasoning models (o1, o3, o4-mini, gpt-5 and later) work. They refuse the fixed "temperature" TranslateRocket sent for steady translations, and every request failed; it is now sent only to the models that accept it, with one more try without it for any model not known yet.
-* Fix: the Gemini key travels in a request header, as Google now documents, instead of in the address, where addresses end up in server logs.
-* Fix: a DeepL key sent to the wrong server (free and paid keys live on different ones) is retried on the other one instead of failing.
-* Fix: identifiers made of words joined by underscores, and lone codes with digits in them, are no longer collected as text to translate.
-* Tested with the real Falang and Sublanguage plugins; 682 automated checks in 45 suites, including the update from the version on WordPress.org.
-
-= 1.5.2 =
-* Fix: the text of a submit button is translated. That is the button of the WordPress comment form ("Post Comment"), the search button of many themes and the login button of Divi: they all keep their text in an attribute, which was never read, so those buttons stayed in the original language on an otherwise translated page. The value of a text field, a checkbox or a hidden field is deliberately left alone: there it is data being submitted, not a label, and translating it would break the form.
-* Fix: a picture with a version of its own per language now reaches the eye. Until now only a lone <img> was swapped; inside a <picture> the browser picks the <source> beside it - which is what WebP plugins produce - so the translated picture never appeared. The same now works for a video poster, for video and audio sources, for the retina version in srcset, and for lazy loading, which used to put the original picture back half a second later.
-* Fix: the title of an SVG icon is translated. It is the name a screen reader says out loud, and it was skipped together with the title of the page.
-* Fix: visitors arriving from a campaign, a social network, a newsletter or a QR code now read a page from the cache like everybody else. Their address carries tracking parameters (utm_source and the like), and any address with a parameter was treated as a page of its own that could not be cached - so the most expensive traffic was the slowest.
-* Fix: an edited translation shows on the site immediately. Clearing the page cache was repeated by hand in a dozen places and missing from others; it now happens inside the saving itself, once per request, whether you save one sentence or import ten thousand. The same for sites with Redis or Memcached, where the per-page maps could stay up to twelve hours behind, and for WP Fastest Cache, which was never cleared at all.
-* Fix: optimization plugins are told to leave the language script alone. It runs in the page head to pick the visitor's language before the page is painted; with "delay JavaScript until interaction" it was postponed to the first tap, so the visitor read the wrong language, and the language picker did not open on the first click. Autoptimize, LiteSpeed Cache, WP Rocket, SiteGround Optimizer, WP-Optimize and W3 Total Cache are all told now.
-* Fix: the floating language picker is no longer hidden behind a cookie banner.
-* Fix: the subject of a WooCommerce email is translated into the language of the order. The body already was, and the subject is the first thing read in an inbox.
-* Fix: file names, template placeholders like ${name}, style strings, email addresses, colours and product codes are no longer collected as text to translate. They were paid for like any other phrase and came back changed: a translated file name makes the picture disappear, and a "localized" email address stops being clickable. Seen on real multilingual sites while comparing them with their translations.
-
-= 1.5.1 =
-* Fix: coming from qTranslate-X, qTranslate-XT, WPGlobus or WP Multilang, once that plugin was switched off every page showed all of its languages one after the other, with the language markers in plain sight - the title first. The public site now shows only the part in your source language, and TranslateRocket translates it like any other text. Nothing in your database is changed, and switching the old plugin back on brings everything back as it was.
-* Fix: imported sentences with a link or a bold word in them are now used on the translated page when they come from Weglot, Loco Translate, Multilanguage, qTranslate, WPGlobus or WP Multilang. Weglot marks those words in its export in its own way; they are now read.
-* Fix: from TranslatePress, a sentence left identical by machine translation is no longer imported as its own translation. A name you kept identical on purpose, approved by a person, still is - so automatic translation never touches it afterwards.
-* Fix: a TMX file exported from TranslateRocket and imported again no longer loses the translation of labels and social titles that share their words with page text. A TMX from another tool now works with straight apostrophes and dashes, and reaches every place those words are used on the site.
-* Tested with the real plugins, in Italian, German, French, Arabic and Chinese: Bogo, TranslatePress, qTranslate-XT, WPGlobus, WP Multilang, Multilanguage, Loco Translate, plus Weglot and TMX/CSV files.
-
-= 1.5.0 =
-* New: a sentence broken by a link or a bold word is now translated whole. Until now "Read the <a>booking conditions</a> before you confirm." reached the translator as three separate pieces, so nobody could put the words in the order German or Japanese needs, and "Read the" on its own is not translatable at all. The sentence now travels in one piece with numbered marks where the tags are, and the translation is put back into your own links: the address of a link always comes from your page, never from the translation. Sentences already translated keep what they have, so nothing you have done is lost, but the count of phrases to translate will go up: the whole sentences are new to the plugin.
-* New: "Next steps", a screen of its own, first in the TranslateRocket menu, with a number beside it when something is waiting. It says where your site is right now and what is left to do, with a button for each step, and it is worked out from your site every time you open it. The same panel appears at the top of the main screen. It also says, plainly, when there is nothing to do: the steps that tell you to leave something alone matter as much as the ones that ask for work.
-* New: while another translation plugin is active, an administrator looking at the public site now sees one line saying that TranslateRocket is standing aside on purpose and nothing is broken. Somebody spent hours hunting a fault that was not there, because the right behaviour and a broken plugin looked identical.
-* New: the menus another plugin keeps one per language are now named on the Import screen, with the reason you can leave them exactly where they are. Switching that plugin off keeps the menu of your main language in every position; the others simply stop being used.
-* New: deactivating TranslateRocket asks once, and only once, what went wrong. Answering is optional, the plugin deactivates either way, and nothing is sent anywhere: the answer stays on your site and a button copies it for you if you want to send it yourself.
-* New: the support screen and the support page now say exactly what makes a report easy to fix: the address of a page, the exact words, and the piece of the page copied as code.
-* Fix: a page built with a page builder now brings its translations with it. Elementor keeps every word of a page in a meta field of its own, not in the page content, so importing from WPML or Polylang used to bring over the title and the excerpt and nothing else — on exactly the sites with the most translation work behind them, since Polylang or WPML plus Elementor is one of the commonest ways to build a multilingual site. The two copies are now read side by side and paired widget by widget, by the id of the widget, so a widget added in one language only does not throw everything after it out of line. Anything identical in both languages is left alone, and an address is never stored as the translation of another address. Bricks is read the same way. Found while looking into what a user who left had been through.
-* Fix: translations imported from Polylang, WPML and the other plugins that keep a copy of each page per language are now actually used when a sentence has an apostrophe, quotes, a dash or an ampersand. WordPress shows "don't" as "don’t" and " - " as " – ": the imported sentence was stored as it was typed, the page was read as it is shown, the two never matched, and the page stayed in the source language with nothing to say why. Both shapes are stored now.
-* Fix: a sentence that is the same in both copies is no longer imported as its own "translation". It used to count as translated, stay in the source language on the translated page, and be skipped by automatic translation for good.
-* Fix: an ampersand in an imported translation no longer shows up as "&amp;" on the translated page.
-* Fix: blocks that keep their text in their settings rather than in their HTML — Spectra 3 is one — are imported too. On a page built that way, only a handful of lines used to come across.
-* Fix: an imported paragraph with a link or a bold word in it is now used on the translated page. Since 1.5.0 the engine reads such a sentence whole, with numbered marks where its links are; the importer stored it with the links stripped, so the two never matched. Imported sentences now take the engine's own shape, and are paired only when both copies carry the same links in the same places.
-* Fix: the import no longer takes styles (gradients, colours), a pattern's own description or text damaged by a bad save for sentences to translate.
-* Fix: after the switch from WPML or Polylang, an old address under that plugin's own language prefix - /zh-hans/ where TranslateRocket uses /zh/, and likewise zh-hant or pt-pt - answered "page not found". It now leads to the translated page with a permanent redirect. Only prefixes the other plugin really used on your site are recognised, only addresses that would otherwise be "not found" are touched, and nothing changes while the other plugin is still active.
-* Fix: a copy left by WPML or Polylang whose text had all been imported was reported as having one text not imported when a sentence contained an ampersand or a typographic apostrophe, so it was offered to be kept and stayed online as a second page. The review now compares the sentences in the same shapes the import stores.
-* Fix: the advice about headers and footers in several languages never actually appeared. The templates were read with a query that Polylang and WPML filter by language, so the plugin saw one language, concluded there was nothing to say, and stayed silent — exactly on the sites that needed the advice. They are now read straight from the database. The same screen also names the menus another plugin keeps per language, and the product template of a page builder, which were missed before.
-* Fix: the advice about headers and footers in several languages used to say the copies "can go" without saying that you do not have to change anything and that they come straight back from the Trash. Written that way, it could cost somebody their header.
-* Fix: WordPress strips anything between angle brackets when it cleans up a form field, which would have thrown away the marks inside a sentence: a correction typed by hand could never have been saved. Corrections that lose those marks are now refused with an explanation instead of being stored unusable.
-
-= 1.4.6 =
-* New: the names in "Words & phrases" (Exclusions screen) now stay as they are inside sentences too. Until now a name was protected only when the whole text was the name: "LifeStyle-Shop" alone stayed, but "Willkommen im LifeStyle-Shop" came back from DeepL as "Benvenuti nel negozio LifeStyle". Now DeepL receives the name marked with its own "do not translate" tag, Google Cloud with translate="no", and the AI models are told which names to copy exactly. Sentences without a protected name are sent exactly as before. Sentences already translated keep their translation: correct them in the visual editor, or use Redo on the page to translate it again. Asked for by a shop owner in Switzerland.
-
-= 1.4.5 =
-* Fix: a page edited in the block editor now reaches visitors at once. The block editor saves over the REST API, and the cache of translated pages was only being cleared from the classic admin screens, so visitors kept seeing the old translated page for up to six hours while the administrator - never served from the cache - saw the new one. The same happened to a product renamed through the store API and to a header or footer edited in the Site Editor of a block theme. Reported by a site that put a page back into separate blocks and kept seeing the old single block on the translated pages.
-* Change: the cache of translated pages is also cleared when a page is trashed or restored, and when widgets, menus, the customizer or a product are saved outside the admin screens. Autosaves and revisions never clear it, since every clearing also purges the host cache.
-
-= 1.4.4 =
-* Fix: words that a script writes into a placeholder already on the page are collected too. Consent plugins do exactly that - Complianz prints "{title}" in the banner and fills in the names of your privacy and legal pages when the script runs - and those two links could not be translated at all, because TranslateRocket was only watching for text that gets added, not for text rewritten in place. Reported with a screenshot, which is the only way it could have been found.
-* New: coming from Polylang or WPML with a header and a footer per language? The Import screen now says so, and says what to do: TranslateRocket translates the one header and the one footer you already have, so the copies can go and a single switcher replaces the three language menus. Text inside a duplicated template could never be translated - it was a second template that had never been in the source language - and nothing explained why.
-* Change: the Translations screen now says where the text of pop-ups and cookie banners comes from: it appears once you have opened the pop-up yourself, as an administrator, on a page in your source language.
-
-= 1.4.3 =
-* New: in the visual editor, text that JavaScript adds to the page - a consent banner, a pop-up - can now be clicked and translated like the rest of the page. Until now only the text printed by the server could be clicked; the banner had to be translated from the Translations list. Tested with Complianz, CookieYes, GDPR Cookie Compliance and Cookie Notice.
-* Fix: consent banners that build themselves the moment the page is ready (CookieYes among them) are now collected too - the collector was starting a few milliseconds after them. Tested with CookieYes, GDPR Cookie Compliance and Cookie Notice: the banner text reaches the translation screens and visitors see it translated.
-* Fix: page builders at work are left alone. When Elementor, Beaver Builder, Divi, Bricks, Oxygen, Breakdance, Brizy, WPBakery, Thrive Architect or the Customizer load a page to edit or preview it, TranslateRocket no longer collects their interface text ("Edit Header", "Drag widget here"...), no longer translates the canvas and hides the floating switcher there. Header, footer and popup templates opened on their own are not filed as pages either. New filters: `trrocket_builder_request`, `trrocket_builder_template_types`.
-* Fix: text meant for administrators only is no longer collected as page text. Debug panels, page-builder helpers and notes tools (Query Monitor, Elementor's editor helpers and Notes, the admin bar) are left alone, both in the page and in the text JavaScript adds later; and text JavaScript adds while hidden - dialogs, templates, collapsed helpers - is not collected until it is actually shown. The `trrocket_tool_prefixes` filter extends the list.
-* New: the separate pages left by Polylang, WPML or Bogo are now easy to spot. Once that plugin is deactivated, each copy is labelled in Pages and Posts ("Left by Polylang · Français — original: About us"), and a notice on those screens and on the Dashboard counts them and leads to "Review the separate pages".
-* New: "Translate again" for one page. In the Translations list every page now has a Redo button (and an X to remove it from the list): it removes that page's translations and its translated address for the language, so the page is translated from scratch with AI, in the browser or by hand. Nothing is lost: an Undo link puts everything back, and the last ten removals are kept.
-* Change: "Review the separate pages" says clearly that a page restored from the Trash is back at its old address at once.
-* Fix: text that JavaScript adds after the page has loaded - cookie and consent banners, pop-ups, AJAX results - now reaches the translation screens. When an administrator views a page in the source language, that text is filed with the page like the rest, so it can be translated and is then shown translated to visitors. Before, only text already translated elsewhere could be shown, so most cookie banners stayed in the source language.
-* Thanks to Alain, who tested every beta of this release on a real Polylang + Elementor + Forminator site and reported each of these issues with patience and precision.
-
-= 1.4.2 =
-* New: side by side, the preview is one click away. The Languages page shows a Preview panel with a button for each language, the admin bar has a Preview menu that opens the page you are looking at in another language (and a way back to the live site), and every published row in Pages and Posts has a Preview link. Before, the preview meant typing ?trr-preview= into the address.
-* Change: when the browser cannot translate, the panel now says what the translator built into Chrome and Edge needs (Windows 10 or 11, macOS 13+, Linux or ChromeOS but not Windows Server, 16 GB of RAM or a graphics card with more than 4 GB, 22 GB of free disk space, Edge 148+, https), instead of only saying that the browser has no translator.
-
-= 1.4.1 =
-* Fix: validation and "message sent" messages of forms added with the Elementor widget, the Forminator block, a widget area or a template stayed in the source language; the message translator was loaded only when the form was a shortcode in the page content. It is now loaded whenever a Forminator, Contact Form 7, WPForms, Gravity Forms, SureForms, Formidable or Ninja Forms form actually appears on a translated page.
-* New: Forminator messages returned by the server (thank-you message, invalid form, field errors) and forms loaded with "Load form using AJAX" are shown in the visitor's language.
-* New: Forminator e-mail notifications are sent in the language of the page the form was submitted from. Their subject and body, and the form's messages, are listed under "Forms: messages and e-mails" in the translation screens. The `trrocket_forminator_translate_notification` filter keeps a notification in the source language.
-* New: PHP functions for developers, `trrocket_current_language()` and `trrocket_default_language()`.
-* Fix: side-by-side mode no longer switches itself on when another translation plugin is activated on a site that TranslateRocket was already serving: the translated addresses stay online, and a notice offers "Run side by side" instead.
-* Fix: when the other translation plugin goes away without anyone opening wp-admin (WP-CLI, a folder removed, another site of a network), the translations are still shown to administrators only until "Go online".
-* Fix: after "Go online", languages that are still offline are named in the notice, with a link to switch them on.
-* Fix: side by side, the pages served by the other plugin in its own languages are no longer collected as source text.
-* Fix: side by side, blocks and menu items limited to some languages are not hidden on the other plugin's pages.
-* Fix: on a previewed page (?trr-preview=xx) the links keep the preview; the "Translate my homepage now" button of the setup wizard opens a preview instead of the other plugin's address. Preview pages also send noindex and no-cache headers.
-* Fix: on a fresh install the source language is derived correctly for Norwegian (nb_NO, nn_NO) and Traditional Chinese (zh_TW, zh_HK) sites, and falls back to English for locales the catalogue does not have instead of a code that matches nothing.
-* Fix: the forms message translator and Forminator only use languages that are online for visitors; an offline language stays private to administrators.
-* Fix: a form message, e-mail body or AJAX-loaded form containing a stray closing tag is left untouched instead of being cut short.
-* Fix: uninstalling with "delete data" also removes the side-by-side, wizard, log and cache options.
-* Fix: three interface strings that shipped untranslated ("%1$d of %2$d translated", the "Want a hand with your site?" card).
-
-= 1.4.0 =
-* New: side-by-side mode. TranslateRocket can now be activated next to WPML, Polylang, TranslatePress, Weglot, GTranslate, qTranslate-XT, WPGlobus, WP Multilang, Bogo or Multilanguage without changing anything on your public site. While the other plugin is active, visitors see the site exactly as before — the same addresses, language switcher, sitemap and language. Meanwhile you can import its translations, complete them and preview any page as an administrator by adding ?trr-preview= and a language code to the address (for example ?trr-preview=it).
-* New: going online is your decision. When the other translation plugin is deactivated, the translations are shown to administrators only, on their real addresses, until you have checked them and click "Go online".
-* Change: "Review the separate pages", which tidies up the copies Polylang, WPML or Bogo left behind, stays locked while that plugin is still active, so no page is taken off a site that is still using it.
-* Change: the languages you choose in the setup wizard now start offline, as they already did on the Languages page: only you see them while you translate, and you put each one online when it is ready.
-* Fix: activating the plugin no longer switches the site's interface language (for example to Italian) before you have chosen any language to translate into.
-* Fix: on a new installation the source language is now the language of the site, instead of Italian.
-* Fix: the first-visit redirect to the visitor's browser language no longer sends visitors to a language that is still offline.
-
-= 1.3.0 =
-* New: tidy up the pages Polylang, WPML or Bogo left behind. Those plugins keep a separate page for every language; once their translations are imported, TranslateRocket translates the original page itself, so each copy is a second place to edit the same page. Under the importer, "Review the separate pages" lists every copy with what was found: copies whose text is all in TranslateRocket can go to the Trash, copies with text laid out differently can be kept as independent copies, and nothing is offered for the Trash before the import or while its language is not active. Nothing is deleted — pages go to the Trash — and the old address of each copy sends visitors and search engines to the translated page with a 301.
-* Fix: on a page opened through its translated address (for example /it/chi-siamo/), the hreflang links and the language switcher reused that Italian slug for every language, so they pointed at addresses that do not exist (/chi-siamo/, /es/chi-siamo/). Each language now gets its own address — the original slug, or its own translated one — exactly as the sitemap already did.
-* Fix: hreflang links no longer repeat the query string of the visit (?utm_source=…); they name the clean address of each version.
-* Fix: a page that does not exist (404) no longer prints hreflang links to the same missing address in every language.
-* Fix: WooCommerce block checkout — after placing an order in a translated language, customers landed on the "Order received" page in the site's default language. They now stay in the language they shopped in, as the order e-mail already did.
-* Fix: translated addresses now work for WooCommerce products and every other custom post type. A translated slug on a product (/it/product/colazione-in-terrazza/) returned "page not found", while the language switcher and hreflang already pointed there; product links in shop pages now use the translated slug too.
-
-= 1.2.1 =
-* New: structured data is translated too. The FAQ questions and answers, article headlines and descriptions that themes and SEO plugins put in JSON-LD for search engines used to stay in the source language on every translated page, and an article on /de/ still declared itself English. They are now collected like the page title and description, translated in every language, and "inLanguage" states the language of the page. Names of people, companies, software and the site are never translated, a video keeps the language it was recorded in, and addresses, dates and prices are left exactly as they are. The data is read and rewritten as JSON, so a translation can never break it.
-* Fix: the flag shown for Chinese had a single star, which made it look like another country's flag. It now has the large star with the four small ones beside it.
-* Change: Arabic no longer shows a national flag. It is official in more than twenty countries, so no single flag is right for it, and the one usually chosen for it carries a religious inscription that should not be redrawn or used as decoration. Arabic now shows a neutral "AR" marker. If you would rather have a flag, you can still choose one for that language in the custom flag field.
-* Fix: a floating language switcher placed along the bottom of the page opens upwards, so its menu is no longer cut off by the edge of the window.
-
-= 1.2.0 =
-* New: show content in some languages only. Wrap it in `[translaterocket_language lang="it,de"]…[/translaterocket_language]`, or use `not="it"` to hide it in some; in the block editor, add the class `trrocket-only-it` or `trrocket-hide-it` to any block, navigation links included. Content limited to a language is shown exactly as you wrote it and never re-translated.
-* New: menu items for some languages only. Every item in Appearance → Menus has a "Show in" row of language checkboxes. Nothing ticked means every language, so existing menus look exactly as before; an item that is hidden takes its sub-items with it.
-* New: translate a whole page in ChatGPT or Gemini, with no API key. In the visual editor's "Translate page" panel, one button copies the text of the page together with a prompt written for your site — your languages, the words you never translate, your glossary and your house style. The prompt asks the AI to keep the line numbers and the formatting markers, so its reply goes straight back into place.
-* The box you copy from now selects everything with one click, and the box you paste into selects its content on the first click, so a second paste replaces the first.
-* The changelog had grown past the 5,000-word limit of the plugin directory and was being cut off: releases from 1.0.0 onwards stay here, and the full history is in changelog.txt, shipped with the plugin.
-* Small tidy-ups: a clearer example in the "Words & phrases" exclusion box, and the LICENSE file now carries the plain GPLv2 text.
-
-= 1.1.4 =
-* The plugin's own header now sits on a night sky instead of the rainbow band, the same one used on the project website. The stars are drawn in CSS, so nothing extra is downloaded and the logo finally stands clear of its background.
-
-= 1.1.3 =
-* Fix: opening the media library to pick an image for a language left the little "Choose image" buttons — and the image window itself — floating on top of it, over an apparently empty panel. They now step out of the way while the library is open and come back when it closes, Escape included.
-
-= 1.1.2 =
-* Fix: **a save that got no answer used to spin for ever.** If your site did not reply — a proxy holding the connection, a dropped network, a security layer swallowing the request — the buttons kept turning with nothing on screen to explain it, and the sentence you had just written was lost if you gave up and closed the box. Requests now stop waiting after thirty seconds, your text stays in the box, and the message tells you whether the site refused the request (with the code) or did not answer at all.
-* Fix: the window for swapping an image now opens **in the middle of the screen and can be dragged**, with the same title bar as the text editor. It used to appear glued to the picture — which for a full-width photo at the top of a page meant squashed against the top edge — and its header was drawn with styles that did not exist, so the title, the move handle and the close button ran into each other.
-
-= 1.1.1 =
-* New: **a language you add now starts offline.** Until now, ticking a language and pressing save made it public that same second — in the switcher, in your sitemap, in your hreflang tags — with nothing translated in it yet. Now it arrives with its switch grey, and you turn it green when you are ready. A language that was already on your site keeps the state it had.
-* New: **the dashboard tells you when a page changed after it was last read.** Text is detected while you look at a page while logged in — so if you edited a page in the block editor and never opened it again, its new sentences were never collected: they did not show up in your list of strings to translate, and on the translated pages they quietly stayed in your source language. That silence is over: the pages are listed by name, with a scan one click away, and the warning clears itself as soon as each page is read.
-* Fix: on the Languages screen the per-language progress bar was drawn without a colour, so it looked empty even at 98%. It now runs red to green like every other bar in the plugin.
-
-= 1.1.0 =
-* New: **add a language now, publish it when it is ready.** Next to every language you enable there is a switch: green means your visitors see it, grey means only you do. While a language is offline it stays out of the switcher, out of your sitemap and out of the hreflang tags, and anyone landing on one of its URLs is sent to your default language — but you keep working on it on the real pages, because whoever can preview still sees everything. Nothing half-translated ever reaches your visitors or Google.
-* New: **the SEO panel in the visual editor now holds everything search engines read**, in one order: the address, the page title, the meta description, the social preview (Open Graph and X), the keywords, then every image on the page and every translatable attribute — titles, placeholders, ARIA labels. Each line takes you to the element: the page scrolls to it, it flashes, and the right editor opens. For a photo that means the image chooser; for its alt text, the text editor.
-* Fix: **the social texts were never translated.** If a SEO plugin such as Yoast or Rank Math set an `og:title`, an `og:description` or a `twitter:` card of its own — a different text from the page title, which is the normal case — that text was never collected, so it could never be translated: every share of a translated page went out in the source language. Those texts are now collected like any other, and they show up in the SEO panel.
-* Thanks to Simona, for the first donation TranslateRocket ever received.
-
-= 1.0.0 =
-* New: import from **Bogo**. It keeps one post per language, linked by two post meta values, so the pairing is exact — title, excerpt and body all come across.
-* New: import from **Multilanguage by BestWebSoft**, read straight from its two tables, including category and tag names.
-* New: import the translations you wrote **by hand with Loco Translate** — the `.po`/`.mo` files in `wp-content/languages/loco/`. Only your own work is read, not the language packs WordPress downloads by itself: those are thousands of strings nobody on your site chose, and they would bury the useful ones. Entries still marked "fuzzy" are skipped, because nobody has checked them yet.
-* New: **a different image for each language.** In the visual editor every picture carries a small button: click it and choose another image from the media library for that language. The picture is swapped on the translated page, `srcset` included — without that the browser quietly reloads the original and the change looks broken. Image addresses are kept apart from the text and are never sent to a translator: a URL comes back mangled and the picture disappears from the page.
-* Fix: the Import screen no longer scans every post each time it is opened. It asked each importer whether it had anything, and the qTranslate one had to look inside the posts to answer — on a large site that made the screen crawl. The answer is now remembered for an hour.
-* Fix: in the switcher's live preview the dropdown was stuck open. You could see the menu's colours, but never how it opens — which is half of what a dropdown does. The preview now uses the same markup and CSS as the real switcher, so it opens and closes on click exactly like the one on your site.
-* Fix: the three settings that only apply to the dropdown layout — how it opens, the arrow, the opening animation — are now switched off when you choose the inline or list layout, instead of looking live while doing nothing. Their values are kept, so changing layout no longer resets them.
-* Fix: the live preview now follows you as you scroll the switcher settings, instead of scrolling away after the first section.
-* With this release the plugin imports from ten other plugins, plus CSV and TMX.
-
-= Earlier releases =
-
-Versions 0.1.0 to 0.10.0 are listed in changelog.txt, shipped with the
+Versions 0.1.0 to 1.5.9 are listed in changelog.txt, shipped with the
 plugin and readable at
 https://plugins.svn.wordpress.org/translate-rocket/trunk/changelog.txt
 
 == Upgrade Notice ==
+
+= 1.8.66 =
+When the free daily limit runs out, Translate my site now says so and shows how to finish today for free.
+
+= 1.8.65 =
+See at a glance which page addresses are translated, and find «Translate my site» in the Advanced view too.
+
+= 1.8.64 =
+Rank Math redirections no longer loop on translated pages, and excluded names are recognised with any apostrophe.
+
+= 1.8.63 =
+Big sites: the one-click card says how long the translation takes and offers the faster free way, each language goes online as soon as it is done, and «Stop» really resumes where it stopped.
+
+= 1.8.62 =
+With Polylang or WPML on the site, the setup and the one-click card say clearly that only you see the translations for now, and the scan skips their language copies.
+
+= 1.8.61 =
+The admin bar stays on one row with many plugins; Polylang with no language no longer blocks the translations, and with Polylang in use the end of «Translate my site» says clearly what to do.
+
+= 1.8.60 =
+«Translate all» with an AI no longer stops on long paragraphs or on the AI's limit per minute; with many languages and no key, languages with nothing translated stay hidden from visitors.
+
+= 1.8.59 =
+Addresses that mix two languages, and old translated addresses, now move to the right page with a 301 instead of answering «Not found».
+
+= 1.8.58 =
+The Labs and overview screens now present Labs only for its engines with no key; automatic translation on publish is presented as part of the separate Premium plugin. Nothing changes in the free features.
+
+= 1.8.57 =
+Fewer technical addresses for crawlers on translated pages (lighter on the server), and pages kept in their original language are no longer announced as translations.
+
+= 1.8.56 =
+The free setup on request is now described clearly (small sites; larger ones case by case). A card says what the separate Premium plugin is. Nothing changes in the free features.
+
+= 1.8.55 =
+The SEO box of the homepage no longer shows the title and description of a draft or of an independent copy.
+
+= 1.8.54 =
+Independent copies of Brizy pages keep the site header, and every independent copy declares the right canonical address.
+
+= 1.8.53 =
+Visual editor: write plain text, the link markers are put back by themselves. The TranslateRocket sitemap works again next to All in One SEO.
+
+= 1.8.52 =
+The visual editor now says clearly, in red, when a translation is not saved because the [1] [2] markers of a link are missing.
+
+= 1.8.51 =
+The language dropdown can open as a panel with several columns. «Translate all» no longer stops without a word when an engine breaks, and a «request too large» from a free engine is handled with smaller requests.
+
+= 1.8.50 =
+The arrow next to the language in classic theme menus turns when the list opens, and follows the «Arrow» option.
+
+= 1.8.49 =
+The language list in classic theme menus really opens on click; choose the flag of your country for German, English, Spanish, French and more.
+
+= 1.8.48 =
+«Translate all» no longer stops early when some sentences are excluded in «Words & phrases».
+
+= 1.8.47 =
+WordPress' own sitemap (wp-sitemap.xml) lists the translated addresses again.
+
+= 1.8.46 =
+A language switched online says how many sentences are still untranslated. The visual editor finds the SEO title and description on translated WooCommerce products.
+
+= 1.8.45 =
+Two more AI engines with your own key: DeepSeek and Qwen (Alibaba Cloud). Each engine card now says whether your hosting can reach it.
+
+= 1.8.44 =
+A note next to each engine key: some engines ask you to tell visitors that pages are machine-translated, or to credit them.
+
+= 1.8.43 =
+German, Danish, Catalan, Serbian and Bosnian addresses now use the letters of their language (Über → ueber). Existing addresses do not change.
+
+= 1.8.42 =
+Important for sites with more than 500 pages: the site scan no longer skips a group of categories and stops early. After updating, run «Scan site for text» again.
+
+= 1.8.41 =
+The site scan now reads empty categories that have a description or sit in a menu (WooCommerce product categories included).
+
+= 1.8.40 =
+hreflang and the language switcher fixed on pages with an address in a non-Latin alphabet (Japanese, Chinese, Russian, Arabic…): no more «Not found» pages for Google.
+
+= 1.8.39 =
+«Translate all» fast on large shops again (no more 500 errors), and setup without a key leads straight to free one-click translation.
+
+= 1.8.38 =
+Category addresses translated in full (parent categories too), «Translate all» fast again, percentages that no longer go down by themselves.
+
+= 1.8.37 =
+Translated URL bases (/it/prodotto/, /de/kategorie/), and a fix for languages stuck at 99%.
+
+= 1.8.36 =
+Serbian in one alphabet: choose Latin or Cyrillic, and every translation follows it, the ones already made included.
+
+= 1.8.35 =
+Translated addresses from the whole title (long product names included); reCAPTCHA and hCaptcha in the page language.
+
+= 1.8.34 =
+Every page now reaches 100%: sentences an engine cannot translate are kept after three tries, code is never sent to the engine, admin-only texts of plugins like Wordfence are no longer counted, and DE / DE-CH are told apart in the switcher.
+
+= 1.8.33 =
+A redesigned «Translate my site» with Pause and Stop, a «Stop» next to the hourglass that ends every running translation, the quality of each engine at a glance, and no more 99% because of WordPress template code.
+
+= 1.8.32 =
+New «Translate my site»: one click and the plugin picks the free engine, translates every language and puts it online. Site names and addresses are kept as they are in every language (no more 99% for one «example.com»), and on phones the floating switcher no longer covers your buttons.
+
+= 1.8.31 =
+Reach 100%: keep code samples, product codes and names as they are with one click, and translations of texts that show HTML code are no longer refused.
+
+= 1.8.30.7 =
+Sites stuck at 99% now reach 100%: sentences whose bold or link marks the AI kept dropping are translated piece by piece, and reviews already written in the target language are kept as they are.
+
+= 1.8.30.6 =
+Fixes REST requests from translated pages running out of memory, and a one-screen setup in every browser — no key needed to start.
+
+= 1.8.30.5 =
+Translating the whole site no longer empties the site's caches after every batch of sentences (at most every ten minutes, and once at the end).
+
+= 1.8.30.4 =
+The visual editor's progress no longer counts texts WordPress already shows in the page language as missing.
+
+= 1.8.30.3 =
+Multilingual sitemap: every language version is its own entry, and noindex pages (Yoast, Rank Math, SEOPress, AIOSEO, WooCommerce cart/checkout) are left out.
+
+= 1.8.30.2 =
+Yoast SEO: canonical and og:url of translated pages point to the translated address again on live sites.
+
+= 1.8.30.1 =
+Shop and page links with «Translate the addresses of pages and posts» switched off stay on the original address (no more 404 on /products/). Big sites that are translating: TranslateRocket's own screens open in seconds again (numbers updated in the background).
+
+= 1.8.30 =
+Alt text, titles and ARIA labels per language for images, links and buttons; search box colours with a live preview; search results in the site's language first; sentences and days left on the Automatic page.
+
+= 1.8.29 =
+Big sites with LiteSpeed/Redis: the «next steps» box no longer rebuilds on every admin screen (CPU).
+
+= 1.8.28 =
+Clearer engines on the Automatic page (why one is not working, what to do) and a Light / Normal / Fast server-load setting with Labs 0.9.13.
+
+= 1.8.27 =
+Big sites: far fewer database scans on every admin screen. Pair with Labs 0.9.12.
+
+= 1.8.26 =
+Themify themes with page cache on: translated pages were served in the wrong language. Fixed.
+
+= 1.8.25 =
+Big sites translating in the background with languages offline: no more page-cache purge every ten minutes (CPU). Pair with Labs 0.9.11.
+
+= 1.8.24 =
+See what is being translated right now (engine, page), pause and resume from the «Automatic» page, image alt and title in the visual editor, WooCommerce variations, oEmbed of translated pages, Brizy photos, and much lighter counting on big sites.
+
+= 1.8.23 =
+Non-Latin sites (Arabic, Russian, Chinese…) no longer come out garbled on newer servers, correct hreflang on child pages, «Wi-Fi» and similar words translated, and large TranslatePress imports in steps.
+
+= 1.8.22 =
+Child pages under a translated parent no longer answer 404, «Translate page» works with a saved key in every browser, correct counts after the setup wizard, and «Translate all» no longer stops at Groq's per-minute pause.
+
+= 1.8.21.1 =
+Shorter translated page addresses (from the menu label), no punctuation in them, and switching the option off stops at once.
+
+= 1.8.21 =
+Translate with ChatGPT, Gemini or Claude through a file, translated page addresses, the language switcher in Appearance → Menus, «Restore original» for theme and shop labels.
+
+= 1.8.20.3 =
+«Undo» of «Translate again» goes to the end on large sites.
+
+= 1.8.20.2 =
+The language switcher can go in more than one menu: one for the computer, another for tablets and phones.
+
+= 1.8.20.1 =
+«Translate again the sentences that contain them» no longer times out on large sites: it works in short steps with a progress page.
+
+= 1.8.20 =
+AI engine errors explained and handled, Groq key checked in the setup wizard, «Show it to visitors» after the first translation, category and tag pages included in the site scan.
+
+= 1.8.19 =
+Your homepage translates by itself right after the setup wizard, and AI translation in the visual editor is several times faster.
+
+= 1.8.18 =
+Cache warm-up after every flush, Complianz consent kept across languages, LiteSpeed REST cache fix, page-builder box links in the visitor's language.
+
+= 1.8.17 =
+New option to keep your own category and tag slugs in every language, with 301 redirects from the translated addresses already indexed.
+
+= 1.8.16 =
+WooCommerce: translated product category and tag addresses no longer answer 404. Recommended model on every AI engine card, «Use this engine» switch, faster search in all languages.
+
+= 1.8.15 =
+Faster pages while Labs or WP-Cron translate in the background (caches cleared at most every ten minutes), no more false «AI translation failed» lines for resting engines.
+
+= 1.8.14 =
+Lighter and steadier «Translate all» on small servers (fewer database writes, retries after 502/504/524, one process at a time), new WP-CLI command, DeepL rest that survives cache purges.
+
+= 1.8.13 =
+The SEO Framework: translated pages in its sitemap, one og:locale. «Read more» links to feature pages, setup guide link, clearer engine box.
+
+= 1.8.12 =
+Internal links follow translated slugs; «Translate» in the Simple view starts translating; percentages reach 100% when everything visible is translated.
+
+= 1.8.11 =
+Only what visitors see counts: no more admin-only or stale sentences in the percentages.
+
+= 1.8.10 =
+Search suggestions answer in a fraction of the time (light endpoint, REST fallback).
+
+= 1.8.10 =
+Search suggestions answer in a fraction of the time (light endpoint, REST fallback).
+
+= 1.8.9 =
+Editor and imports now save on SQLite and in the wordpress.org Live Preview; the search box in block-theme menus; language names readable in the phone menu; search and Save-bar fixes.
+
+= 1.8.8 =
+Simple/Advanced view, the Search screen with profiles and looks, sentences an engine cannot translate kept (pages reach 100%), cookie-banner and cache compatibility.
+
+= 1.8.7 =
+Faster admin screens and search on large sites; no more 504 from the bulk AI buttons in Translation memory and in the page editor.
+
+= 1.8.6.1 =
+Fix: no more «504 Gateway Timeout» when translating a page or a whole language on large sites.
+
+= 1.8.6 =
+Fix: offline languages and preview mode no longer send visitors into a redirect loop — please update. Also: one «Translate with» menu with free engines in green, visits per language, content and menus per language.
+
+= 1.8.5 =
+Security fixes (page cache, WooCommerce emails, editor panel) — please update. Also: search in every language, six new languages for the plugin, plain-words provider errors, «Scan site» beyond 1,000 pages.
+
+= 1.8.4 =
+Security update: please update. The editor's translation panel is limited to published content and administrators for removals and AI; its Save works again.
+
+= 1.8.3 =
+Labels showing who translated each page, the MyMemory e-mail box, Labs texts in the plugin's language, a tidier «Translate with» row.
+
+= 1.8.2 =
+Clear error messages with the HTTP code (no more «key refused» for timeouts), «Translate all missing» in short steps with a progress bar, a «Sentences per request» option.
+
+= 1.8.1 =
+Choose the engine (official or not) on Translations, one switcher profile for the header and one for the footer, an ⓘ on every feature, fixes to page progress.
+
+= 1.8.0 =
+New «Automatic translation» page with live progress, a free/Labs overview, a test button for every AI provider, free setup on request; many fixes found on a large real site. Recommended.
+
+= 1.7.12 =
+Redirects keep the visitor's language (Redirection and others); titles of protected posts translated in lists; 25 more plugins and 3 classic themes tested. Recommended.
+
+= 1.7.10 =
+«Latest posts» excerpts and sentences ending with a «Read more» link are now translated on every site; loading indicator in the switcher's live preview. Recommended.
+
+= 1.7.9 =
+Security hardening (translations can never carry scripts or handlers, whatever their source), pasted translations in the editor panel, sentences with a bold/italic number kept whole, clearer switcher profiles. Recommended.
+
+= 1.7.8 =
+Fixes pasted translations landing on the wrong sentence (cookie banner showing a blog post), presets in the switcher customizer and the colours of the language item in your header menu. Recommended.
+
+= 1.7.7 =
+Fixes content loaded by AJAX on translated pages: scripts stay whole (forms like SupportCandy's send again) and its links keep the visitor's language. Recommended.
+
+= 1.7.6 =
+The languages in your header menu take the colours you choose, can sit right after any menu item, and the Switcher screen shows your real header live before you save. Recommended.
+
+= 1.7.5 =
+Fixes translating in your browser without an API key (sentences with links are saved, a run always ends), and flags plus open-on-click for the languages in block themes' header menu. Recommended.
+
+= 1.7.4 =
+The language switcher in your theme's header menu, or in a spot you click on your own page; a row of languages at the bottom of pages; 40 more languages (77 in all); many popular plugins translated (WP Job Manager, Events Manager, Ninja Tables, FiboSearch, Social Chat…); a simpler dashboard. Recommended.
+
+= 1.7.3 =
+E-mails from seven contact form plugins and GiveWP in the visitor's language; form confirmation messages, map markers and GiveWP donation forms translated; dates inside sentences fixed on most themes. Recommended.
+
+= 1.7.2 =
+MetForm forms, rotating «Fancy Text», countdown labels and chat buttons of popular Elementor add-ons now translated; a «Plugin language» menu; better on phones. Recommended.
 
 = 1.7.1 =
 Invoices from PDF Invoices & Packing Slips in the customer's language; customers' names and addresses no longer collected from order e-mails; a check after every import; more plugins and markup understood. Recommended.
